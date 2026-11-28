@@ -18,6 +18,8 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use n1_tool::DB;
+use serde_repr::Deserialize_repr;
+use serde_repr::Serialize_repr;
 use tokio::sync::Mutex;
 use tokio::sync::RwLock;
 
@@ -32,12 +34,30 @@ pub use lang_fr::LANG_FR;
 pub use name::Name;
 pub use token::*;
 
-pub const OID_GLOBAL_ENTITY: u16 = 1;
-pub const OID_GLOBAL_HOME: u16 = 3;
-pub const OID_ENTITY_FS: u16 = 1;
-pub const OID_ENTITY_BIO: u16 = 3;
-pub const OID_ENTITY_DROPBOX: u16 = 4;
-pub const OID_ENTITY_WIKI: u16 = 5;
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize_repr, Deserialize_repr, Default)]
+#[repr(u8)]
+pub enum AppID {
+    #[default]
+    None = 0,
+    Admin = 1,
+    FileSytem = 2,
+    Bio = 3,
+    Wiki = 4,
+}
+
+impl TryFrom<u8> for AppID {
+    type Error = ErrorStep;
+    fn try_from(v: u8) -> std::result::Result<Self, Self::Error> {
+        match v {
+            0 => Ok(AppID::None),
+            1 => Ok(AppID::Admin),
+            2 => Ok(AppID::FileSytem),
+            3 => Ok(AppID::Bio),
+            4 => Ok(AppID::Wiki),
+            _ => Err(ErrorStep::NotFoundApp { app: v }),
+        }
+    }
+}
 
 pub struct OpRequest<D: DTO> {
     pub common: Arc<Common>,

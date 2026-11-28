@@ -2,6 +2,8 @@ use std::{fmt::Display, io, num::ParseIntError, str::Utf8Error};
 
 use n1_tool::DBError::{self, DBInternal};
 
+use crate::op::AppID;
+
 pub type Result<T> = std::result::Result<T, Error>;
 
 #[derive(Debug)]
@@ -66,11 +68,11 @@ pub enum ErrorStep {
     AuthForbiddenAdmin,
     AuthForbiddenRead {
         owner: u32,
-        app: u16,
+        app: AppID,
     },
     AuthForbiddenWrite {
         owner: u32,
-        app: u16,
+        app: AppID,
     },
     AuthNone,
     DB(DBError),
@@ -114,6 +116,9 @@ pub enum ErrorStep {
         owner: u32,
         object: u32,
         type_name: &'static str,
+    },
+    NotFoundApp {
+        app: u8,
     },
     Parsing2Integer,
     ParsingInteger {
@@ -171,6 +176,7 @@ impl ErrorStep {
             ErrorStep::NameInvalid => ErrorCategory::BadRequest,
             ErrorStep::NameTooLong { .. } => ErrorCategory::BadRequest,
             ErrorStep::NeedNoData => ErrorCategory::BadRequest,
+            ErrorStep::NotFoundApp { .. } => ErrorCategory::NotFound,
             ErrorStep::NotFoundEntity { .. } => ErrorCategory::NotFound,
             ErrorStep::NotFoundHandler => ErrorCategory::NotFound,
             ErrorStep::NotFoundObject { .. } => ErrorCategory::NotFound,
@@ -193,10 +199,16 @@ impl ErrorStep {
             ErrorStep::AuthNone => "need auth".to_string(),
             ErrorStep::AuthForbiddenAdmin => "access forbidden for non-admin".to_string(),
             ErrorStep::AuthForbiddenRead { owner, app } => {
-                format!("forbidden read access to {owner} for app {app}")
+                format!(
+                    "forbidden read access to {owner} for app {} {app:?}",
+                    *app as u8
+                )
             }
             ErrorStep::AuthForbiddenWrite { owner, app } => {
-                format!("forbidden write access to {owner} for app {app}")
+                format!(
+                    "forbidden write access to {owner} for app {} {app:?}",
+                    *app as u8
+                )
             }
             ErrorStep::BodyRead(err) => format!("read body fail: {}", err),
             ErrorStep::BodyDecode(err) => format!("decode body fail: {}", err),
@@ -232,6 +244,7 @@ impl ErrorStep {
             ErrorStep::NameInvalid => "invalid name (contain spaces or underscores)".to_string(),
             ErrorStep::NameTooLong { len } => format!("name too long: {len}"),
             ErrorStep::NeedNoData => "need no data".to_string(),
+            ErrorStep::NotFoundApp { app } => format!("not found app {app}"),
             ErrorStep::NotFoundEntity { entity } => format!("not found entity {entity}"),
             ErrorStep::NotFoundHandler => "not found handler for the this request".to_string(),
             ErrorStep::NotFoundObject {

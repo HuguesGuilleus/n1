@@ -8,7 +8,7 @@ use n1_tool::{Chunk, DB};
 pub use op_direct::*;
 use serde::{Deserialize, Serialize};
 
-use crate::{Common, Result, op::OID_ENTITY_FS};
+use crate::{op::AppID, Common, Result};
 
 const CHUNK_LEN: usize = 65536;
 
@@ -57,7 +57,7 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
     for &id in entities.keys() {
         let fs = common.fs.get(id).await?;
         let mut fs = fs.write().await;
-        *fs = db.obj_get(id, OID_ENTITY_FS as u32).await?;
+        *fs = db.obj_get(id, AppID::FileSytem as u32).await?;
     }
     Ok(())
 }

@@ -70,18 +70,18 @@ HTTP 401
 
 PUT http://localhost:8000/:auth.check.access.read/
 Cookie: auth={{cookieEve}}
-{"owner_id":201,"app_id":1}
+{"owner_id":201,"app_id":2}
 HTTP 200
 `null`
 
 PUT http://localhost:8000/:auth.check.access.read/
 Cookie: auth={{cookieSarah}}
-{"owner_id":201,"app_id":1}
+{"owner_id":201,"app_id":2}
 HTTP 200
 `null`
 
 PUT http://localhost:8000/:auth.check.access.read/
-{"owner_id":201,"app_id":1}
+{"owner_id":201,"app_id":2}
 HTTP 401
 
 
@@ -89,15 +89,15 @@ HTTP 401
 
 PUT http://localhost:8000/:auth.check.access.write/
 Cookie: auth={{cookieEve}}
-{"owner_id":201,"app_id":1}
+{"owner_id":201,"app_id":2}
 HTTP 200
 `null`
 
 PUT http://localhost:8000/:auth.check.access.write/
 Cookie: auth={{cookieSarah}}
-{"owner_id":201,"app_id":1}
+{"owner_id":201,"app_id":2}
 HTTP 403
 
 PUT http://localhost:8000/:auth.check.access.write/
-{"owner_id":201,"app_id":1}
+{"owner_id":201,"app_id":2}
 HTTP 401

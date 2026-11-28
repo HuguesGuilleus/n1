@@ -5,7 +5,7 @@ use n1_tool::DB;
 
 use crate::{
     front,
-    op::{compo, Entity, User, OID_ENTITY_BIO},
+    op::{compo, AppID, Entity, User},
     OpRequest, Result,
 };
 
@@ -49,7 +49,7 @@ pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                                                 .iter()
                                                 .find(|token_item| {
                                                     token_item.id == user.uid
-                                                        && token_item.app == OID_ENTITY_BIO
+                                                        && token_item.app == AppID::Bio
                                                 })
                                                 .is_some(),
                                         )

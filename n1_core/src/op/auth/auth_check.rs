@@ -1,19 +1,19 @@
 use n1_tool::DB;
 use serde::Deserialize;
 
-use crate::{ErrorStep, OpRequest, Result, DTO};
+use crate::{op::AppID, ErrorStep, OpRequest, Result, DTO};
 
 #[derive(Debug, Deserialize)]
 pub struct AccessDTO {
     pub owner_id: u32,
-    pub app_id: u16,
+    pub app_id: AppID,
 }
 
 impl DTO for AccessDTO {
     fn check(&self) -> Result<()> {
         if self.owner_id == 0 {
             ErrorStep::FieldZero { name: "owner_id" }.result()?;
-        } else if self.app_id == 0 {
+        } else if self.app_id == AppID::None {
             ErrorStep::FieldZero { name: "app_id" }.result()?;
         }
         Ok(())

@@ -1,14 +1,15 @@
-use n1_html::{H, Html, Q, js};
+use n1_html::{js, Html, H, Q};
 use n1_tool::DB;
 
 use crate::{
-    ErrorStep, OpRequest, Result, front,
-    op::{EntityAndObjectDTO, OID_ENTITY_WIKI, compo},
+    front,
+    op::{compo, AppID, EntityAndObjectDTO},
+    ErrorStep, OpRequest, Result,
 };
 
 /// The console to edit the wiki articles of the owner ID.
 pub async fn render_priv_index(_: &impl DB, r: OpRequest<u32>) -> Result<String> {
-    r.token.check_access_write(r.dto, OID_ENTITY_WIKI)?;
+    r.token.check_access_write(r.dto, AppID::Wiki)?;
 
     let owner = r.common.get_entity(r.dto).await?;
     let guard = r.common.wiki.get(r.dto).await?;
@@ -48,7 +49,7 @@ pub async fn render_priv_index(_: &impl DB, r: OpRequest<u32>) -> Result<String>
 
 /// The console to edit a specific wiki article.
 pub async fn render_priv_page(db: &impl DB, r: OpRequest<EntityAndObjectDTO>) -> Result<String> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_WIKI)?;
+    r.token.check_access_write(r.dto.owner, AppID::Wiki)?;
 
     let owner = r.common.get_entity(r.dto.owner).await?;
     let guard = r.common.wiki.get(owner.id()).await?;
@@ -152,7 +153,7 @@ pub async fn render_priv_page(db: &impl DB, r: OpRequest<EntityAndObjectDTO>) ->
 
 /// The console to create a new wiki article.
 pub async fn render_priv_new(_: &impl DB, r: OpRequest<u32>) -> Result<String> {
-    r.token.check_access_write(r.dto, OID_ENTITY_WIKI)?;
+    r.token.check_access_write(r.dto, AppID::Wiki)?;
 
     let owner = r.common.get_entity(r.dto).await?;
 

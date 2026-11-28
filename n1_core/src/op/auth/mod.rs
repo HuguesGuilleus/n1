@@ -13,7 +13,7 @@ use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    op::{Token, TokenItem, OID_GLOBAL_ENTITY},
+    op::{AppID, Token, TokenItem},
     Common, OpRequest, Result, DTO,
 };
 
@@ -57,7 +57,7 @@ pub struct User {
 
 /// Load entities informations.
 pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
-    let entities: Vec<Entity> = db.obj_get(0, OID_GLOBAL_ENTITY as u32).await?;
+    let entities: Vec<Entity> = db.obj_get(0, AppID::Admin as u32).await?;
     let mut entities_map = common.entities.write().await;
     entities.into_iter().for_each(|entity| {
         entities_map.insert(

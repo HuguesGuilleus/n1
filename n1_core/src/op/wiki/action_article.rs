@@ -3,14 +3,14 @@ use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    DTO, ErrorStep, OpRequest, Result,
     op::{
-        Name, OID_ENTITY_WIKI,
         wiki::{
-            WikiArticle,
             render_pub::{render_pub_article, render_pub_index},
+            WikiArticle,
         },
+        AppID, Name,
     },
+    ErrorStep, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, Deserialize)]
@@ -90,7 +90,7 @@ impl DTO for NewArticleDTO {
 }
 /// Create a new article. Returns the ID of the newly created article.
 pub async fn article_new(db: &impl DB, r: OpRequest<NewArticleDTO>) -> Result<u32> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_WIKI)?;
+    r.token.check_access_write(r.dto.owner, AppID::Wiki)?;
 
     let owner = r.common.get_entity(r.dto.owner).await?;
     let article_id = db.fs_new_object(r.dto.owner).await?;
@@ -107,8 +107,7 @@ pub async fn article_new(db: &impl DB, r: OpRequest<NewArticleDTO>) -> Result<u3
     wiki.articles.insert(article_id, article);
     render_pub_index(db, &r.common, &owner, &wiki).await?;
 
-    db.obj_set(r.dto.owner, OID_ENTITY_WIKI as u32, &*wiki)
-        .await?;
+    db.obj_set(r.dto.owner, AppID::Wiki as u32, &*wiki).await?;
     db.fs_set(r.dto.owner, article_id, Bytes::from(r.dto.content))
         .await?;
 
@@ -135,7 +134,7 @@ impl DTO for ArticleSetTitleDTO {
 }
 /// Set the title of a wiki article.
 pub async fn article_set_title(db: &impl DB, r: OpRequest<ArticleSetTitleDTO>) -> Result<()> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_WIKI)?;
+    r.token.check_access_write(r.dto.owner, AppID::Wiki)?;
 
     let owner = r.common.get_entity(r.dto.owner).await?;
     let mutex = r.common.wiki.get(r.dto.owner).await?;
@@ -156,8 +155,7 @@ pub async fn article_set_title(db: &impl DB, r: OpRequest<ArticleSetTitleDTO>) -
     render_pub_article(db, r.common.lang, &owner, &article, &content).await?;
     render_pub_index(db, &r.common, &owner, &wiki).await?;
 
-    db.obj_set(r.dto.owner, OID_ENTITY_WIKI as u32, &*wiki)
-        .await?;
+    db.obj_set(r.dto.owner, AppID::Wiki as u32, &*wiki).await?;
 
     Ok(())
 }
@@ -181,7 +179,7 @@ impl DTO for ArticleSetSlugDTO {
 }
 /// Set the slug (end path) of a wiki article.
 pub async fn article_set_slug(db: &impl DB, r: OpRequest<ArticleSetSlugDTO>) -> Result<()> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_WIKI)?;
+    r.token.check_access_write(r.dto.owner, AppID::Wiki)?;
 
     let owner = r.common.get_entity(r.dto.owner).await?;
     let mutex = r.common.wiki.get(r.dto.owner).await?;
@@ -209,8 +207,7 @@ pub async fn article_set_slug(db: &impl DB, r: OpRequest<ArticleSetSlugDTO>) -> 
     render_pub_article(db, r.common.lang, &owner, &article, &content).await?;
     render_pub_index(db, &r.common, &owner, &wiki).await?;
 
-    db.obj_set(r.dto.owner, OID_ENTITY_WIKI as u32, &*wiki)
-        .await?;
+    db.obj_set(r.dto.owner, AppID::Wiki as u32, &*wiki).await?;
 
     Ok(())
 }
@@ -235,7 +232,7 @@ impl DTO for ArticleSetContentDTO {
 }
 /// Set the content (plain text) of a wiki article.
 pub async fn article_set_content(db: &impl DB, r: OpRequest<ArticleSetContentDTO>) -> Result<()> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_WIKI)?;
+    r.token.check_access_write(r.dto.owner, AppID::Wiki)?;
 
     let owner = r.common.get_entity(r.dto.owner).await?;
     let mutex = r.common.wiki.get(r.dto.owner).await?;
@@ -253,8 +250,7 @@ pub async fn article_set_content(db: &impl DB, r: OpRequest<ArticleSetContentDTO
     render_pub_article(db, r.common.lang, &owner, &article, &r.dto.content).await?;
     render_pub_index(db, &r.common, &owner, &wiki).await?;
 
-    db.obj_set(r.dto.owner, OID_ENTITY_WIKI as u32, &*wiki)
-        .await?;
+    db.obj_set(r.dto.owner, AppID::Wiki as u32, &*wiki).await?;
     db.fs_set(r.dto.owner, r.dto.article, Bytes::from_owner(r.dto.content))
         .await?;
 
@@ -263,7 +259,7 @@ pub async fn article_set_content(db: &impl DB, r: OpRequest<ArticleSetContentDTO
 
 /// Remove a wiki article.
 pub async fn article_rm(db: &impl DB, r: OpRequest<ArticleIdsDTO>) -> Result<()> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_WIKI)?;
+    r.token.check_access_write(r.dto.owner, AppID::Wiki)?;
 
     let owner = r.common.get_entity(r.dto.owner).await?;
     let mutex = r.common.wiki.get(r.dto.owner).await?;
@@ -289,8 +285,7 @@ pub async fn article_rm(db: &impl DB, r: OpRequest<ArticleIdsDTO>) -> Result<()>
     .await?;
     render_pub_index(db, &r.common, &owner, &wiki).await?;
 
-    db.obj_set(r.dto.owner, OID_ENTITY_WIKI as u32, &*wiki)
-        .await?;
+    db.obj_set(r.dto.owner, AppID::Wiki as u32, &*wiki).await?;
     db.fs_rm_object(r.dto.owner, r.dto.article).await?;
 
     Ok(())

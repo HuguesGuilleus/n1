@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{ErrorStep, Result};
+use crate::{op::AppID, ErrorStep, Result};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Token {
@@ -18,7 +18,7 @@ pub struct TokenItem {
     // The owner identifier of the ressource.
     pub id: u32,
     // The application identifier.
-    pub app: u16,
+    pub app: AppID,
     // Read or write access.
     pub can_write: bool,
 }
@@ -45,7 +45,7 @@ impl Token {
 
     /// Return if user have write access to the specified owner and app.
     /// None <=> no auth.
-    pub fn access_info(&self, id: u32, app_id: u16) -> Option<bool> {
+    pub fn access_info(&self, id: u32, app_id: AppID) -> Option<bool> {
         if self.check_auth().is_err() {
             return None;
         }
@@ -61,7 +61,7 @@ impl Token {
     }
 
     /// Check if the token has read access to a specific group and app.
-    pub fn check_access_read(&self, owner: u32, app: u16) -> Result<()> {
+    pub fn check_access_read(&self, owner: u32, app: AppID) -> Result<()> {
         self.check_auth()?;
         if self.is_admin {
             return Ok(());
@@ -75,7 +75,7 @@ impl Token {
     }
 
     /// Check if the token has read access to a specific group and app.
-    pub fn check_access_write(&self, owner: u32, app: u16) -> Result<()> {
+    pub fn check_access_write(&self, owner: u32, app: AppID) -> Result<()> {
         self.check_auth()?;
         if self.is_admin {
             return Ok(());
@@ -100,14 +100,14 @@ impl Default for Token {
 }
 
 impl TokenItem {
-    pub fn new_read(id: u32, app: u16) -> Self {
+    pub fn new_read(id: u32, app: AppID) -> Self {
         Self {
             id,
             app,
             can_write: false,
         }
     }
-    pub fn new_write(id: u32, app: u16) -> Self {
+    pub fn new_write(id: u32, app: AppID) -> Self {
         Self {
             id,
             app,

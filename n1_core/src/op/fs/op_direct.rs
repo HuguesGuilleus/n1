@@ -7,7 +7,7 @@ use tokio::io::AsyncRead;
 use crate::{
     op::{
         fs::{Entry, FSState, CHUNK_LEN},
-        EntityAndObjectDTO, OID_ENTITY_FS,
+        AppID, EntityAndObjectDTO,
     },
     Error, ErrorStep, OpRequest, Result, DTO,
 };
@@ -64,7 +64,7 @@ pub async fn fs_direct_mkfile(db: &impl DB, r: OpRequest<MakeDTO>) -> Result<u32
 }
 
 async fn make(db: &impl DB, r: OpRequest<MakeDTO>, is_dir: bool) -> Result<u32> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_FS)?;
+    r.token.check_access_write(r.dto.owner, AppID::FileSytem)?;
 
     let (path, last) = if is_dir {
         (prepare_path(&r.dto.path), "")
@@ -125,7 +125,7 @@ async fn make(db: &impl DB, r: OpRequest<MakeDTO>, is_dir: bool) -> Result<u32> 
         }
     }
 
-    db.obj_set(r.dto.owner, OID_ENTITY_FS as u32, fs.deref())
+    db.obj_set(r.dto.owner, AppID::FileSytem as u32, fs.deref())
         .await?;
 
     Ok(id)
@@ -190,7 +190,7 @@ pub async fn fs_direct_set(
     r: OpRequest<EntityAndObjectDTO>,
     content: impl AsyncRead + Unpin + Send,
 ) -> Result<(u32, Vec<Chunk>)> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_FS)?;
+    r.token.check_access_write(r.dto.owner, AppID::FileSytem)?;
 
     let new_chunks = read_to_chunks::<CHUNK_LEN>(db, r.dto.owner, content).await?;
 
@@ -217,7 +217,7 @@ pub async fn fs_direct_set(
         }
     }
 
-    db.obj_set(r.dto.owner, OID_ENTITY_FS as u32, fs.deref())
+    db.obj_set(r.dto.owner, AppID::FileSytem as u32, fs.deref())
         .await?;
 
     Ok((0, Vec::new()))
@@ -228,7 +228,7 @@ pub async fn fs_direct_get(
     r: OpRequest<EntityAndObjectDTO>,
     _: impl AsyncRead + Unpin + Send,
 ) -> Result<(u32, Vec<Chunk>)> {
-    r.token.check_access_read(r.dto.owner, OID_ENTITY_FS)?;
+    r.token.check_access_read(r.dto.owner, AppID::FileSytem)?;
 
     let fs_guard = r.common.fs.get(r.dto.owner).await?;
     let fs = fs_guard.read().await;
@@ -270,7 +270,7 @@ impl DTO for MoveDTO {
     }
 }
 pub async fn fs_direct_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_FS)?;
+    r.token.check_access_write(r.dto.owner, AppID::FileSytem)?;
 
     let owner = r.dto.owner;
     let fs_guard = r.common.fs.get(owner).await?;
@@ -334,13 +334,14 @@ pub async fn fs_direct_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> {
         Entry::File { parent, .. } => *parent = new_parent,
     }
 
-    db.obj_set(owner, OID_ENTITY_FS as u32, fs.deref()).await?;
+    db.obj_set(owner, AppID::FileSytem as u32, fs.deref())
+        .await?;
 
     Ok(())
 }
 
 pub async fn fs_direct_rm(db: &impl DB, r: OpRequest<EntityAndObjectDTO>) -> Result<()> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_FS)?;
+    r.token.check_access_write(r.dto.owner, AppID::FileSytem)?;
 
     let fs_guard = r.common.fs.get(r.dto.owner).await?;
     let mut fs = fs_guard.write().await;
@@ -384,14 +385,14 @@ pub async fn fs_direct_rm(db: &impl DB, r: OpRequest<EntityAndObjectDTO>) -> Res
         }
     }
 
-    db.obj_set(r.dto.owner, OID_ENTITY_FS as u32, fs.deref())
+    db.obj_set(r.dto.owner, AppID::FileSytem as u32, fs.deref())
         .await?;
 
     Ok(())
 }
 
 pub async fn fs_direct_resolve(_: &impl DB, r: OpRequest<MakeDTO>) -> Result<u32> {
-    r.token.check_access_read(r.dto.owner, OID_ENTITY_FS)?;
+    r.token.check_access_read(r.dto.owner, AppID::FileSytem)?;
 
     fn walk(fs: &FSState, owner: u32, id: u32, part: &str) -> Result<u32> {
         let part = part.trim();
@@ -442,7 +443,7 @@ pub struct Branch {
     children: Option<BTreeMap<String, Branch>>,
 }
 pub async fn fs_direct_tree(_: &impl DB, r: OpRequest<u32>) -> Result<Branch> {
-    r.token.check_access_read(r.dto, OID_ENTITY_FS)?;
+    r.token.check_access_read(r.dto, AppID::FileSytem)?;
 
     fn new_branch(fs: &FSState, owner: u32, id: u32) -> Result<Branch> {
         let entry = fs.entries.get(&id).ok_or_else(|| {

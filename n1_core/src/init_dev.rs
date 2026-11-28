@@ -6,8 +6,7 @@ use crate::{
     op::{
         bio,
         fs::{fs_direct_mkdir, fs_direct_mkfile, fs_direct_set, MakeDTO},
-        wiki, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User, OID_ENTITY_BIO,
-        OID_ENTITY_DROPBOX, OID_ENTITY_FS, OID_ENTITY_WIKI, OID_GLOBAL_ENTITY, OID_GLOBAL_HOME,
+        wiki, AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User,
     },
     Common, OpRequest, Result,
 };
@@ -47,12 +46,12 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
                 users: vec![
                     TokenItem {
                         id: 102,
-                        app: OID_ENTITY_FS,
+                        app: AppID::FileSytem,
                         can_write: false,
                     },
                     TokenItem {
                         id: 102,
-                        app: OID_ENTITY_WIKI,
+                        app: AppID::Wiki,
                         can_write: true,
                     },
                 ],
@@ -78,22 +77,22 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
             groups: vec![
                 TokenItem {
                     id: uid,
-                    app: OID_ENTITY_FS,
+                    app: AppID::FileSytem,
                     can_write: true,
                 },
                 TokenItem {
                     id: uid,
-                    app: OID_ENTITY_BIO,
+                    app: AppID::Bio,
                     can_write: true,
                 },
                 TokenItem {
                     id: uid,
-                    app: OID_ENTITY_WIKI,
+                    app: AppID::Wiki,
                     can_write: true,
                 },
                 TokenItem {
                     id: 201,
-                    app: OID_ENTITY_FS,
+                    app: AppID::FileSytem,
                     can_write: false,
                 },
             ],
@@ -106,12 +105,9 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
         is_admin: false,
         access: {
             let mut access = [TokenItem::default(); Token::ACCESS_LEN];
-            access[0] = TokenItem::new_write(uid, OID_GLOBAL_ENTITY);
-            access[1] = TokenItem::new_write(uid, OID_GLOBAL_HOME);
-            access[2] = TokenItem::new_write(uid, OID_ENTITY_FS);
-            access[3] = TokenItem::new_write(uid, OID_ENTITY_BIO);
-            access[4] = TokenItem::new_write(uid, OID_ENTITY_DROPBOX);
-            access[5] = TokenItem::new_write(uid, OID_ENTITY_WIKI);
+            access[1] = TokenItem::new_write(uid, AppID::FileSytem);
+            access[0] = TokenItem::new_write(uid, AppID::Bio);
+            access[3] = TokenItem::new_write(uid, AppID::Wiki);
             access
         },
     };

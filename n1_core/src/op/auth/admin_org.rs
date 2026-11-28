@@ -4,7 +4,7 @@ use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
-    op::{Entity, Organization, OID_GLOBAL_ENTITY},
+    op::{AppID, Entity, Organization},
     Error, ErrorStep, OpRequest, Result, DTO,
 };
 
@@ -82,7 +82,7 @@ pub async fn auth_org_edit_name(db: &impl DB, r: OpRequest<EditNameDTO>) -> Resu
 
 async fn save_entities(db: &impl DB, entities: &BTreeMap<u32, Entity>) -> Result<()> {
     let v: Vec<&Entity> = entities.values().collect();
-    db.obj_set(0, OID_GLOBAL_ENTITY.into(), v)
+    db.obj_set(0, AppID::Admin as u32, v)
         .await
         .map_err(Error::from)
 }

@@ -12,7 +12,7 @@ use crate::{
     front,
     op::{
         compo::{self, fetcher_js, LOGIN_JS_CONNECTED, TIME_JS},
-        OID_ENTITY_BIO,
+        AppID,
     },
     Common, ErrorStep, OpRequest, Result, DTO,
 };
@@ -29,7 +29,7 @@ pub struct BioState {
 /// JSON API to get information about a entity's bio.
 /// Path: `/:bio.get/`
 pub async fn get(db: &impl DB, r: OpRequest<u32>) -> Result<BioState> {
-    Ok(db.obj_get(r.dto, OID_ENTITY_BIO as u32).await?)
+    Ok(db.obj_get(r.dto, AppID::Bio as u32).await?)
 }
 
 #[derive(Debug, PartialEq, Deserialize)]
@@ -48,7 +48,7 @@ impl DTO for BioSetDTO {
 /// JSON API to set information about a entity's bio.
 /// Path: `/:bio.set/`
 pub async fn set(db: &impl DB, r: OpRequest<BioSetDTO>) -> Result<()> {
-    r.token.check_access_write(r.dto.owner, OID_ENTITY_BIO)?;
+    r.token.check_access_write(r.dto.owner, AppID::Bio)?;
 
     // Check entity
     let entity_name = r.common.get_entity_name(r.dto.owner).await?;
@@ -58,7 +58,7 @@ pub async fn set(db: &impl DB, r: OpRequest<BioSetDTO>) -> Result<()> {
         content: r.dto.content,
         last_edit: db.now()?,
     };
-    db.obj_set(r.dto.owner, OID_ENTITY_BIO as u32, &bio).await?;
+    db.obj_set(r.dto.owner, AppID::Bio as u32, &bio).await?;
 
     // Generate the bio page
     generate_one_page(db, &r.common, &entity_name, &bio).await?;
@@ -74,7 +74,7 @@ pub async fn generate_all_pages(db: &impl DB, common: &Common) -> Result<()> {
         if entity.is_none() {
             continue;
         }
-        let bio = db.obj_get(entity.id(), OID_ENTITY_BIO as u32).await?;
+        let bio = db.obj_get(entity.id(), AppID::Bio as u32).await?;
         generate_one_page(db, common, entity.name(), &bio).await?;
     }
     Ok(())
@@ -147,10 +147,10 @@ async fn generate_one_page(
 /// Page to edit a bio.
 /// Path: `/_bio/{entity_id}`
 pub async fn console(db: &impl DB, r: OpRequest<u32>) -> Result<String> {
-    r.token.check_access_write(r.dto, OID_ENTITY_BIO)?;
+    r.token.check_access_write(r.dto, AppID::Bio)?;
 
     let entity_name = r.common.get_entity_name(r.dto).await?;
-    let bio: BioState = db.obj_get(r.dto, OID_ENTITY_BIO as u32).await?;
+    let bio: BioState = db.obj_get(r.dto, AppID::Bio as u32).await?;
 
     let lang = r.common.lang;
     let h = [H - "html lang=" - lang.code

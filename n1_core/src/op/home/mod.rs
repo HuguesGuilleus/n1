@@ -5,10 +5,14 @@
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 
-use super::{DTO, OID_GLOBAL_HOME, OpRequest, compo};
-use crate::{Common, ErrorStep, Result, front, op::Lang};
-use n1_html::{H, Html, Q, js};
-use n1_tool::{DB, mime};
+use super::{compo, OpRequest, DTO};
+use crate::{
+    front,
+    op::{AppID, Lang},
+    Common, ErrorStep, Result,
+};
+use n1_html::{js, Html, H, Q};
+use n1_tool::{mime, DB};
 
 /// The State and DTO for home.
 #[derive(Debug, Deserialize, Serialize, Default)]
@@ -40,7 +44,7 @@ impl DTO for HomeState {
 /// Initialise default data and generate home page.
 pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
     let mut state = db
-        .obj_get(0, OID_GLOBAL_HOME as u32)
+        .obj_get(0, AppID::Bio as u32)
         .await
         .unwrap_or_else(|_| HomeState::default());
 
@@ -59,7 +63,7 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
     }
 
     if edit {
-        db.obj_set(0, OID_GLOBAL_HOME as u32, &state).await?;
+        db.obj_set(0, AppID::Bio as u32, &state).await?;
     }
 
     db.page_set("/", mime::HTML, render_pub(common.lang, &state))
@@ -70,14 +74,14 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
 
 /// API to get home page data. Publicly accessible.
 pub async fn json_get(db: &impl DB, _: OpRequest<()>) -> Result<HomeState> {
-    let state: HomeState = db.obj_get(0, OID_GLOBAL_HOME as u32).await?;
+    let state: HomeState = db.obj_get(0, AppID::Bio as u32).await?;
     Ok(state)
 }
 
 /// API to change home page data, and regenerate it.
 pub async fn json_set(db: &impl DB, r: OpRequest<HomeState>) -> Result<()> {
     r.token.check_isadmin()?;
-    db.obj_set(0, OID_GLOBAL_HOME as u32, &r.dto).await?;
+    db.obj_set(0, AppID::Bio as u32, &r.dto).await?;
     db.page_set("/", mime::HTML, render_pub(r.common.lang, &r.dto))
         .await?;
     Ok(())
@@ -113,7 +117,7 @@ fn render_pub(lang: &Lang, home: &HomeState) -> Bytes {
 /// Render home page console.
 pub async fn home_console(db: &impl DB, r: OpRequest<()>) -> Result<String> {
     r.token.check_isadmin()?;
-    let state: HomeState = db.obj_get(0, OID_GLOBAL_HOME as u32).await?;
+    let state: HomeState = db.obj_get(0, AppID::Bio as u32).await?;
 
     let lang = r.common.lang;
     Ok([H - "html lang=" - lang.code

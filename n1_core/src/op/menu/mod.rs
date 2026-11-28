@@ -1,13 +1,11 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    OpRequest, Result, front,
-    op::{
-        Entity, EntityAndObjectNullDTO, Lang, OID_ENTITY_BIO, OID_ENTITY_FS, OID_ENTITY_WIKI,
-        Token, compo,
-    },
+    front,
+    op::{compo, Entity, EntityAndObjectNullDTO, Lang, Token},
+    OpRequest, Result,
 };
-use n1_html::{H, Html};
+use n1_html::{Html, H};
 use n1_tool::DB;
 
 pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
@@ -51,13 +49,16 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
             + [H - "h2" + "@" + name + " [" + owner + "]"]
             + [H - "div.fh.gap"
                 + token
-                    .access_info(owner, OID_ENTITY_BIO)
+                    .access_info(owner, crate::op::AppID::Bio)
                     .map(|_| H - "a.bl href=/_bio/" - owner + lang.bio)
-                + token.access_info(owner, OID_ENTITY_FS).map(|_| {
-                    H - "a.bl href=/_fs/" - EntityAndObjectNullDTO { owner, object: 0 } + lang.fs
-                })
                 + token
-                    .access_info(owner, OID_ENTITY_WIKI)
+                    .access_info(owner, crate::op::AppID::FileSytem)
+                    .map(|_| {
+                        H - "a.bl href=/_fs/" - EntityAndObjectNullDTO { owner, object: 0 }
+                            + lang.fs
+                    })
+                + token
+                    .access_info(owner, crate::op::AppID::Wiki)
                     .map(|_| H - "a.bl href=/_wiki/" - owner + lang.wiki)
                 + ""]
             + ""]
