@@ -4,10 +4,10 @@ mod status;
 
 use std::io;
 
-pub use request::next_req;
 pub use request::HTTPParser;
 pub use request::HTTPRequest;
 pub use request::Method;
+pub use request::next_req;
 
 pub use response::*;
 pub use status::*;
@@ -17,10 +17,10 @@ use tokio::net::TcpListener;
 use tokio::net::TcpStream;
 use tokio::spawn;
 
+use crate::DB;
+use crate::DBError;
 use crate::mime;
 use crate::mime::REDIRECT;
-use crate::DBError;
-use crate::DB;
 
 pub trait HttpHandler<const N: usize, B: DB>: Clone + Send + Sync + 'static {
     type Error;

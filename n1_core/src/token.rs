@@ -14,6 +14,7 @@ use crypto::mac::Mac;
 use crypto::mac::MacResult;
 use crypto::{hmac::Hmac, sha2::Sha256};
 
+use crate::Result;
 use crate::errs::TOKEN_BASE64;
 use crate::errs::TOKEN_OBSOLETE;
 use crate::errs::TOKEN_PREFIX;
@@ -21,7 +22,6 @@ use crate::errs::TOKEN_SIGNATURE;
 use crate::errs::TOKEN_WRONG_LENGTH;
 use crate::op::Token;
 use crate::op::TokenItem;
-use crate::Result;
 
 /// Maximal age of a token: 7 day.
 /// The value can change.

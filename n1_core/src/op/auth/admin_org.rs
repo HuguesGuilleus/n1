@@ -4,8 +4,8 @@ use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
+    DTO, Error, ErrorStep, OpRequest, Result,
     op::{AppID, Entity, Organization},
-    Error, ErrorStep, OpRequest, Result, DTO,
 };
 
 pub async fn auth_org_new(db: &impl DB, r: OpRequest<String>) -> Result<u32> {

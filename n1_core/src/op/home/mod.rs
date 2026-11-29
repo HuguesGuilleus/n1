@@ -5,14 +5,13 @@
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 
-use super::{compo, OpRequest, DTO};
+use super::{DTO, OpRequest, compo};
 use crate::{
-    front,
+    Common, ErrorStep, Result, front,
     op::{AppID, Lang},
-    Common, ErrorStep, Result,
 };
-use n1_html::{js, Html, H, Q};
-use n1_tool::{mime, DB};
+use n1_html::{H, Html, Q, js};
+use n1_tool::{DB, mime};
 
 /// The State and DTO for home.
 #[derive(Debug, Deserialize, Serialize, Default)]

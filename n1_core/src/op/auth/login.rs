@@ -1,12 +1,11 @@
-use n1_html::{js, Html, H};
+use n1_html::{H, Html, js};
 use n1_tool::DB;
 use serde::Deserialize;
 
-use super::{super::compo, Entity, OpRequest, Token, TokenItem, DTO};
+use super::{super::compo, DTO, Entity, OpRequest, Token, TokenItem};
 use crate::{
-    errs, front,
-    op::{compo::fetcher_js, Lang},
-    Result,
+    Result, errs, front,
+    op::{Lang, compo::fetcher_js},
 };
 
 #[derive(Debug, Deserialize)]

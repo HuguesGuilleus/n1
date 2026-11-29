@@ -1,12 +1,11 @@
 use std::iter::once;
 
-use n1_html::{js, Html, H};
+use n1_html::{H, Html, js};
 use n1_tool::DB;
 
 use crate::{
-    front,
-    op::{compo, AppID, Entity, User},
-    OpRequest, Result,
+    OpRequest, Result, front,
+    op::{AppID, Entity, User, compo},
 };
 
 pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {

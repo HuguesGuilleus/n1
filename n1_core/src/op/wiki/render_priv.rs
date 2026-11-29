@@ -1,10 +1,9 @@
-use n1_html::{js, Html, H, Q};
+use n1_html::{H, Html, Q, js};
 use n1_tool::DB;
 
 use crate::{
-    front,
-    op::{compo, AppID, EntityAndObjectDTO},
-    ErrorStep, OpRequest, Result,
+    ErrorStep, OpRequest, Result, front,
+    op::{AppID, EntityAndObjectDTO, compo},
 };
 
 /// The console to edit the wiki articles of the owner ID.

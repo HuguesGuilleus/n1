@@ -1,9 +1,8 @@
 use std::{io, net::SocketAddr, sync::Arc};
 
 use n1_core::{
-    init_dev,
+    Common, init_dev,
     proto_http::{HTTPServer, HTTPServerArc},
-    Common,
 };
 use n1_tool::DBMemory;
 use tokio::net::TcpListener;

@@ -3,14 +3,14 @@ use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    DTO, ErrorStep, OpRequest, Result,
     op::{
-        wiki::{
-            render_pub::{render_pub_article, render_pub_index},
-            WikiArticle,
-        },
         AppID, Name,
+        wiki::{
+            WikiArticle,
+            render_pub::{render_pub_article, render_pub_index},
+        },
     },
-    ErrorStep, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, Deserialize)]

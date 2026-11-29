@@ -1,11 +1,10 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    front,
-    op::{compo, Entity, EntityAndObjectNullDTO, Lang, Token},
-    OpRequest, Result,
+    OpRequest, Result, front,
+    op::{Entity, EntityAndObjectNullDTO, Lang, Token, compo},
 };
-use n1_html::{Html, H};
+use n1_html::{H, Html};
 use n1_tool::DB;
 
 pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {

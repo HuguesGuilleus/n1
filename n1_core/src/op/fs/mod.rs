@@ -8,7 +8,7 @@ use n1_tool::{Chunk, DB};
 pub use op_direct::*;
 use serde::{Deserialize, Serialize};
 
-use crate::{op::AppID, Common, Result};
+use crate::{Common, Result, op::AppID};
 
 const CHUNK_LEN: usize = 65536;
 

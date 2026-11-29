@@ -1,5 +1,5 @@
 use hurl::{
-    runner::{run, RunnerOptionsBuilder, VariableSet},
+    runner::{RunnerOptionsBuilder, VariableSet, run},
     util::{
         logger::{LoggerOptionsBuilder, Verbosity},
         path::ContextDir,
@@ -12,9 +12,8 @@ use tokio::{net::TcpListener, spawn};
 use std::{fs, net::SocketAddr, path::Path, sync::Arc};
 
 use n1_core::{
-    init_dev,
+    Common, init_dev,
     proto_http::{HTTPServer, HTTPServerArc},
-    Common,
 };
 
 #[tokio::test(flavor = "multi_thread")]

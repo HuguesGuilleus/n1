@@ -13,8 +13,8 @@ use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    Common, DTO, OpRequest, Result,
     op::{AppID, Token, TokenItem},
-    Common, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
