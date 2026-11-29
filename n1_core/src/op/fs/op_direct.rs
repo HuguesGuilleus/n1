@@ -1,15 +1,15 @@
 use std::{collections::BTreeMap, ops::Deref};
 
-use n1_tool::{Chunk, DB, chuncks_len, read_to_chunks};
+use n1_tool::{chuncks_len, read_to_chunks, Chunk, DB};
 use serde::{Deserialize, Serialize};
 use tokio::io::AsyncRead;
 
 use crate::{
-    DTO, Error, ErrorStep, OpRequest, Result,
     op::{
+        fs::{Entry, FSState, CHUNK_LEN},
         AppID, EntityAndObjectDTO,
-        fs::{CHUNK_LEN, Entry, FSState},
     },
+    Error, ErrorStep, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, Deserialize)]
@@ -493,9 +493,9 @@ async fn test() {
     let db = DBMemory::new();
     let common = Arc::new(Common::new(&db).await.unwrap());
     let token = Token {
-        uid: 1,
+        itself: TokenItem { id: 1, access: 0 },
         is_admin: true,
-        access: [TokenItem::default(); Token::ACCESS_LEN],
+        external: [TokenItem::default(); Token::EXTERNAL_LEN],
     };
     fs_direct_mkfile(
         &db,

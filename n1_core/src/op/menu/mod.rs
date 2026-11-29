@@ -1,10 +1,11 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    OpRequest, Result, front,
-    op::{Entity, EntityAndObjectNullDTO, Lang, Token, compo},
+    front,
+    op::{compo, AppID, Entity, EntityAndObjectNullDTO, Lang, Token},
+    OpRequest, Result,
 };
-use n1_html::{H, Html};
+use n1_html::{Html, H};
 use n1_tool::DB;
 
 pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
@@ -12,18 +13,16 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
 
     // Get list of group of the user
     let mut ids: BTreeSet<u32> = BTreeSet::new();
-    for item in r.token.access {
+    for item in r.token.external.iter().filter(|item| item.id != 0) {
         ids.insert(item.id);
     }
-    ids.remove(&r.token.uid);
-    ids.remove(&0);
     let names = {
         let mut names: Vec<(u32, String)> = Vec::with_capacity(1 + ids.len());
         let entities = r.common.entities.read().await;
         names.push((
-            r.token.uid,
+            r.token.itself.id,
             entities
-                .get(&r.token.uid)
+                .get(&r.token.itself.id)
                 .map(Entity::name)
                 .unwrap_or("?")
                 .to_string(),
@@ -48,17 +47,20 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
             + [H - "h2" + "@" + name + " [" + owner + "]"]
             + [H - "div.fh.gap"
                 + token
-                    .access_info(owner, crate::op::AppID::Bio)
-                    .map(|_| H - "a.bl href=/_bio/" - owner + lang.bio)
+                    .check_access_read(owner, AppID::Bio)
+                    .is_ok()
+                    .then(|| H - "a.bl href=/_bio/" - owner + lang.bio)
                 + token
-                    .access_info(owner, crate::op::AppID::FileSytem)
-                    .map(|_| {
+                    .check_access_read(owner, AppID::FileSytem)
+                    .is_ok()
+                    .then(|| {
                         H - "a.bl href=/_fs/" - EntityAndObjectNullDTO { owner, object: 0 }
                             + lang.fs
                     })
                 + token
-                    .access_info(owner, crate::op::AppID::Wiki)
-                    .map(|_| H - "a.bl href=/_wiki/" - owner + lang.wiki)
+                    .check_access_read(owner, AppID::Wiki)
+                    .is_ok()
+                    .then(|| H - "a.bl href=/_wiki/" - owner + lang.wiki)
                 + ""]
             + ""]
     }

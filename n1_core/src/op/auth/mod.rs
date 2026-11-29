@@ -2,20 +2,19 @@ pub mod admin_org;
 mod auth_check;
 mod console;
 pub mod login;
+mod token;
 
 pub use admin_org::*;
 pub use auth_check::*;
 pub use console::*;
+pub use token::*;
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
 use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    Common, DTO, OpRequest, Result,
-    op::{AppID, Token, TokenItem},
-};
+use crate::{op::AppID, Common, OpRequest, Result, DTO};
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 pub enum Entity {
@@ -33,26 +32,27 @@ pub enum Entity {
 pub struct Organization {
     pub id: u32,
     pub name: String,
-    pub entities: BTreeSet<u32>,
-    pub default_access: Vec<TokenItem>,
+    pub entities: BTreeMap<u32, u32>,
+    pub default_access: u32,
 }
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 pub struct Group {
     pub gid: u32,
     pub name: String,
-    pub users: Vec<TokenItem>,
+    pub users: BTreeMap<u32, u32>,
     pub organization: u32,
 }
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 pub struct User {
-    pub uid: u32,
+    pub id: u32,
     pub name: String,
     pub password: String,
-    pub is_admin: bool,
     pub organization: u32,
-    pub groups: Vec<TokenItem>,
+    pub is_admin: bool,
+    pub access: u32,
+    pub external: [TokenItem; Token::EXTERNAL_LEN],
 }
 
 /// Load entities informations.
@@ -65,7 +65,7 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
                 Entity::Organization(Organization { id, .. }) => id,
                 Entity::Group(Group { gid, .. }) => gid,
                 Entity::None(id) => id,
-                Entity::User(User { uid, .. }) => uid,
+                Entity::User(User { id: uid, .. }) => uid,
             },
             entity,
         );
@@ -80,7 +80,7 @@ impl Entity {
             Entity::Organization(org) => org.id,
             Entity::Group(group) => group.gid,
             Entity::None(id) => *id,
-            Entity::User(user) => user.uid,
+            Entity::User(user) => user.id,
         }
     }
 
@@ -130,11 +130,11 @@ impl Default for Entity {
 
 impl User {
     pub fn groups(&self) -> impl Iterator<Item = u32> {
-        let mut groups = [0u32; Token::ACCESS_LEN];
+        let mut groups = [0u32; Token::EXTERNAL_LEN];
         let mut groups_inc = 0;
 
         let mut previous = 0;
-        for TokenItem { id, .. } in &self.groups {
+        for TokenItem { id, .. } in &self.external {
             if *id != previous {
                 previous = *id;
                 groups[groups_inc] = *id;
@@ -145,6 +145,6 @@ impl User {
         groups
             .into_iter()
             .take_while(|&id| id != 0)
-            .filter(|&gid| gid != self.uid)
+            .filter(|&gid| gid != self.id)
     }
 }

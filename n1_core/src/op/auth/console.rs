@@ -1,11 +1,12 @@
 use std::iter::once;
 
-use n1_html::{H, Html, js};
+use n1_html::{js, Html, H};
 use n1_tool::DB;
 
 use crate::{
-    OpRequest, Result, front,
-    op::{AppID, Entity, User, compo},
+    front,
+    op::{can_read, compo, AppID, Entity, User},
+    OpRequest, Result,
 };
 
 pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
@@ -37,22 +38,11 @@ pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                             H + [H - "tr"
                                 + [H - "td rowspan=" - (user.groups().count() + 1)
                                     + "#"
-                                    + user.uid
+                                    + user.id
                                     + " @"
                                     + &user.name]
                                 + [H - "td" + ""]
-                                + [H - "td"
-                                    + || {
-                                        once(
-                                            user.groups
-                                                .iter()
-                                                .find(|token_item| {
-                                                    token_item.id == user.uid
-                                                        && token_item.app == AppID::Bio
-                                                })
-                                                .is_some(),
-                                        )
-                                    }]]
+                                + [H - "td" + || once(can_read(user.access, AppID::Bio))]]
                                 + || {
                                     user.groups().map(|group| {
                                         H - "tr"

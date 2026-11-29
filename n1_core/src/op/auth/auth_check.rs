@@ -1,7 +1,7 @@
 use n1_tool::DB;
 use serde::Deserialize;
 
-use crate::{DTO, ErrorStep, OpRequest, Result, op::AppID};
+use crate::{op::AppID, ErrorStep, OpRequest, Result, DTO};
 
 #[derive(Debug, Deserialize)]
 pub struct AccessDTO {
@@ -37,5 +37,5 @@ pub async fn auth_check_access_write(_: &impl DB, r: OpRequest<AccessDTO>) -> Re
 }
 
 pub async fn auth_get_id(_: &impl DB, r: OpRequest<()>) -> Result<u32> {
-    Ok(r.token.uid)
+    Ok(r.token.itself.id)
 }

@@ -1,11 +1,11 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
-    DTO, Error, ErrorStep, OpRequest, Result,
     op::{AppID, Entity, Organization},
+    Error, ErrorStep, OpRequest, Result, DTO,
 };
 
 pub async fn auth_org_new(db: &impl DB, r: OpRequest<String>) -> Result<u32> {
@@ -26,8 +26,8 @@ pub async fn auth_org_new(db: &impl DB, r: OpRequest<String>) -> Result<u32> {
         Entity::Organization(Organization {
             id,
             name: r.dto,
-            entities: BTreeSet::new(),
-            default_access: Vec::new(),
+            entities: BTreeMap::new(),
+            default_access: 0,
         }),
     );
     save_entities(db, &entities).await?;

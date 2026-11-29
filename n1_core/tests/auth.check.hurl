@@ -4,7 +4,7 @@ PUT http://localhost:8000/:auth.login/
 {"name":"eve","password":"56"}
 HTTP 200
 [Asserts]
-cookie "auth" startsWith "T1."
+cookie "auth" startsWith "T2."
 cookie "auth[Max-Age]" == 604800 # 1 week
 cookie "auth[Domain]" not exists
 cookie "auth[Path]" not exists

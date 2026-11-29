@@ -10,7 +10,6 @@ mod lang_en;
 mod lang_fr;
 pub mod menu;
 mod name;
-mod token;
 pub mod wiki;
 
 use std::collections::BTreeMap;
@@ -32,7 +31,6 @@ pub use lang::*;
 pub use lang_en::LANG_EN;
 pub use lang_fr::LANG_FR;
 pub use name::Name;
-pub use token::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize_repr, Deserialize_repr, Default)]
 #[repr(u8)]

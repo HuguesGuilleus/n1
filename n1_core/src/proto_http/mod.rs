@@ -5,16 +5,16 @@ use std::sync::Arc;
 
 use bytes::Bytes;
 use n1_tool::proto_http::{
-    HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP, server_page,
+    server_page, HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP,
 };
-use n1_tool::{Chunk, DB, mime};
+use n1_tool::{mime, Chunk, DB};
 use serde::Serialize;
 use tokio::io::{AsyncRead, AsyncReadExt};
 
 use crate::op::login::logout_console;
-use crate::op::{self, Common, DTO, Token, URLDTO, print_error_html};
-use crate::token::{token_decode, token_encode};
-use crate::{Error, ErrorCategory, ErrorStep, OpRequest, Result, errs, front};
+use crate::op::{self, print_error_html, Common, Token, DTO, URLDTO};
+use crate::{errs, front, Error, ErrorCategory, ErrorStep, OpRequest, Result};
+use token::{token_decode, token_encode};
 
 pub struct HTTPServerArc<B: DB>(pub Arc<HTTPServer<B>>);
 
@@ -338,7 +338,8 @@ async fn make_token<
     )
     .await?;
 
-    let mut header_value = token_encode(String::from("auth="), &token, &s.token_key, s.db.now()?);
+    let mut header_value = String::from("auth=");
+    token_encode(&mut header_value, &token, &s.token_key, s.db.now()?);
     header_value.push_str("; Max-Age=604800; SameSite=Strict; Secure; HttpOnly");
 
     Ok(Response {

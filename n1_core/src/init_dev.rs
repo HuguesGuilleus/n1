@@ -1,14 +1,14 @@
-use std::{str::FromStr, sync::Arc};
+use std::{collections::BTreeMap, str::FromStr, sync::Arc};
 
 use n1_tool::DB;
 
 use crate::{
-    Common, OpRequest, Result,
     op::{
-        AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User, bio,
-        fs::{MakeDTO, fs_direct_mkdir, fs_direct_mkfile, fs_direct_set},
-        wiki,
+        bio,
+        fs::{fs_direct_mkdir, fs_direct_mkfile, fs_direct_set, MakeDTO},
+        merge_rights, wiki, AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User,
     },
+    Common, OpRequest, Result,
 };
 
 /// Add data for development purposes.
@@ -21,19 +21,20 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
             Entity::Organization(crate::op::Organization {
                 id: 1,
                 name: "syndicate".to_string(),
-                entities: std::collections::BTreeSet::new(),
-                default_access: vec![],
+                entities: std::collections::BTreeMap::new(),
+                default_access: 0,
             }),
         );
 
         entities_map.insert(
             101,
             Entity::User(User {
-                uid: 101,
+                id: 101,
                 name: "eve".to_string(),
                 password: "56".to_string(),
                 is_admin: true,
-                groups: vec![],
+                access: 0,
+                external: [TokenItem::default(); Token::EXTERNAL_LEN],
                 organization: 1,
             }),
         );
@@ -43,18 +44,14 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
             Entity::Group(Group {
                 gid: 201,
                 name: "world".to_string(),
-                users: vec![
-                    TokenItem {
-                        id: 102,
-                        app: AppID::FileSytem,
-                        can_write: false,
-                    },
-                    TokenItem {
-                        id: 102,
-                        app: AppID::Wiki,
-                        can_write: true,
-                    },
-                ],
+                users: {
+                    let mut users = BTreeMap::new();
+                    users.insert(
+                        102,
+                        merge_rights([(AppID::FileSytem, false), (AppID::Wiki, true)]),
+                    );
+                    users
+                },
                 organization: 1,
             }),
         );
@@ -67,49 +64,46 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
 
 async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
     let uid = 103;
+    let sarah_access = merge_rights([
+        (AppID::FileSytem, true),
+        (AppID::Bio, true),
+        (AppID::Wiki, true),
+    ]);
+    let external = {
+        let mut external = [TokenItem::default(); Token::EXTERNAL_LEN];
+        external[0] = TokenItem {
+            id: 201,
+            access: merge_rights([(AppID::FileSytem, false)]),
+        };
+        external
+    };
     common.entities.write().await.insert(
         uid,
         Entity::User(User {
-            uid,
+            id: uid,
             name: "sarah".to_string(),
             password: "21".to_string(),
             is_admin: false,
-            groups: vec![
-                TokenItem {
-                    id: uid,
-                    app: AppID::FileSytem,
-                    can_write: true,
-                },
-                TokenItem {
-                    id: uid,
-                    app: AppID::Bio,
-                    can_write: true,
-                },
-                TokenItem {
-                    id: uid,
-                    app: AppID::Wiki,
-                    can_write: true,
-                },
-                TokenItem {
+            access: sarah_access,
+            external: {
+                let mut external = [TokenItem::default(); Token::EXTERNAL_LEN];
+                external[0] = TokenItem {
                     id: 201,
-                    app: AppID::FileSytem,
-                    can_write: false,
-                },
-            ],
+                    access: merge_rights([(AppID::FileSytem, false)]),
+                };
+                external
+            },
             organization: 1,
         }),
     );
 
     let token = Token {
-        uid,
-        is_admin: false,
-        access: {
-            let mut access = [TokenItem::default(); Token::ACCESS_LEN];
-            access[1] = TokenItem::new_write(uid, AppID::FileSytem);
-            access[0] = TokenItem::new_write(uid, AppID::Bio);
-            access[3] = TokenItem::new_write(uid, AppID::Wiki);
-            access
+        itself: TokenItem {
+            id: uid,
+            access: sarah_access,
         },
+        is_admin: false,
+        external,
     };
 
     // Bio

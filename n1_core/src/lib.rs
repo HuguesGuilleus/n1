@@ -3,8 +3,7 @@ mod front;
 mod init_dev;
 pub mod op;
 pub mod proto_http;
-mod token;
 
 pub use errs::*;
 pub use init_dev::init_dev;
-pub use op::{Common, DTO, OpRequest};
+pub use op::{Common, OpRequest, DTO};
