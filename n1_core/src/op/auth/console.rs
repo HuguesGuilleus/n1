@@ -60,3 +60,7 @@ pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
 
     Ok(console.render_page())
 }
+
+pub async fn auth_admin_group(_: &impl DB, _: OpRequest<()>) -> Result<String> {
+    Ok(String::from("toodo"))
+}

@@ -5,8 +5,6 @@ pub struct Lang {
     /// The language code, used in HTML root lang attribute.
     pub code: &'static str,
 
-    pub auth_admin_global: DirectHTML<'static>,
-
     /// Slug of administrator.
     pub common_administor: DirectHTML<'static>,
     /// Cancel an operation
@@ -29,6 +27,13 @@ pub struct Lang {
     pub common_remove_confirm: DirectHTML<'static>,
     /// Save button text.
     pub common_save: DirectHTML<'static>,
+
+    /// Global administrator name.
+    pub auth_admin_global: DirectHTML<'static>,
+    /// Title to manage users.
+    pub auth_admin_users: DirectHTML<'static>,
+    /// Title to manage groups.
+    pub auth_admin_groups: DirectHTML<'static>,
 
     /// Bio console name.
     pub bio: DirectHTML<'static>,

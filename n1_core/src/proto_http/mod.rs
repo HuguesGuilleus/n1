@@ -51,6 +51,7 @@ where
 
                 // Render HTML
                 "_" => with_url(s, r, op::menu::menu_console).await,
+                "_auth_admin_group" => with_url(s, r, op::auth::auth_admin_group).await,
                 "_auth_admin_user" => with_url(s, r, op::auth::auth_admin_user).await,
                 "_auth_login" => with_url(s, r, op::auth::login::login_console).await,
                 "_bio" => with_url(s, r, op::bio::console).await,

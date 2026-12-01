@@ -5,8 +5,6 @@ use super::Lang;
 pub const LANG_FR: Lang = Lang {
     code: "fr",
 
-    auth_admin_global: DirectHTML("Administration globale"),
-
     common_administor: DirectHTML("Administrateur"),
     common_cancel: DirectHTML("Annuler"),
     common_download: DirectHTML("Télécharger"),
@@ -18,6 +16,10 @@ pub const LANG_FR: Lang = Lang {
     common_remove: DirectHTML("Supprimer"),
     common_remove_confirm: DirectHTML("Êtes-vous sûr de vouloir supprimer\u{00A0}?"),
     common_save: DirectHTML("Enregistrer"),
+
+    auth_admin_global: DirectHTML("Administration globale"),
+    auth_admin_users: DirectHTML("Gérer les utilisateurs"),
+    auth_admin_groups: DirectHTML("Gérer les groupes"),
 
     bio: DirectHTML("Bio"),
     bio_edit_page: DirectHTML("Modifier la page de bio de @"),

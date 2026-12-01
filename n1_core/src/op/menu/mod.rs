@@ -16,7 +16,7 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
         ids.insert(item.id);
     }
     let names = {
-        let mut names: Vec<(u32, String)> = Vec::with_capacity(1 + ids.len());
+        let mut names: Vec<(u32, Name)> = Vec::with_capacity(1 + ids.len());
         let entities = r.common.entities.read().await;
         names.push((
             r.token.itself.id,
@@ -24,7 +24,7 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 .get(&r.token.itself.id)
                 .map(Entity::name)
                 .unwrap_or(&Name::DEFAULT)
-                .to_string(),
+                .clone(),
         ));
         for id in ids {
             names.push((
@@ -33,7 +33,7 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                     .get(&id)
                     .map(Entity::name)
                     .unwrap_or(&Name::DEFAULT)
-                    .to_string(),
+                    .clone(),
             ));
         }
         names[1..].sort_by(|(_, name1), (_, name2)| name1.cmp(name2));
@@ -41,7 +41,7 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     };
 
     // Generate one rights for an entity (self or group's user)
-    fn rights<'a>(lang: &Lang, token: &Token, owner: u32, name: &'a str) -> impl Html + 'a {
+    fn rights(lang: &Lang, token: &Token, owner: u32, name: &Name) -> impl Html {
         [H + ""
             + [H - "h2" + "@" + name + " [" + owner + "]"]
             + [H - "div.fh.gap"
@@ -80,7 +80,12 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 }]
                 + r.token.is_admin.then(|| {
                     [H + [H - "h2" + lang.common_administor]
-                        + [H - "div.fh.gap" + [H - "a.bl href=_home" + lang.common_home] + ""]]
+                        + [H - "div.fh.gap"
+                            + [H - "a.bl href=_home" + lang.common_home]
+                            + [H - "a.bl href=_auth_admin_user" + lang.auth_admin_users]
+                            + [H - "a.bl href=_auth_admin_group" + lang.auth_admin_groups]
+                            + ""]
+                        + ""]
                 })
                 + ""]
             + ""]
