@@ -6,4 +6,4 @@ pub mod proto_http;
 
 pub use errs::*;
 pub use init_dev::init_dev;
-pub use op::{Common, OpRequest, DTO};
+pub use op::{Common, DTO, OpRequest};

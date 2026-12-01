@@ -104,7 +104,7 @@ impl Common {
         Ok(entity.clone())
     }
 
-    pub async fn get_entity_name(&self, id: u32) -> Result<String> {
+    pub async fn get_entity_name(&self, id: u32) -> Result<Name> {
         let entities = self.entities.read().await;
         let entity = entities
             .get(&id)
@@ -112,7 +112,7 @@ impl Common {
         if entity.is_none() {
             ErrorStep::ExpectRealEntity { entity: id }.result()?
         }
-        Ok(entity.name().to_string())
+        Ok(entity.name().clone())
     }
 }
 

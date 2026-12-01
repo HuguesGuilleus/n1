@@ -6,7 +6,7 @@ use std::{
 use n1_html::Html;
 use serde::{Deserialize, Serialize, de::Visitor};
 
-use crate::{ErrorStep, errs};
+use crate::{DTO, ErrorStep, errs};
 
 /// A string stored as a fixed-size array of bytes with a length indicator.
 /// Do not contain `_` or space characters.
@@ -19,6 +19,11 @@ pub struct Name {
 
 impl Name {
     pub const MAX_SIZE: usize = 64;
+
+    pub const DEFAULT: Self = Self {
+        len: 1,
+        data: [b'-'; Self::MAX_SIZE],
+    };
 
     pub fn as_str(&self) -> &str {
         unsafe { str::from_utf8_unchecked(&self.data[..self.len]) }
@@ -53,9 +58,7 @@ impl Html for &Name {
 
 impl Default for Name {
     fn default() -> Self {
-        let mut data = [0; Self::MAX_SIZE];
-        data[0] = b'-';
-        Self { len: 1, data }
+        Self::DEFAULT
     }
 }
 
@@ -78,6 +81,13 @@ impl Debug for Name {
             .map(|c| f.write_char(c))
             .collect::<Result<(), std::fmt::Error>>()?;
         f.write_char('"')?;
+        Ok(())
+    }
+}
+
+impl DTO for Name {
+    fn check(&self) -> errs::Result<()> {
+        // Check is do when decode, so the Name is always valid.
         Ok(())
     }
 }

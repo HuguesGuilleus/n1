@@ -4,17 +4,17 @@ use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
-    op::{AppID, Entity, Organization},
-    Error, ErrorStep, OpRequest, Result, DTO,
+    DTO, ErrorStep, OpRequest, Result,
+    op::{Entity, Name, Organization, auth::save_entities},
 };
 
-pub async fn auth_org_new(db: &impl DB, r: OpRequest<String>) -> Result<u32> {
+pub async fn auth_org_new(db: &impl DB, r: OpRequest<Name>) -> Result<u32> {
     r.token.check_isadmin()?;
 
     let mut entities = r.common.entities.write().await;
     if entities
         .iter()
-        .find(|(_, entity)| entity.name() == r.dto)
+        .find(|(_, entity)| entity.name() == &r.dto)
         .is_some()
     {
         ErrorStep::AlreadyExist {}.result()?;
@@ -38,14 +38,12 @@ pub async fn auth_org_new(db: &impl DB, r: OpRequest<String>) -> Result<u32> {
 #[derive(Debug, Deserialize)]
 pub struct EditNameDTO {
     id: u32,
-    name: String,
+    name: Name,
 }
 impl DTO for EditNameDTO {
     fn check(&self) -> Result<()> {
         if self.id == 0 {
             ErrorStep::FieldZero { name: "id" }.result()?;
-        } else if self.name.is_empty() {
-            ErrorStep::FieldZero { name: "name" }.result()?;
         }
         Ok(())
     }
@@ -56,7 +54,7 @@ pub async fn auth_org_edit_name(db: &impl DB, r: OpRequest<EditNameDTO>) -> Resu
     let mut entities = r.common.entities.write().await;
     if entities
         .iter()
-        .find(|(_, entity)| entity.name() == r.dto.name)
+        .find(|(_, entity)| entity.name() == &r.dto.name)
         .is_some()
     {
         ErrorStep::AlreadyExist {}.result()?;
@@ -78,11 +76,4 @@ pub async fn auth_org_edit_name(db: &impl DB, r: OpRequest<EditNameDTO>) -> Resu
     save_entities(db, &entities).await?;
 
     Ok(())
-}
-
-async fn save_entities(db: &impl DB, entities: &BTreeMap<u32, Entity>) -> Result<()> {
-    let v: Vec<&Entity> = entities.values().collect();
-    db.obj_set(0, AppID::Admin as u32, v)
-        .await
-        .map_err(Error::from)
 }

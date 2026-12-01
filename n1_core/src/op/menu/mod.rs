@@ -1,11 +1,10 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    front,
-    op::{compo, AppID, Entity, EntityAndObjectNullDTO, Lang, Token},
-    OpRequest, Result,
+    OpRequest, Result, front,
+    op::{AppID, Entity, EntityAndObjectNullDTO, Lang, Name, Token, compo},
 };
-use n1_html::{Html, H};
+use n1_html::{H, Html};
 use n1_tool::DB;
 
 pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
@@ -24,7 +23,7 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
             entities
                 .get(&r.token.itself.id)
                 .map(Entity::name)
-                .unwrap_or("?")
+                .unwrap_or(&Name::DEFAULT)
                 .to_string(),
         ));
         for id in ids {
@@ -33,7 +32,7 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 entities
                     .get(&id)
                     .map(Entity::name)
-                    .unwrap_or("?")
+                    .unwrap_or(&Name::DEFAULT)
                     .to_string(),
             ));
         }

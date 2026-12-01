@@ -1,24 +1,20 @@
-use n1_html::{js, Html, H};
+use n1_html::{H, Html, js};
 use n1_tool::DB;
 use serde::Deserialize;
 
-use super::{super::compo, Entity, OpRequest, Token, TokenItem, DTO};
+use super::{super::compo, DTO, Entity, OpRequest, Token, TokenItem};
 use crate::{
-    errs, front,
-    op::{compo::fetcher_js, Lang},
-    Result,
+    Result, errs, front,
+    op::{Lang, Name, compo::fetcher_js},
 };
 
 #[derive(Debug, Deserialize)]
 pub struct LoginDTO {
-    name: String,
+    name: Name,
     password: String,
 }
 impl DTO for LoginDTO {
     fn check(&self) -> Result<()> {
-        if self.name.is_empty() {
-            return Err(errs::FIELD_NAME.into());
-        }
         if self.password.is_empty() {
             return Err(errs::FIELD_PASSWORD.into());
         }

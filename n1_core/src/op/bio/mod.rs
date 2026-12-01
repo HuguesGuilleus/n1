@@ -11,7 +11,7 @@ use n1_tool::{DB, mime};
 use crate::{
     Common, DTO, ErrorStep, OpRequest, Result, front,
     op::{
-        AppID,
+        AppID, Name,
         compo::{self, LOGIN_JS_CONNECTED, TIME_JS, fetcher_js},
     },
 };
@@ -84,7 +84,7 @@ pub async fn generate_all_pages(db: &impl DB, common: &Common) -> Result<()> {
 async fn generate_one_page(
     db: &impl DB,
     common: &Common,
-    entity_name: &str,
+    entity_name: &Name,
     bio: &BioState,
 ) -> Result<()> {
     let path = format!("/@{}/", entity_name);

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{op::AppID, ErrorStep, Result};
+use crate::{ErrorStep, Result, op::AppID};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Token {

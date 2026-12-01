@@ -3,12 +3,12 @@ use std::{collections::BTreeMap, str::FromStr, sync::Arc};
 use n1_tool::DB;
 
 use crate::{
-    op::{
-        bio,
-        fs::{fs_direct_mkdir, fs_direct_mkfile, fs_direct_set, MakeDTO},
-        merge_rights, wiki, AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User,
-    },
     Common, OpRequest, Result,
+    op::{
+        AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User, bio,
+        fs::{MakeDTO, fs_direct_mkdir, fs_direct_mkfile, fs_direct_set},
+        merge_rights, wiki,
+    },
 };
 
 /// Add data for development purposes.
@@ -20,7 +20,7 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
             1,
             Entity::Organization(crate::op::Organization {
                 id: 1,
-                name: "syndicate".to_string(),
+                name: Name::from_str("syndicate").unwrap(),
                 entities: std::collections::BTreeMap::new(),
                 default_access: 0,
             }),
@@ -30,7 +30,7 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
             101,
             Entity::User(User {
                 id: 101,
-                name: "eve".to_string(),
+                name: Name::from_str("eve").unwrap(),
                 password: "56".to_string(),
                 is_admin: true,
                 access: 0,
@@ -43,7 +43,7 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
             201,
             Entity::Group(Group {
                 gid: 201,
-                name: "world".to_string(),
+                name: Name::from_str("world").unwrap(),
                 users: {
                     let mut users = BTreeMap::new();
                     users.insert(
@@ -81,7 +81,7 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
         uid,
         Entity::User(User {
             id: uid,
-            name: "sarah".to_string(),
+            name: Name::from_str("sarah").unwrap(),
             password: "21".to_string(),
             is_admin: false,
             access: sarah_access,

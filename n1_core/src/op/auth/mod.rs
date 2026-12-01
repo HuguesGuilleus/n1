@@ -14,7 +14,10 @@ use std::collections::BTreeMap;
 use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
-use crate::{op::AppID, Common, OpRequest, Result, DTO};
+use crate::{
+    Common, DTO, Error, OpRequest, Result,
+    op::{AppID, Name},
+};
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 pub enum Entity {
@@ -31,7 +34,7 @@ pub enum Entity {
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 pub struct Organization {
     pub id: u32,
-    pub name: String,
+    pub name: Name,
     pub entities: BTreeMap<u32, u32>,
     pub default_access: u32,
 }
@@ -39,7 +42,7 @@ pub struct Organization {
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 pub struct Group {
     pub gid: u32,
-    pub name: String,
+    pub name: Name,
     pub users: BTreeMap<u32, u32>,
     pub organization: u32,
 }
@@ -47,31 +50,12 @@ pub struct Group {
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 pub struct User {
     pub id: u32,
-    pub name: String,
+    pub name: Name,
     pub password: String,
     pub organization: u32,
     pub is_admin: bool,
     pub access: u32,
     pub external: [TokenItem; Token::EXTERNAL_LEN],
-}
-
-/// Load entities informations.
-pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
-    let entities: Vec<Entity> = db.obj_get(0, AppID::Admin as u32).await?;
-    let mut entities_map = common.entities.write().await;
-    entities.into_iter().for_each(|entity| {
-        entities_map.insert(
-            match entity {
-                Entity::Organization(Organization { id, .. }) => id,
-                Entity::Group(Group { gid, .. }) => gid,
-                Entity::None(id) => id,
-                Entity::User(User { id: uid, .. }) => uid,
-            },
-            entity,
-        );
-    });
-
-    Ok(())
 }
 
 impl Entity {
@@ -84,12 +68,12 @@ impl Entity {
         }
     }
 
-    pub fn name(&self) -> &str {
+    pub fn name(&self) -> &Name {
         match self {
             Entity::Organization(org) => &org.name,
             Entity::Group(group) => &group.name,
             Entity::User(user) => &user.name,
-            Entity::None(_) => "~",
+            Entity::None(_) => &Name::DEFAULT,
         }
     }
 
@@ -147,4 +131,30 @@ impl User {
             .take_while(|&id| id != 0)
             .filter(|&gid| gid != self.id)
     }
+}
+
+/// Load entities informations.
+pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
+    let entities: Vec<Entity> = db.obj_get(0, AppID::Admin as u32).await?;
+    let mut entities_map = common.entities.write().await;
+    entities.into_iter().for_each(|entity| {
+        entities_map.insert(
+            match entity {
+                Entity::Organization(Organization { id, .. }) => id,
+                Entity::Group(Group { gid, .. }) => gid,
+                Entity::None(id) => id,
+                Entity::User(User { id: uid, .. }) => uid,
+            },
+            entity,
+        );
+    });
+
+    Ok(())
+}
+
+async fn save_entities(db: &impl DB, entities: &BTreeMap<u32, Entity>) -> Result<()> {
+    let v: Vec<&Entity> = entities.values().collect();
+    db.obj_set(0, AppID::Admin as u32, v)
+        .await
+        .map_err(Error::from)
 }
