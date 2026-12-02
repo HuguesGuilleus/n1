@@ -9,8 +9,10 @@ pub struct Token {
     /// Administrator rights.
     /// If true can have write access to all.
     pub is_admin: bool,
-    /// Rights to Organisation and group in
-    pub external: [TokenItem; Token::EXTERNAL_LEN],
+    /// Information about user's organization.
+    pub organization: TokenItem,
+    /// Rights to groups
+    pub groups: [TokenItem; Token::EXTERNAL_LEN],
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TokenItem {
@@ -73,11 +75,14 @@ impl Token {
         }
     }
 
+    /// Get access information about a spcific owner.
     fn get_access(&self, owner: u32) -> u32 {
         if self.itself.id == owner {
             return self.itself.access;
+        } else if self.organization.id == owner {
+            return self.organization.access;
         }
-        for item in self.external.iter() {
+        for item in self.groups.iter() {
             if item.id == owner {
                 return item.access;
             } else if item.id == 0 {
@@ -102,7 +107,8 @@ impl Default for Token {
         Self {
             is_admin: false,
             itself: TokenItem { id: 0, access: 0 },
-            external: [TokenItem { id: 0, access: 0 }; Token::EXTERNAL_LEN],
+            organization: TokenItem { id: 0, access: 0 },
+            groups: [TokenItem { id: 0, access: 0 }; Token::EXTERNAL_LEN],
         }
     }
 }
@@ -135,10 +141,11 @@ fn token_check_access_read() {
             access: 0b11_00_00_00,
         },
         is_admin: false,
-        external: [TokenItem { id: 0, access: 0 }; Token::EXTERNAL_LEN],
+        organization: TokenItem { id: 0, access: 0 },
+        groups: [TokenItem { id: 0, access: 0 }; Token::EXTERNAL_LEN],
     };
-    token.external[0].id = 5;
-    token.external[0].access = 0b10_00_00;
+    token.groups[0].id = 5;
+    token.groups[0].access = 0b10_00_00;
     assert!(token.check_access_read(1, AppID::Bio).is_ok());
     assert!(token.check_access_write(1, AppID::Bio).is_ok());
     assert!(token.check_access_read(5, AppID::FileSytem).is_ok());

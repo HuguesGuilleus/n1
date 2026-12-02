@@ -12,7 +12,7 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
 
     // Get list of group of the user
     let mut ids: BTreeSet<u32> = BTreeSet::new();
-    for item in r.token.external.iter().filter(|item| item.id != 0) {
+    for item in r.token.groups.iter().filter(|item| item.id != 0) {
         ids.insert(item.id);
     }
     let names = {

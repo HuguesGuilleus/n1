@@ -29,13 +29,12 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
         entities_map.insert(
             101,
             Entity::User(User {
-                id: 101,
+                itself: TokenItem { id: 101, access: 0 },
                 name: Name::from_str("eve").unwrap(),
                 password: "56".to_string(),
                 is_admin: true,
-                access: 0,
-                external: [TokenItem::default(); Token::EXTERNAL_LEN],
-                organization: 1,
+                organization: TokenItem { id: 1, access: 0 },
+                groups: [TokenItem::default(); Token::EXTERNAL_LEN],
             }),
         );
 
@@ -80,12 +79,15 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
     common.entities.write().await.insert(
         uid,
         Entity::User(User {
-            id: uid,
+            itself: TokenItem {
+                id: uid,
+                access: sarah_access,
+            },
             name: Name::from_str("sarah").unwrap(),
             password: "21".to_string(),
             is_admin: false,
-            access: sarah_access,
-            external: {
+            organization: TokenItem { id: 1, access: 0 },
+            groups: {
                 let mut external = [TokenItem::default(); Token::EXTERNAL_LEN];
                 external[0] = TokenItem {
                     id: 201,
@@ -93,7 +95,6 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
                 };
                 external
             },
-            organization: 1,
         }),
     );
 
@@ -103,7 +104,8 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
             access: sarah_access,
         },
         is_admin: false,
-        external,
+        organization: TokenItem { id: 1, access: 0 },
+        groups: external,
     };
 
     // Bio

@@ -27,7 +27,9 @@ pub fn token_encode(output: &mut String, token: &Token, key: &[u8], now: u64) {
     buff = vli_encode_u64(buff, now << 1 | token.is_admin.then_some(1).unwrap_or(0));
     buff = vli_encode_u32(buff, token.itself.id);
     buff = vli_encode_u32(buff, token.itself.access);
-    for item in token.external {
+    buff = vli_encode_u32(buff, token.organization.id);
+    buff = vli_encode_u32(buff, token.organization.access);
+    for item in token.groups {
         if item.id == 0 {
             break;
         }
@@ -82,6 +84,10 @@ pub fn token_decode(key: &[u8], now: u64, token: &str) -> Result<Token, TokenErr
     // Decode entity and access rights next
     let entity_id = vli_decode_u32(raw_data);
     let entity_access = vli_decode_u32(raw_data);
+    let organization = TokenItem {
+        id: vli_decode_u32(raw_data),
+        access: vli_decode_u32(raw_data),
+    };
     let mut access = [TokenItem { id: 0, access: 0 }; Token::EXTERNAL_LEN];
     for i in 0..Token::EXTERNAL_LEN {
         access[i].id = vli_decode_u32(raw_data);
@@ -94,22 +100,19 @@ pub fn token_decode(key: &[u8], now: u64, token: &str) -> Result<Token, TokenErr
             id: entity_id,
             access: entity_access,
         },
-        external: access,
+        organization,
+        groups: access,
     })
 }
 
 #[test]
 fn test_token() {
     let encoded = "T2.jaK_gE8FCQwIjBAFyHSp9rAzTnOvns13r7LoV-tYvD0DQK8iZPoVvLI";
-    let token = {
-        let mut token = Token {
-            is_admin: true,
-            itself: TokenItem { id: 5, access: 9 },
-            external: [TokenItem { id: 0, access: 0 }; Token::EXTERNAL_LEN],
-        };
-        token.external[0].id = 12;
-        token.external[0].access = 8;
-        token
+    let token = Token {
+        itself: TokenItem { id: 5, access: 9 },
+        is_admin: true,
+        organization: TokenItem { id: 12, access: 8 },
+        groups: [TokenItem { id: 0, access: 0 }; Token::EXTERNAL_LEN],
     };
 
     assert_eq!(token, token_decode(b"key", 1780998183, encoded).unwrap());

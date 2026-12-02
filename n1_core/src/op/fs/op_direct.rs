@@ -495,7 +495,8 @@ async fn test() {
     let token = Token {
         itself: TokenItem { id: 1, access: 0 },
         is_admin: true,
-        external: [TokenItem::default(); Token::EXTERNAL_LEN],
+        organization: TokenItem { id: 0, access: 0 },
+        groups: [TokenItem::default(); Token::EXTERNAL_LEN],
     };
     fs_direct_mkfile(
         &db,

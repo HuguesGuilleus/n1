@@ -15,8 +15,8 @@ use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    Common, DTO, Error, OpRequest, Result,
     op::{AppID, Name},
-    Common, Error, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
@@ -49,13 +49,12 @@ pub struct Group {
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 pub struct User {
-    pub id: u32,
+    pub itself: TokenItem,
     pub name: Name,
     pub password: String,
-    pub organization: u32,
     pub is_admin: bool,
-    pub access: u32,
-    pub external: [TokenItem; Token::EXTERNAL_LEN],
+    pub organization: TokenItem,
+    pub groups: [TokenItem; Token::EXTERNAL_LEN],
 }
 
 impl Entity {
@@ -64,7 +63,7 @@ impl Entity {
             Entity::Organization(org) => org.id,
             Entity::Group(group) => group.gid,
             Entity::None(id) => *id,
-            Entity::User(user) => user.id,
+            Entity::User(user) => user.itself.id,
         }
     }
 
@@ -114,7 +113,7 @@ impl Default for Entity {
 
 impl User {
     pub fn groups(&self) -> impl Iterator<Item = TokenItem> {
-        self.external.iter().filter(|item| item.id != 0).copied()
+        self.groups.iter().filter(|item| item.id != 0).copied()
     }
 }
 
@@ -128,7 +127,10 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
                 Entity::Organization(Organization { id, .. }) => id,
                 Entity::Group(Group { gid, .. }) => gid,
                 Entity::None(id) => id,
-                Entity::User(User { id: uid, .. }) => uid,
+                Entity::User(User {
+                    itself: TokenItem { id, .. },
+                    ..
+                }) => id,
             },
             entity,
         );

@@ -2,7 +2,7 @@ use n1_html::{H, Html, js};
 use n1_tool::DB;
 use serde::Deserialize;
 
-use super::{super::compo, DTO, Entity, OpRequest, Token, TokenItem};
+use super::{super::compo, DTO, Entity, OpRequest, Token};
 use crate::{
     Result, errs, front,
     op::{Lang, Name, compo::fetcher_js},
@@ -29,11 +29,9 @@ pub async fn login_action(_: &impl DB, r: OpRequest<LoginDTO>) -> Result<Token> 
                 if user.password == r.dto.password {
                     return Ok(Token {
                         is_admin: user.is_admin,
-                        itself: TokenItem {
-                            id: user.id,
-                            access: user.access,
-                        },
-                        external: user.external,
+                        itself: user.itself,
+                        organization: user.organization,
+                        groups: user.groups,
                     });
                 } else {
                     return Err(errs::WRONG_LOGIN.into());

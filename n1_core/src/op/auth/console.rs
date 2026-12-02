@@ -48,7 +48,7 @@ pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                                         + " @"
                                         + &user.name
                                         + " ["
-                                        + user.id
+                                        + user.itself.id
                                         + "]"
                                         + user
                                             .is_admin
@@ -63,18 +63,20 @@ pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                                         + lang.auth_action_rename]
                                     + [H - "td.act.bg rowspan=" - rowspan + lang.common_remove]
                                     + [H - "td colspan=2" + "="]
-                                    + rights(lang, user.access)
+                                    + rights(lang, user.itself.access)
                                     + ""]
                                 + [H - "tr"
                                     + if let Some(Entity::Organization(org)) =
-                                        entities.get(&user.organization)
+                                        entities.get(&user.organization.id)
                                     {
                                         Some(
                                             H + [H - "td" + &org.name]
                                                 + [H - "td.act.bg" + lang.auth_action_move]
                                                 + rights(
                                                     lang,
-                                                    *org.entities.get(&user.id).unwrap_or(&0),
+                                                    *org.entities
+                                                        .get(&user.itself.id)
+                                                        .unwrap_or(&0),
                                                 ),
                                         )
                                     } else {
