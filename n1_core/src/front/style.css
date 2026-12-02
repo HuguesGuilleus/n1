@@ -143,6 +143,7 @@ th,
 td {
 	border: solid var(--LINE);
 	padding: var(--LINE);
+	text-align: left;
 }
 
 div:empty {
@@ -162,6 +163,14 @@ textarea,
 	&:hover {
 		--c: #F62;
 	}
+}
+
+tr:hover {
+	background: white;
+}
+
+tr:hover .act {
+	--c: #F62;
 }
 
 body[data-draging="1"] {
@@ -242,6 +251,10 @@ a {
 /* Add a gap in flexbox and margin. */
 .gap {
 	gap: var(--SP);
+}
+
+.block {
+	display: block;
 }
 
 /* margin everywhere */

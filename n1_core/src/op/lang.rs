@@ -21,19 +21,56 @@ pub struct Lang {
     pub common_lastedit: DirectHTML<'static>,
     /// Save anchor text.
     pub common_menu: DirectHTML<'static>,
+    /// Boolean false label.
+    pub common_no: DirectHTML<'static>,
+    /// None permission label.
+    pub common_none: DirectHTML<'static>,
+    /// Read permission label.
+    pub common_read: DirectHTML<'static>,
     /// Remove button text.
     pub common_remove: DirectHTML<'static>,
     /// Confirmation message before removing an item.
     pub common_remove_confirm: DirectHTML<'static>,
     /// Save button text.
     pub common_save: DirectHTML<'static>,
+    /// Write permission label.
+    pub common_write: DirectHTML<'static>,
+    /// Boolean true label.
+    pub common_yes: DirectHTML<'static>,
 
-    /// Global administrator name.
-    pub auth_admin_global: DirectHTML<'static>,
-    /// Title to manage users.
-    pub auth_admin_users: DirectHTML<'static>,
+    /// Add the user to a group.
+    pub auth_action_addgroup: DirectHTML<'static>,
+    /// Exit to a group button text.
+    pub auth_action_exit: DirectHTML<'static>,
+    /// Move to another organizationbutton text.
+    pub auth_action_move: DirectHTML<'static>,
+    /// Reinit password long long text (display in title attribute).
+    pub auth_action_password_long: DirectHTML<'static>,
+    /// Reinit password button short text.
+    pub auth_action_password_short: DirectHTML<'static>,
+    /// Rename button text.
+    pub auth_action_rename: DirectHTML<'static>,
     /// Title to manage groups.
     pub auth_admin_groups: DirectHTML<'static>,
+    /// Title to manage users.
+    pub auth_admin_users: DirectHTML<'static>,
+    /// Is admin label.
+    pub auth_group_name: DirectHTML<'static>,
+    /// Linked entity (group or organization) label.
+    pub auth_linked_entity: DirectHTML<'static>,
+    /// Can access to bio.
+    pub auth_rights_bio: DirectHTML<'static>,
+    /// Can access to file system.
+    pub auth_rights_fs: DirectHTML<'static>,
+    /// The user is an administrator of one organization.
+    pub auth_rights_orgadmin: DirectHTML<'static>,
+    /// Can access to wiki.
+    pub auth_rights_wiki: DirectHTML<'static>,
+
+    /// Is global administrator label.
+    pub auth_user_isadmin: DirectHTML<'static>,
+    /// Name of the users.
+    pub auth_user_name: DirectHTML<'static>,
 
     /// Bio console name.
     pub bio: DirectHTML<'static>,
@@ -105,4 +142,14 @@ pub struct Lang {
     pub wiki_public_anchor: DirectHTML<'static>,
     /// Public zone wiki label text.
     pub wiki_public_zone: DirectHTML<'static>,
+}
+
+impl Lang {
+    pub fn bool(&self, b: bool) -> DirectHTML<'static> {
+        if b {
+            self.common_yes
+        } else {
+            self.common_no
+        }
+    }
 }

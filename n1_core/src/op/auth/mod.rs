@@ -15,8 +15,8 @@ use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Common, DTO, Error, OpRequest, Result,
     op::{AppID, Name},
+    Common, Error, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
@@ -113,23 +113,8 @@ impl Default for Entity {
 }
 
 impl User {
-    pub fn groups(&self) -> impl Iterator<Item = u32> {
-        let mut groups = [0u32; Token::EXTERNAL_LEN];
-        let mut groups_inc = 0;
-
-        let mut previous = 0;
-        for TokenItem { id, .. } in &self.external {
-            if *id != previous {
-                previous = *id;
-                groups[groups_inc] = *id;
-                groups_inc += 1;
-            }
-        }
-
-        groups
-            .into_iter()
-            .take_while(|&id| id != 0)
-            .filter(|&gid| gid != self.id)
+    pub fn groups(&self) -> impl Iterator<Item = TokenItem> {
+        self.external.iter().filter(|item| item.id != 0).copied()
     }
 }
 
