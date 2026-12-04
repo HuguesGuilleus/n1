@@ -24,7 +24,6 @@ impl DTO for UserMoveDTO {
         Ok(())
     }
 }
-
 /// Move an user from on organization to an other.
 pub async fn auth_user_move(db: &impl DB, r: OpRequest<UserMoveDTO>) -> Result<()> {
     r.token.check_auth()?;

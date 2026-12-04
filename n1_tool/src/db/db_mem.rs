@@ -5,7 +5,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use crate::{Page, db::DBError};
+use crate::{db::DBError, Page};
 use bytes::Bytes;
 use tokio::sync::Mutex;
 
@@ -110,7 +110,7 @@ impl DB for DBMemory {
         self.page.page_set(path, mime, data)
     }
 
-    fn page_del(&self, prefix: &str) -> impl Future<Output = Result<(), DBError>> + Send {
+    fn page_rm(&self, prefix: &str) -> impl Future<Output = Result<(), DBError>> + Send {
         self.page.page_del(prefix)
     }
 

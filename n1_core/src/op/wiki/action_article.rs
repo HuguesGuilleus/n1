@@ -3,14 +3,14 @@ use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    DTO, ErrorStep, OpRequest, Result,
     op::{
-        AppID, Name,
         wiki::{
-            WikiArticle,
             render_pub::{render_pub_article, render_pub_index},
+            WikiArticle,
         },
+        AppID, Name,
     },
+    ErrorStep, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, Deserialize)]
@@ -197,7 +197,7 @@ pub async fn article_set_slug(db: &impl DB, r: OpRequest<ArticleSetSlugDTO>) -> 
 
     let content =
         String::from_utf8_lossy(&db.fs_get(r.dto.owner, r.dto.article).await?).to_string();
-    db.page_del(&format!(
+    db.page_rm(&format!(
         "/@{}/w/{}-{}",
         owner.name(),
         r.dto.article,
@@ -276,7 +276,7 @@ pub async fn article_rm(db: &impl DB, r: OpRequest<ArticleIdsDTO>) -> Result<()>
         }
     };
 
-    db.page_del(&format!(
+    db.page_rm(&format!(
         "/@{}/w/{}-{}",
         owner.name(),
         r.dto.article,

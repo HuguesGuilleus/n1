@@ -14,7 +14,7 @@ use tokio::{
 };
 
 use super::{DB, DB_RESERVED};
-use crate::{Page, db::DBError};
+use crate::{db::DBError, Page};
 
 const MAGIC: [u8; 8] = *b"Kventry_";
 
@@ -263,7 +263,7 @@ impl DB for DBOneFile {
         self.page.page_set(path, mime, data)
     }
 
-    fn page_del(&self, prefix: &str) -> impl Future<Output = Result<(), DBError>> + Send {
+    fn page_rm(&self, prefix: &str) -> impl Future<Output = Result<(), DBError>> + Send {
         self.page.page_del(prefix)
     }
 

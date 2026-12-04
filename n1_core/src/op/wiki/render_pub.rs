@@ -1,13 +1,15 @@
 use bytes::Bytes;
-use n1_html::{H, Html};
-use n1_tool::{DB, mime};
+use n1_html::{Html, H};
+use n1_tool::{mime, DB};
 
 use crate::{
-    Common, Result, front,
+    front,
     op::{
-        Entity, EntityAndObjectDTO, Lang, compo,
+        compo,
         wiki::{WikiArticle, WikiState},
+        Entity, EntityAndObjectDTO, Lang,
     },
+    Common, Result,
 };
 
 /// Render the public wiki articles for all entities.
@@ -31,7 +33,7 @@ async fn render_pub_entity(db: &impl DB, common: &Common, owner: &Entity) -> Res
     let guard = common.wiki.get(owner.id()).await?;
     let wiki = guard.read().await;
     if wiki.articles.len() == 0 {
-        db.page_del(&format!("/@{}/w/", owner.name())).await?;
+        db.page_rm(&format!("/@{}/w/", owner.name())).await?;
     } else {
         render_pub_index(db, common, &owner, &wiki).await?;
         for article in wiki.articles.values() {

@@ -5,14 +5,14 @@ use std::{
 
 use bytes::Bytes;
 use tokio::{
-    fs::{File, create_dir_all, read, remove_dir_all, remove_file, try_exists, write},
+    fs::{create_dir_all, read, remove_dir_all, remove_file, try_exists, write, File},
     io::AsyncReadExt,
     sync::Mutex,
 };
 
 use crate::{
-    DB, Page,
-    db::{DB_RESERVED, DBError},
+    db::{DBError, DB_RESERVED},
+    Page, DB,
 };
 
 #[derive(Debug)]
@@ -151,7 +151,7 @@ impl DB for DBDirectory {
         self.pages.page_set(path, mime, data)
     }
 
-    fn page_del(&self, prefix: &str) -> impl Future<Output = Result<(), DBError>> + Send {
+    fn page_rm(&self, prefix: &str) -> impl Future<Output = Result<(), DBError>> + Send {
         self.pages.page_del(prefix)
     }
 
