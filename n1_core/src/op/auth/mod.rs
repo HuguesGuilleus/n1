@@ -1,25 +1,30 @@
-pub mod admin_org;
+mod action;
+mod action_org;
+mod action_user;
 mod auth_check;
 mod console;
 pub mod login;
 mod token;
 
-pub use admin_org::*;
+pub use action::*;
+pub use action_org::*;
+pub use action_user::*;
 pub use auth_check::*;
 pub use console::*;
 pub use token::*;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Common, DTO, Error, OpRequest, Result,
     op::{AppID, Name},
+    Common, Error, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Entity {
     /// A mega group containing multiple groups and users.
     Organization(Organization),
@@ -35,8 +40,9 @@ pub enum Entity {
 pub struct Organization {
     pub id: u32,
     pub name: Name,
-    pub entities: BTreeMap<u32, u32>,
+    pub entities: BTreeSet<u32>,
     pub default_access: u32,
+    pub notice: String,
 }
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]

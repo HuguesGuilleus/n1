@@ -21,8 +21,9 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
             Entity::Organization(crate::op::Organization {
                 id: 1,
                 name: Name::from_str("syndicate").unwrap(),
-                entities: std::collections::BTreeMap::new(),
+                entities: std::collections::BTreeSet::new(),
                 default_access: 0,
+                notice: "Contact local admin 00.00.00.00.00".to_string(),
             }),
         );
 

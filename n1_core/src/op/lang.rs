@@ -146,10 +146,6 @@ pub struct Lang {
 
 impl Lang {
     pub fn bool(&self, b: bool) -> DirectHTML<'static> {
-        if b {
-            self.common_yes
-        } else {
-            self.common_no
-        }
+        if b { self.common_yes } else { self.common_no }
     }
 }

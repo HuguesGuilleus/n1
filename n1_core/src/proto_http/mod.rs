@@ -5,15 +5,15 @@ use std::sync::Arc;
 
 use bytes::Bytes;
 use n1_tool::proto_http::{
-    HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP, server_page,
+    server_page, HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP,
 };
-use n1_tool::{Chunk, DB, mime};
+use n1_tool::{mime, Chunk, DB};
 use serde::Serialize;
 use tokio::io::{AsyncRead, AsyncReadExt};
 
 use crate::op::login::logout_console;
-use crate::op::{self, Common, DTO, Token, URLDTO, print_error_html};
-use crate::{Error, ErrorCategory, ErrorStep, OpRequest, Result, errs, front};
+use crate::op::{self, print_error_html, Common, Token, DTO, URLDTO};
+use crate::{errs, front, Error, ErrorCategory, ErrorStep, OpRequest, Result};
 use token::{token_decode, token_encode};
 
 pub struct HTTPServerArc<B: DB>(pub Arc<HTTPServer<B>>);
@@ -73,17 +73,22 @@ where
                 ":auth.login" => make_token(s, r, body, op::auth::login::login_action).await,
 
                 // JSON actions API
-                ":auth.org.edit.name" => with_json(s, r, body, op::auth_org_edit_name).await,
-                ":auth.org.new" => with_json(s, r, body, op::auth_org_new).await,
+                ":auth.check.auth" => with_json(s, r, body, op::auth_check_auth).await,
+                ":auth.check.isadmin" => with_json(s, r, body, op::auth_check_isadmin).await,
+                ":auth.get.id" => with_json(s, r, body, op::auth_get_id).await,
                 ":auth.check.access.read" => {
                     with_json(s, r, body, op::auth_check_access_read).await
                 }
                 ":auth.check.access.write" => {
                     with_json(s, r, body, op::auth_check_access_write).await
                 }
-                ":auth.check.auth" => with_json(s, r, body, op::auth_check_auth).await,
-                ":auth.check.isadmin" => with_json(s, r, body, op::auth_check_isadmin).await,
-                ":auth.get.id" => with_json(s, r, body, op::auth_get_id).await,
+                ":auth.entity" => with_json(s, r, body, op::auth_get_entity).await,
+                ":auth.org.edit.name" => with_json(s, r, body, op::auth_org_edit_name).await,
+                ":auth.org.edit.notice" => with_json(s, r, body, op::auth_org_edit_notice).await,
+                ":auth.org.index" => with_json(s, r, body, op::auth_org_index).await,
+                ":auth.org.get.foruser" => with_json(s, r, body, op::auth_org_get_foruser).await,
+                ":auth.user.move" => with_json(s, r, body, op::auth_user_move).await,
+                ":auth.org.new" => with_json(s, r, body, op::auth_org_new).await,
                 ":bio.get" => with_json(s, r, body, op::bio::get).await,
                 ":bio.set" => with_json(s, r, body, op::bio::set).await,
                 ":fs.direct.mkdir" => with_json(s, r, body, op::fs::fs_direct_mkdir).await,
