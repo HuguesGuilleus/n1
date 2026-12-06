@@ -4,8 +4,8 @@ use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
-    op::{auth::save_entities, AppID, Entity, Name, Organization},
-    ErrorStep, OpRequest, Result, DTO,
+    DTO, ErrorStep, OpRequest, Result,
+    op::{AppID, Entity, Name, Organization, auth::save_entities},
 };
 
 pub async fn auth_org_index(_: &impl DB, r: OpRequest<()>) -> Result<Vec<u32>> {
@@ -142,7 +142,7 @@ pub async fn auth_org_edit_notice(db: &impl DB, r: OpRequest<EditNoticeDTO>) -> 
                 object: r.dto.id,
                 type_name: "entity-organization",
             }
-            .into())
+            .into());
         }
         Some(Entity::Organization(org)) => {
             org.notice = r.dto.notice;

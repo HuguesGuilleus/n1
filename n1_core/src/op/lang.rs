@@ -27,6 +27,8 @@ pub struct Lang {
     pub common_none: DirectHTML<'static>,
     /// Read permission label.
     pub common_read: DirectHTML<'static>,
+    /// renam a item button text.
+    pub common_rename: DirectHTML<'static>,
     /// Remove button text.
     pub common_remove: DirectHTML<'static>,
     /// Confirmation message before removing an item.
@@ -42,7 +44,7 @@ pub struct Lang {
     pub auth_action_addgroup: DirectHTML<'static>,
     /// Exit to a group button text.
     pub auth_action_exit: DirectHTML<'static>,
-    /// Move to another organizationbutton text.
+    /// Move to another organization button text.
     pub auth_action_move: DirectHTML<'static>,
     /// Reinit password long long text (display in title attribute).
     pub auth_action_password_long: DirectHTML<'static>,
@@ -52,12 +54,14 @@ pub struct Lang {
     pub auth_action_rename: DirectHTML<'static>,
     /// Title to manage groups.
     pub auth_admin_groups: DirectHTML<'static>,
+    /// Title to manage organizations.
+    pub auth_admin_organization: DirectHTML<'static>,
     /// Title to manage users.
     pub auth_admin_users: DirectHTML<'static>,
-    /// Is admin label.
-    pub auth_group_name: DirectHTML<'static>,
     /// Linked entity (group or organization) label.
     pub auth_linked_entity: DirectHTML<'static>,
+    /// Create a new organization.
+    pub auth_org_new: DirectHTML<'static>,
     /// Can access to bio.
     pub auth_rights_bio: DirectHTML<'static>,
     /// Can access to file system.

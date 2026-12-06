@@ -1,15 +1,13 @@
 use bytes::Bytes;
-use n1_html::{Html, H};
-use n1_tool::{mime, DB};
+use n1_html::{H, Html};
+use n1_tool::{DB, mime};
 
 use crate::{
-    front,
+    Common, Result, front,
     op::{
-        compo,
+        Entity, EntityAndObjectDTO, Lang, compo,
         wiki::{WikiArticle, WikiState},
-        Entity, EntityAndObjectDTO, Lang,
     },
-    Common, Result,
 };
 
 /// Render the public wiki articles for all entities.

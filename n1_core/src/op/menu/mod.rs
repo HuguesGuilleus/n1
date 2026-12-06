@@ -84,6 +84,8 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                             + [H - "a.bl href=_home" + lang.common_home]
                             + [H - "a.bl href=_auth_admin_user" + lang.auth_admin_users]
                             + [H - "a.bl href=_auth_admin_group" + lang.auth_admin_groups]
+                            + [H - "a.bl href=_auth_admin_organization"
+                                + lang.auth_admin_organization]
                             + ""]
                         + ""]
                 })

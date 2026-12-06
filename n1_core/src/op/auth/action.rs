@@ -1,8 +1,8 @@
 use n1_tool::DB;
 
 use crate::{
-    op::{Entity, Name},
     ErrorStep, OpRequest, Result,
+    op::{Entity, Name},
 };
 
 pub async fn auth_get_entity(_: &impl DB, r: OpRequest<u32>) -> Result<Entity> {

@@ -7,9 +7,9 @@ mod page;
 use std::fmt::Debug;
 
 use bytes::Bytes;
-use serde::{de::DeserializeOwned, Serialize};
+use serde::{Serialize, de::DeserializeOwned};
 
-pub use chunks::{chuncks_len, read_to_chunks, Chunk, Chunks};
+pub use chunks::{Chunk, Chunks, chuncks_len, read_to_chunks};
 pub use db_directory::DBDirectory;
 pub use db_mem::DBMemory;
 pub use db_onefile::DBOneFile;
@@ -40,7 +40,7 @@ pub trait DB: Debug + Send + Sync {
     fn fs_rm_owner(&self, owner: u32) -> impl Future<Output = Result<(), DBError>> + Send + Sync;
     fn fs_new_owner(&self) -> impl Future<Output = Result<u32, DBError>> + Send + Sync;
     fn fs_new_object(&self, owner: u32)
-        -> impl Future<Output = Result<u32, DBError>> + Send + Sync;
+    -> impl Future<Output = Result<u32, DBError>> + Send + Sync;
 
     /// Get all keys of the database.
     fn fs_keys(&self) -> impl Future<Output = Result<Vec<(u32, u32)>, DBError>> + Send + Sync;

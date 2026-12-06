@@ -2,8 +2,8 @@ use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
-    op::{auth::save_entities, Entity},
-    ErrorStep, OpRequest, Result, DTO,
+    DTO, ErrorStep, OpRequest, Result,
+    op::{Entity, auth::save_entities},
 };
 
 #[derive(Debug, Clone, Copy, Deserialize)]

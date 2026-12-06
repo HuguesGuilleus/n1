@@ -3,7 +3,7 @@ use n1_tool::DB;
 
 use crate::{
     OpRequest, Result, front,
-    op::{AppID, Entity, Lang, User, can_read, can_write, compo},
+    op::{AppID, Entity, Lang, Organization, User, can_read, can_write, compo},
 };
 
 pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
@@ -125,4 +125,49 @@ fn rights(lang: &Lang, access: u32) -> impl Html {
         + print_right(AppID::FileSytem)
         + print_right(AppID::Bio)
         + print_right(AppID::Wiki)
+}
+
+pub async fn auth_admin_organization(_: &impl DB, r: OpRequest<()>) -> Result<String> {
+    r.token.check_isadmin()?;
+
+    let entities = r.common.entities.read().await;
+    let mut organizations: Vec<&Organization> = entities
+        .values()
+        .flat_map(|entity| match entity {
+            Entity::Organization(org) => Some(org),
+            _ => None,
+        })
+        .collect();
+    organizations.sort_by_key(|org| &org.name);
+
+    let lang = r.common.lang;
+    let console = [H - "html lang=" - lang.code
+        + [H - "head" + front::HEAD + [H - "title" + lang.auth_admin_organization]]
+        + [H - "body"
+            + compo::goto_main(lang)
+            + [H - "header.fh.gap"
+                + [H - "h1.bl" + lang.auth_admin_organization]
+                + compo::header_menu_logged(lang)
+                + ""]
+            + [H - "main id=main"
+                + [H - "div.fh" + [H - "button.bl" + lang.auth_org_new]]
+                + [H - "ul.p0"
+                    + (|| {
+                        organizations.iter().map(|&org| {
+                            H - "li.bb"
+                                + [H - "div.fh.gap"
+                                    + &org.name
+                                    + [H - "button.bg" + lang.auth_action_rename]
+                                    + [H - "button.bg" + lang.common_remove]
+                                    + ""]
+                                + [H - "div.mt" + &org.notice]
+                        })
+                    })
+                    + ""]
+                + ""]
+            + ""]
+        + ""]
+    .render_page();
+
+    Ok(console)
 }
