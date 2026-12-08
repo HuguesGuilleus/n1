@@ -89,6 +89,10 @@ where
                 ":auth.org.edit.name" => with_json(s, r, body, op::auth_org_edit_name).await,
                 ":auth.org.edit.notice" => with_json(s, r, body, op::auth_org_edit_notice).await,
                 ":auth.org.index" => with_json(s, r, body, op::auth_org_index).await,
+                ":auth.org.get.foradmin" => with_json(s, r, body, op::auth_org_get_foradmin).await,
+                ":auth.org.get.forofficer" => {
+                    with_json(s, r, body, op::auth_org_get_forofficer).await
+                }
                 ":auth.org.get.foruser" => with_json(s, r, body, op::auth_org_get_foruser).await,
                 ":auth.user.move" => with_json(s, r, body, op::auth_user_move).await,
                 ":auth.org.new" => with_json(s, r, body, op::auth_org_new).await,

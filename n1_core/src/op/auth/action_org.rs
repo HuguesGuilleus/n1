@@ -1,14 +1,16 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
-    DTO, ErrorStep, OpRequest, Result,
-    op::{AppID, Entity, Name, Organization, auth::save_entities},
+    op::{auth::save_entities, auth_rm_db, AppID, Entity, Name, Organization},
+    ErrorStep, OpRequest, Result, DTO,
 };
 
 pub async fn auth_org_index(_: &impl DB, r: OpRequest<()>) -> Result<Vec<u32>> {
+    r.token.check_isadmin()?;
+
     let entities = r.common.entities.read().await;
 
     Ok(entities
@@ -29,13 +31,7 @@ pub async fn auth_org_get_foruser(_: &impl DB, r: OpRequest<()>) -> Result<Organ
     r.token.check_auth()?;
 
     let entities = r.common.entities.read().await;
-
-    let org_id = r.token.organization.id;
-    let org = if let Some(Entity::Organization(org)) = entities.get(&org_id) {
-        org
-    } else {
-        return Err(ErrorStep::ExpectOrganizationEntity { entity: org_id }.into());
-    };
+    let org = get_org(&entities, r.token.organization.id)?;
 
     Ok(Organization {
         id: org.id,
@@ -44,6 +40,21 @@ pub async fn auth_org_get_foruser(_: &impl DB, r: OpRequest<()>) -> Result<Organ
         default_access: 0,
         notice: org.notice.clone(),
     })
+}
+
+pub async fn auth_org_get_forofficer(_: &impl DB, r: OpRequest<()>) -> Result<Organization> {
+    let id = r.token.organization.id;
+    r.token.check_access_read(id, AppID::Officer)?;
+
+    let entities = r.common.entities.read().await;
+    get_org(&entities, id).cloned()
+}
+
+pub async fn auth_org_get_foradmin(_: &impl DB, r: OpRequest<u32>) -> Result<Organization> {
+    r.token.check_isadmin()?;
+
+    let entities = r.common.entities.read().await;
+    get_org(&entities, r.dto).cloned()
 }
 
 pub async fn auth_org_new(db: &impl DB, r: OpRequest<Name>) -> Result<u32> {
@@ -100,17 +111,7 @@ pub async fn auth_org_edit_name(db: &impl DB, r: OpRequest<EditNameDTO>) -> Resu
         ErrorStep::AlreadyExist {}.result()?;
     }
 
-    match entities.get_mut(&r.dto.id) {
-        Some(Entity::Organization(org)) => {
-            org.name = r.dto.name;
-        }
-        Some(_) => {
-            ErrorStep::ExpectOrganizationEntity { entity: r.dto.id }.result()?;
-        }
-        None => {
-            ErrorStep::NotFoundEntity { entity: r.dto.id }.result()?;
-        }
-    }
+    get_mut_org(&mut entities, r.dto.id)?.name = r.dto.name;
 
     // TODO: remove existing page and regenerate.
     save_entities(db, &entities).await?;
@@ -132,23 +133,10 @@ impl DTO for EditNoticeDTO {
     }
 }
 pub async fn auth_org_edit_notice(db: &impl DB, r: OpRequest<EditNoticeDTO>) -> Result<()> {
-    r.token.check_access_write(r.dto.id, AppID::Admin)?;
+    r.token.check_access_read(r.dto.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
-    match entities.get_mut(&r.dto.id) {
-        None => {
-            return Err(ErrorStep::NotFoundObject {
-                owner: 0,
-                object: r.dto.id,
-                type_name: "entity-organization",
-            }
-            .into());
-        }
-        Some(Entity::Organization(org)) => {
-            org.notice = r.dto.notice;
-        }
-        Some(_) => return Err(ErrorStep::ExpectOrganizationEntity { entity: r.dto.id }.into()),
-    };
+    get_mut_org(&mut entities, r.dto.id)?.notice = r.dto.notice;
 
     save_entities(db, &entities).await?;
 
@@ -158,10 +146,33 @@ pub async fn auth_org_edit_notice(db: &impl DB, r: OpRequest<EditNoticeDTO>) -> 
 pub async fn auth_org_remove(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
     let mut entities = r.common.entities.write().await;
 
-    entities.remove(&r.dto);
-    // remove all connected entity
+    for entity in get_org(&entities, r.dto)?.entities.clone() {
+        if let Some(entity) = entities.remove(&entity) {
+            auth_rm_db(db, entity.name(), entity.id()).await?;
+        }
+    }
+
+    if let Some(org) = entities.remove(&r.dto) {
+        auth_rm_db(db, org.name(), org.id()).await?;
+    };
 
     save_entities(db, &entities).await?;
 
     Ok(())
+}
+
+fn get_org(entities: &BTreeMap<u32, Entity>, id: u32) -> Result<&Organization> {
+    match entities.get(&id) {
+        Some(Entity::Organization(org)) => Ok(org),
+        Some(_) => Err(ErrorStep::ExpectOrganizationEntity { entity: id }.into()),
+        None => Err(ErrorStep::NotFoundEntity { entity: id }.into()),
+    }
+}
+
+fn get_mut_org(entities: &mut BTreeMap<u32, Entity>, id: u32) -> Result<&mut Organization> {
+    match entities.get_mut(&id) {
+        Some(Entity::Organization(org)) => Ok(org),
+        Some(_) => Err(ErrorStep::ExpectOrganizationEntity { entity: id }.into()),
+        None => Err(ErrorStep::NotFoundEntity { entity: id }.into()),
+    }
 }

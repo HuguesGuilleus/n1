@@ -19,11 +19,11 @@ pub async fn auth_get_entity(_: &impl DB, r: OpRequest<u32>) -> Result<Entity> {
         .clone())
 }
 
-pub async fn auth_rm_entity_pages(db: &impl DB, name: Name, owner: u32) -> Result<()> {
-    // Remove bio and wiki
-    db.page_rm(&format!("/@{name}",)).await?;
-
+/// Remove db and pages for an entity.
+///
+/// Do not remove the entity in the `common.entities` map.
+pub async fn auth_rm_db(db: &impl DB, name: &Name, owner: u32) -> Result<()> {
+    db.page_rm(&format!("/@{name}")).await?;
     db.fs_rm_owner(owner).await?;
-
     Ok(())
 }

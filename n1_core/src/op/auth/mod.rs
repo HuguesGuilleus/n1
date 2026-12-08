@@ -125,7 +125,7 @@ impl User {
 
 /// Load entities informations.
 pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
-    let entities: Vec<Entity> = db.obj_get(0, AppID::Admin as u32).await?;
+    let entities: Vec<Entity> = db.obj_get(0, AppID::Officer as u32).await?;
     let mut entities_map = common.entities.write().await;
     entities.into_iter().for_each(|entity| {
         entities_map.insert(
@@ -147,7 +147,7 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
 
 async fn save_entities(db: &impl DB, entities: &BTreeMap<u32, Entity>) -> Result<()> {
     let v: Vec<&Entity> = entities.values().collect();
-    db.obj_set(0, AppID::Admin as u32, v)
+    db.obj_set(0, AppID::Officer as u32, v)
         .await
         .map_err(Error::from)
 }

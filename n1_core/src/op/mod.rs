@@ -37,7 +37,7 @@ pub use name::Name;
 pub enum AppID {
     #[default]
     None = 0,
-    Admin = 1,
+    Officer = 1,
     FileSytem = 2,
     Bio = 3,
     Wiki = 4,
@@ -48,7 +48,7 @@ impl TryFrom<u8> for AppID {
     fn try_from(v: u8) -> std::result::Result<Self, Self::Error> {
         match v {
             0 => Ok(AppID::None),
-            1 => Ok(AppID::Admin),
+            1 => Ok(AppID::Officer),
             2 => Ok(AppID::FileSytem),
             3 => Ok(AppID::Bio),
             4 => Ok(AppID::Wiki),

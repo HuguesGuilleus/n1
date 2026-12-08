@@ -121,7 +121,7 @@ fn rights(lang: &Lang, access: u32) -> impl Html {
             }]
     };
 
-    H + print_right(AppID::Admin)
+    H + print_right(AppID::Officer)
         + print_right(AppID::FileSytem)
         + print_right(AppID::Bio)
         + print_right(AppID::Wiki)
