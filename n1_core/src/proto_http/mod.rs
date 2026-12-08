@@ -94,8 +94,9 @@ where
                     with_json(s, r, body, op::auth_org_get_forofficer).await
                 }
                 ":auth.org.get.foruser" => with_json(s, r, body, op::auth_org_get_foruser).await,
-                ":auth.user.move" => with_json(s, r, body, op::auth_user_move).await,
                 ":auth.org.new" => with_json(s, r, body, op::auth_org_new).await,
+                ":auth.user.move" => with_json(s, r, body, op::auth_user_move).await,
+                ":auth.user.new" => with_json(s, r, body, op::auth_user_new).await,
                 ":bio.get" => with_json(s, r, body, op::bio::get).await,
                 ":bio.set" => with_json(s, r, body, op::bio::set).await,
                 ":fs.direct.mkdir" => with_json(s, r, body, op::fs::fs_direct_mkdir).await,

@@ -2,7 +2,7 @@ use std::{fmt::Display, io, num::ParseIntError, str::Utf8Error};
 
 use n1_tool::DBError::{self, DBInternal};
 
-use crate::op::AppID;
+use crate::op::{AppID, Name};
 
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -64,7 +64,9 @@ impl Display for Error {
 #[non_exhaustive]
 pub enum ErrorStep {
     Action(&'static str),
-    AlreadyExist {},
+    AlreadyExistName {
+        name: Name,
+    },
     AuthForbiddenAdmin,
     AuthForbiddenRead {
         owner: u32,
@@ -145,7 +147,7 @@ impl ErrorStep {
     pub fn category(&self) -> ErrorCategory {
         match self {
             ErrorStep::Action(..) => ErrorCategory::BadRequest,
-            ErrorStep::AlreadyExist {} => ErrorCategory::BadRequest,
+            ErrorStep::AlreadyExistName { .. } => ErrorCategory::BadRequest,
             ErrorStep::AuthNone => ErrorCategory::AuthNone,
             ErrorStep::AuthForbiddenAdmin => ErrorCategory::AuthForbidden,
             ErrorStep::AuthForbiddenRead { .. } => ErrorCategory::AuthForbidden,
@@ -195,7 +197,7 @@ impl ErrorStep {
     pub fn to_string(&self) -> String {
         match self {
             ErrorStep::Action(action) => format!("in action {}", action),
-            ErrorStep::AlreadyExist {} => "already exist".to_string(),
+            ErrorStep::AlreadyExistName { name } => format!("{:?} already exist", name),
             ErrorStep::AuthNone => "need auth".to_string(),
             ErrorStep::AuthForbiddenAdmin => "access forbidden for non-admin".to_string(),
             ErrorStep::AuthForbiddenRead { owner, app } => {

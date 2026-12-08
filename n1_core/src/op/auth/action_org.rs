@@ -4,8 +4,11 @@ use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
-    op::{auth::save_entities, auth_rm_db, AppID, Entity, Name, Organization},
-    ErrorStep, OpRequest, Result, DTO,
+    DTO, ErrorStep, OpRequest, Result,
+    op::{
+        AppID, Entity, Name, Organization, auth::save_entities, auth_rm_db,
+        check_entity_name_is_uniq,
+    },
 };
 
 pub async fn auth_org_index(_: &impl DB, r: OpRequest<()>) -> Result<Vec<u32>> {
@@ -61,13 +64,7 @@ pub async fn auth_org_new(db: &impl DB, r: OpRequest<Name>) -> Result<u32> {
     r.token.check_isadmin()?;
 
     let mut entities = r.common.entities.write().await;
-    if entities
-        .iter()
-        .find(|(_, entity)| entity.name() == &r.dto)
-        .is_some()
-    {
-        ErrorStep::AlreadyExist {}.result()?;
-    }
+    check_entity_name_is_uniq(&entities, &r.dto)?;
 
     let notice = r.dto.to_string();
     let id = db.fs_new_owner().await?;
@@ -103,13 +100,7 @@ pub async fn auth_org_edit_name(db: &impl DB, r: OpRequest<EditNameDTO>) -> Resu
     r.token.check_isadmin()?;
 
     let mut entities = r.common.entities.write().await;
-    if entities
-        .iter()
-        .find(|(_, entity)| entity.name() == &r.dto.name)
-        .is_some()
-    {
-        ErrorStep::AlreadyExist {}.result()?;
-    }
+    check_entity_name_is_uniq(&entities, &r.dto.name)?;
 
     get_mut_org(&mut entities, r.dto.id)?.name = r.dto.name;
 
@@ -161,7 +152,7 @@ pub async fn auth_org_remove(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
     Ok(())
 }
 
-fn get_org(entities: &BTreeMap<u32, Entity>, id: u32) -> Result<&Organization> {
+pub fn get_org(entities: &BTreeMap<u32, Entity>, id: u32) -> Result<&Organization> {
     match entities.get(&id) {
         Some(Entity::Organization(org)) => Ok(org),
         Some(_) => Err(ErrorStep::ExpectOrganizationEntity { entity: id }.into()),
@@ -169,7 +160,7 @@ fn get_org(entities: &BTreeMap<u32, Entity>, id: u32) -> Result<&Organization> {
     }
 }
 
-fn get_mut_org(entities: &mut BTreeMap<u32, Entity>, id: u32) -> Result<&mut Organization> {
+pub fn get_mut_org(entities: &mut BTreeMap<u32, Entity>, id: u32) -> Result<&mut Organization> {
     match entities.get_mut(&id) {
         Some(Entity::Organization(org)) => Ok(org),
         Some(_) => Err(ErrorStep::ExpectOrganizationEntity { entity: id }.into()),

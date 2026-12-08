@@ -3,7 +3,10 @@ use serde::Deserialize;
 
 use crate::{
     DTO, ErrorStep, OpRequest, Result,
-    op::{Entity, auth::save_entities},
+    op::{
+        Entity, Name, Token, TokenItem, User, auth::save_entities, check_entity_name_is_uniq,
+        get_mut_org,
+    },
 };
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -48,7 +51,7 @@ pub async fn auth_user_move(db: &impl DB, r: OpRequest<UserMoveDTO>) -> Result<(
 
     // Check the user is a organization administrator.
     r.token
-        .check_access_write(user.organization.id, crate::op::AppID::Admin)?;
+        .check_access_write(user.organization.id, crate::op::AppID::Officer)?;
 
     // Apply change on user
     let previous_org = user.itself.id;
@@ -68,4 +71,54 @@ pub async fn auth_user_move(db: &impl DB, r: OpRequest<UserMoveDTO>) -> Result<(
     save_entities(db, &entities).await?;
 
     Ok(())
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct NewUserDTO {
+    name: Name,
+    organization: u32,
+}
+impl DTO for NewUserDTO {
+    fn check(&self) -> crate::Result<()> {
+        if self.organization == 0 {
+            ErrorStep::FieldZero {
+                name: "organization",
+            }
+            .result()?;
+        }
+        Ok(())
+    }
+}
+pub async fn auth_user_new(db: &impl DB, r: OpRequest<NewUserDTO>) -> Result<u32> {
+    r.token
+        .check_access_write(r.dto.organization, crate::op::AppID::Officer)?;
+
+    let id = db.fs_new_owner().await?;
+
+    let mut entities = r.common.entities.write().await;
+    check_entity_name_is_uniq(&entities, &r.dto.name)?;
+
+    let access = {
+        let org = get_mut_org(&mut entities, r.dto.organization)?;
+        org.entities.insert(id);
+        org.default_access
+    };
+
+    let password = r.dto.name.to_string();
+    let user = Entity::User(User {
+        itself: TokenItem { id, access },
+        name: r.dto.name.clone(),
+        password,
+        is_admin: false,
+        organization: TokenItem {
+            id: r.dto.organization,
+            access: 0,
+        },
+        groups: [TokenItem::default(); Token::EXTERNAL_LEN],
+    });
+    entities.insert(id, user);
+
+    save_entities(db, &entities).await?;
+
+    Ok(id)
 }
