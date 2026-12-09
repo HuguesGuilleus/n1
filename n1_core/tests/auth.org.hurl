@@ -17,9 +17,9 @@ Cookie: auth={{eveCookie}}
 HTTP 200
 `[1,{{orgID}}]`
 
-PUT http://localhost:8000/:auth.org.edit.defaultaccess/
+PUT http://localhost:8000/:auth.org.set.defaultaccess/
 Cookie: auth={{eveCookie}}
-{"id":{{orgID}},"app":1,"access":2}
+{"id":{{orgID}},"app":2,"access":3}
 HTTP 200
 `null`
 
@@ -29,6 +29,11 @@ Cookie: auth={{eveCookie}}
 HTTP 200
 [Captures]
 georgeID: body
+
+PUT http://localhost:8000/:auth.user.set.access/
+Cookie: auth={{eveCookie}}
+{"user":{{georgeID}},"target":{{orgID}},"app":1,"access":2}
+HTTP 200
 
 PUT http://localhost:8000/:auth.login/
 {"name":"george-org","password":"george-org"}
@@ -41,15 +46,15 @@ PUT http://localhost:8000/:auth.entity/
 Cookie: auth={{eveCookie}}
 {{orgID}}
 HTTP 200
-{"organization":{"id":{{orgID}},"name":"section","entities":[{{georgeID}}],"default_access":8,"notice":"section"}}
+{"organization":{"id":{{orgID}},"name":"section","entities":[{{georgeID}}],"default_access":48,"notice":"section"}}
 
-PUT http://localhost:8000/:auth.org.edit.name/
+PUT http://localhost:8000/:auth.org.set.name/
 Cookie: auth={{eveCookie}}
 {"id":{{orgID}},"name":"section-troyes"}
 HTTP 200
 `null`
 
-PUT http://localhost:8000/:auth.org.edit.notice/
+PUT http://localhost:8000/:auth.org.set.notice/
 Cookie: auth={{eveCookie}}
 {"id":{{orgID}},"notice":"Contact Eve the admin"}
 HTTP 200
@@ -60,13 +65,23 @@ Cookie: auth={{georgeCookie}}
 HTTP 200
 {"id":{{orgID}},"name":"section-troyes","entities":[],"default_access":0,"notice":"Contact Eve the admin"}
 
-# PUT http://localhost:8000/:auth.org.get.forofficer/
-# Cookie: auth={{georgeCookie}}
-# HTTP 200
-# {"id":{{orgID}},"name":"section-troyes","entities":[{{georgeID}}],"default_access":8,"notice":"Contact Eve the admin"}
+PUT http://localhost:8000/:auth.org.get.forofficer/
+Cookie: auth={{georgeCookie}}
+HTTP 200
+{"id":{{orgID}},"name":"section-troyes","entities":[{{georgeID}}],"default_access":48,"notice":"Contact Eve the admin"}
 
 PUT http://localhost:8000/:auth.org.get.foradmin/
 Cookie: auth={{eveCookie}}
 {{orgID}}
 HTTP 200
-{"id":{{orgID}},"name":"section-troyes","entities":[{{georgeID}}],"default_access":8,"notice":"Contact Eve the admin"}
+{"id":{{orgID}},"name":"section-troyes","entities":[{{georgeID}}],"default_access":48,"notice":"Contact Eve the admin"}
+
+PUT http://localhost:8000/:auth.org.rm/
+Cookie: auth={{eveCookie}}
+{{orgID}}
+HTTP 200
+`null`
+
+PUT http://localhost:8000/:auth.org.get.foruser/
+Cookie: auth={{georgeCookie}}
+HTTP 404

@@ -86,9 +86,9 @@ where
                     with_json(s, r, body, op::auth_check_access_write).await
                 }
                 ":auth.entity" => with_json(s, r, body, op::auth_get_entity).await,
-                ":auth.org.edit.name" => with_json(s, r, body, op::auth_org_edit_name).await,
-                ":auth.org.edit.notice" => with_json(s, r, body, op::auth_org_edit_notice).await,
-                ":auth.org.edit.defaultaccess" => {
+                ":auth.org.set.name" => with_json(s, r, body, op::auth_org_set_name).await,
+                ":auth.org.set.notice" => with_json(s, r, body, op::auth_org_set_notice).await,
+                ":auth.org.set.defaultaccess" => {
                     with_json(s, r, body, op::auth_org_edit_defaultaccess).await
                 }
                 ":auth.org.index" => with_json(s, r, body, op::auth_org_index).await,
@@ -98,6 +98,8 @@ where
                 }
                 ":auth.org.get.foruser" => with_json(s, r, body, op::auth_org_get_foruser).await,
                 ":auth.org.new" => with_json(s, r, body, op::auth_org_new).await,
+                ":auth.org.rm" => with_json(s, r, body, op::auth_org_rm).await,
+                ":auth.user.set.access" => with_json(s, r, body, op::auth_user_set_acess).await,
                 ":auth.user.move" => with_json(s, r, body, op::auth_user_move).await,
                 ":auth.user.new" => with_json(s, r, body, op::auth_user_new).await,
                 ":bio.get" => with_json(s, r, body, op::bio::get).await,

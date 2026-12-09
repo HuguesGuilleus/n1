@@ -1,12 +1,15 @@
+use std::collections::BTreeMap;
+
 use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
-    DTO, ErrorStep, OpRequest, Result,
     op::{
-        Entity, Name, Token, TokenItem, User, auth::save_entities, check_entity_name_is_uniq,
-        get_mut_org,
+        auth::{edit_access, save_entities},
+        check_entity_name_is_uniq, get_mut_org, get_org, AppID, Entity, Name, Token, TokenItem,
+        User,
     },
+    ErrorStep, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -33,14 +36,7 @@ pub async fn auth_user_move(db: &impl DB, r: OpRequest<UserMoveDTO>) -> Result<(
     let mut entities = r.common.entities.write().await;
 
     // Check destination organization exist
-    if let Some(Entity::Organization(_)) = entities.get(&r.dto.destination) {
-        // ok
-    } else {
-        return Err(ErrorStep::NotFoundEntity {
-            entity: r.dto.destination,
-        }
-        .into());
-    }
+    get_org(&entities, r.dto.destination)?;
 
     // Get user
     let user = if let Some(Entity::User(user)) = entities.get_mut(&r.dto.user) {
@@ -121,4 +117,84 @@ pub async fn auth_user_new(db: &impl DB, r: OpRequest<NewUserDTO>) -> Result<u32
     save_entities(db, &entities).await?;
 
     Ok(id)
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub struct UserEditAcessDTO {
+    user: u32,
+    /// The identifier of the target app (itself, group or organization)
+    target: u32,
+    ///
+    app: AppID,
+    access: u32,
+}
+impl DTO for UserEditAcessDTO {
+    fn check(&self) -> crate::Result<()> {
+        if self.user == 0 {
+            ErrorStep::FieldZero { name: "user" }.result()?;
+        } else if self.target == 0 {
+            ErrorStep::FieldZero { name: "target" }.result()?;
+        } else if self.app == AppID::None {
+            ErrorStep::FieldZero { name: "app" }.result()?;
+        }
+        match self.access {
+            0 | 2 | 3 => {}
+            _ => ErrorStep::UnknownAccess {
+                access: self.access,
+            }
+            .result()?,
+        }
+        Ok(())
+    }
+}
+/// Edit the user access for one app for one target.
+pub async fn auth_user_set_acess(db: &impl DB, r: OpRequest<UserEditAcessDTO>) -> Result<()> {
+    r.token
+        .check_access_write(r.token.organization.id, AppID::Officer)?;
+
+    let mut entities = r.common.entities.write().await;
+    let user = get_mut_user(&mut entities, r.dto.user)?;
+    check_same_org(&r.token, user)?;
+
+    if user.itself.id == r.dto.target {
+        edit_access(&mut user.itself.access, r.dto.app, r.dto.access);
+    } else if user.organization.id == r.dto.target {
+        edit_access(&mut user.organization.access, r.dto.app, r.dto.access);
+    } else {
+        let mut edited = false;
+        for item in &mut user.groups {
+            if item.id == r.dto.target {
+                edit_access(&mut item.access, r.dto.app, r.dto.access);
+                edited = true;
+                break;
+            } else if item.id == 0 {
+                item.id = r.dto.target;
+                edit_access(&mut item.access, r.dto.app, r.dto.access);
+                edited = true;
+                break;
+            }
+        }
+        if !edited {
+            return Err(ErrorStep::NoLeftSpaceForGroup {}.into());
+        }
+    }
+
+    save_entities(db, &entities).await?;
+
+    Ok(())
+}
+
+fn check_same_org(token: &Token, user: &User) -> Result<()> {
+    if token.organization.id != user.organization.id && !token.is_admin {
+        return Err(ErrorStep::AuthForbiddenAdmin.into());
+    }
+    Ok(())
+}
+
+pub fn get_mut_user(entities: &mut BTreeMap<u32, Entity>, id: u32) -> Result<&mut User> {
+    match entities.get_mut(&id) {
+        Some(Entity::User(user)) => Ok(user),
+        Some(_) => Err(ErrorStep::ExpectUserEntity { entity: id }.into()),
+        None => Err(ErrorStep::NotFoundEntity { entity: id }.into()),
+    }
 }

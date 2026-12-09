@@ -96,7 +96,7 @@ impl DTO for EditNameDTO {
         Ok(())
     }
 }
-pub async fn auth_org_edit_name(db: &impl DB, r: OpRequest<EditNameDTO>) -> Result<()> {
+pub async fn auth_org_set_name(db: &impl DB, r: OpRequest<EditNameDTO>) -> Result<()> {
     r.token.check_isadmin()?;
 
     let mut entities = r.common.entities.write().await;
@@ -123,7 +123,7 @@ impl DTO for EditNoticeDTO {
         Ok(())
     }
 }
-pub async fn auth_org_edit_notice(db: &impl DB, r: OpRequest<EditNoticeDTO>) -> Result<()> {
+pub async fn auth_org_set_notice(db: &impl DB, r: OpRequest<EditNoticeDTO>) -> Result<()> {
     r.token.check_access_write(r.dto.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
@@ -177,7 +177,7 @@ pub async fn auth_org_edit_defaultaccess(
     Ok(())
 }
 
-pub async fn auth_org_remove(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
+pub async fn auth_org_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
     let mut entities = r.common.entities.write().await;
 
     for entity in get_org(&entities, r.dto)?.entities.clone() {

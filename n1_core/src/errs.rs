@@ -2,7 +2,7 @@ use std::{fmt::Display, io, num::ParseIntError, str::Utf8Error};
 
 use n1_tool::DBError::{self, DBInternal};
 
-use crate::op::{AppID, Name};
+use crate::op::{AppID, Name, Token};
 
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -91,6 +91,9 @@ pub enum ErrorStep {
     ExpectOrganizationEntity {
         entity: u32,
     },
+    ExpectUserEntity {
+        entity: u32,
+    },
     FieldEmpty {
         name: &'static str,
     },
@@ -110,6 +113,7 @@ pub enum ErrorStep {
         len: usize,
     },
     NeedNoData,
+    NoLeftSpaceForGroup,
     NotFoundEntity {
         entity: u32,
     },
@@ -173,6 +177,7 @@ impl ErrorStep {
             ErrorStep::DBDataNotString { .. } => ErrorCategory::Internal,
             ErrorStep::ExpectRealEntity { .. } => ErrorCategory::BadRequest,
             ErrorStep::ExpectOrganizationEntity { .. } => ErrorCategory::BadRequest,
+            ErrorStep::ExpectUserEntity { .. } => ErrorCategory::BadRequest,
             ErrorStep::FieldEmpty { .. } => ErrorCategory::BadRequest,
             ErrorStep::FieldParsing { .. } => ErrorCategory::BadRequest,
             ErrorStep::FieldZero { .. } => ErrorCategory::BadRequest,
@@ -181,6 +186,7 @@ impl ErrorStep {
             ErrorStep::NameInvalid => ErrorCategory::BadRequest,
             ErrorStep::NameTooLong { .. } => ErrorCategory::BadRequest,
             ErrorStep::NeedNoData => ErrorCategory::BadRequest,
+            ErrorStep::NoLeftSpaceForGroup => ErrorCategory::BadRequest,
             ErrorStep::NotFoundApp { .. } => ErrorCategory::NotFound,
             ErrorStep::NotFoundEntity { .. } => ErrorCategory::NotFound,
             ErrorStep::NotFoundHandler => ErrorCategory::NotFound,
@@ -219,7 +225,6 @@ impl ErrorStep {
             ErrorStep::BodyRead(err) => format!("read body fail: {}", err),
             ErrorStep::BodyDecode(err) => format!("decode body fail: {}", err),
             ErrorStep::DB(DBError::ClientConnexion) => "client connexion is broken".to_string(),
-
             ErrorStep::DB(DBError::Decode(err)) => format!("Decode client data: {}", err),
             ErrorStep::DB(DBError::Encode(err)) => format!("Encode client data: {}", err),
             ErrorStep::DB(DBError::GetTime) => format!("get time from system"),
@@ -240,6 +245,7 @@ impl ErrorStep {
             ErrorStep::ExpectOrganizationEntity { entity } => {
                 format!("expect {entity} is an organization entity")
             }
+            ErrorStep::ExpectUserEntity { entity } => format!("expect {entity} is a user entity"),
             ErrorStep::FieldZero { name } => format!("field {name:?} is zero"),
             ErrorStep::FieldParsing { name } => format!("parsing fail in field {name:?}"),
             ErrorStep::FieldEmpty { name } => format!("field {name:?} is empty"),
@@ -250,6 +256,9 @@ impl ErrorStep {
             ErrorStep::NameInvalid => "invalid name (contain spaces or underscores)".to_string(),
             ErrorStep::NameTooLong { len } => format!("name too long: {len}"),
             ErrorStep::NeedNoData => "need no data".to_string(),
+            ErrorStep::NoLeftSpaceForGroup => {
+                format!("no left space for group (max: {})", Token::EXTERNAL_LEN)
+            }
             ErrorStep::NotFoundApp { app } => format!("not found app {app}"),
             ErrorStep::NotFoundEntity { entity } => format!("not found entity {entity}"),
             ErrorStep::NotFoundHandler => "not found handler for the this request".to_string(),
