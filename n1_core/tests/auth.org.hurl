@@ -17,11 +17,11 @@ Cookie: auth={{eveCookie}}
 HTTP 200
 `[1,{{orgID}}]`
 
-# PUT http://localhost:8000/:auth.user.move/
-# Cookie: auth={{eveCookie}}
-# {"user":103,"destination":{{orgID}}}
-# HTTP 200
-# `null`
+PUT http://localhost:8000/:auth.org.edit.defaultaccess/
+Cookie: auth={{eveCookie}}
+{"id":{{orgID}},"app":1,"access":2}
+HTTP 200
+`null`
 
 PUT http://localhost:8000/:auth.user.new/
 Cookie: auth={{eveCookie}}
@@ -41,7 +41,7 @@ PUT http://localhost:8000/:auth.entity/
 Cookie: auth={{eveCookie}}
 {{orgID}}
 HTTP 200
-{"organization":{"id":{{orgID}},"name":"section","entities":[{{georgeID}}],"default_access":0,"notice":"section"}}
+{"organization":{"id":{{orgID}},"name":"section","entities":[{{georgeID}}],"default_access":8,"notice":"section"}}
 
 PUT http://localhost:8000/:auth.org.edit.name/
 Cookie: auth={{eveCookie}}
@@ -61,13 +61,12 @@ HTTP 200
 {"id":{{orgID}},"name":"section-troyes","entities":[],"default_access":0,"notice":"Contact Eve the admin"}
 
 # PUT http://localhost:8000/:auth.org.get.forofficer/
-# Cookie: auth={{eveCookie}}
-# {{orgID}}
+# Cookie: auth={{georgeCookie}}
 # HTTP 200
-# {"id":{{orgID}},"name":"section-troyes","entities":[],"default_access":0,"notice":"Contact Eve the admin"}
+# {"id":{{orgID}},"name":"section-troyes","entities":[{{georgeID}}],"default_access":8,"notice":"Contact Eve the admin"}
 
 PUT http://localhost:8000/:auth.org.get.foradmin/
 Cookie: auth={{eveCookie}}
 {{orgID}}
 HTTP 200
-{"id":{{orgID}},"name":"section-troyes","entities":[{{georgeID}}],"default_access":0,"notice":"Contact Eve the admin"}
+{"id":{{orgID}},"name":"section-troyes","entities":[{{georgeID}}],"default_access":8,"notice":"Contact Eve the admin"}

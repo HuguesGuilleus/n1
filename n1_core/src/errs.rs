@@ -134,6 +134,9 @@ pub enum ErrorStep {
     PathPartIsFile {
         id: u32,
     },
+    UnknownAccess {
+        access: u32,
+    },
 
     X(String),
     Static(&'static str),
@@ -188,6 +191,7 @@ impl ErrorStep {
             ErrorStep::PathPartEmpty => ErrorCategory::BadRequest,
             ErrorStep::PathPartIsDirectory { .. } => ErrorCategory::BadRequest,
             ErrorStep::PathPartIsFile { .. } => ErrorCategory::BadRequest,
+            ErrorStep::UnknownAccess { .. } => ErrorCategory::BadRequest,
 
             ErrorStep::X(..) => ErrorCategory::BadRequest,
             ErrorStep::Static(..) => ErrorCategory::BadRequest,
@@ -262,6 +266,7 @@ impl ErrorStep {
             ErrorStep::PathPartDots => "invalid path part '.' or '..'".to_string(),
             ErrorStep::PathPartIsDirectory { id } => format!("part {id} is a directory"),
             ErrorStep::PathPartIsFile { id } => format!("part {id} is a regular file"),
+            ErrorStep::UnknownAccess { access } => format!("unknown access {access:b}"),
 
             ErrorStep::X(err) => err.to_string(),
             ErrorStep::Static(err) => err.to_string(),

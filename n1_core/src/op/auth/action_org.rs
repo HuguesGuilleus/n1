@@ -4,11 +4,11 @@ use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
-    DTO, ErrorStep, OpRequest, Result,
     op::{
-        AppID, Entity, Name, Organization, auth::save_entities, auth_rm_db,
-        check_entity_name_is_uniq,
+        auth::{edit_access, save_entities},
+        auth_rm_db, check_entity_name_is_uniq, AppID, Entity, Name, Organization,
     },
+    ErrorStep, OpRequest, Result, DTO,
 };
 
 pub async fn auth_org_index(_: &impl DB, r: OpRequest<()>) -> Result<Vec<u32>> {
@@ -124,13 +124,56 @@ impl DTO for EditNoticeDTO {
     }
 }
 pub async fn auth_org_edit_notice(db: &impl DB, r: OpRequest<EditNoticeDTO>) -> Result<()> {
-    r.token.check_access_read(r.dto.id, AppID::Officer)?;
+    r.token.check_access_write(r.dto.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
     get_mut_org(&mut entities, r.dto.id)?.notice = r.dto.notice;
 
     save_entities(db, &entities).await?;
 
+    Ok(())
+}
+
+#[derive(Debug, Deserialize, Clone)]
+pub struct EditDefaultaccessDTO {
+    /// Organization ID
+    id: u32,
+    /// The app ID
+    app: AppID,
+    /// Access level
+    /// `0b00` => none
+    /// `0b10` => read
+    /// `0b11` => write
+    access: u32,
+}
+impl DTO for EditDefaultaccessDTO {
+    fn check(&self) -> Result<()> {
+        if self.id == 0 {
+            ErrorStep::FieldZero { name: "id" }.result()?;
+        } else if AppID::None == self.app {
+            ErrorStep::FieldZero { name: "app" }.result()?;
+        }
+        match self.access {
+            0b00 | 0b10 | 0b11 => {}
+            _ => ErrorStep::UnknownAccess {
+                access: self.access,
+            }
+            .result()?,
+        }
+        Ok(())
+    }
+}
+pub async fn auth_org_edit_defaultaccess(
+    db: &impl DB,
+    r: OpRequest<EditDefaultaccessDTO>,
+) -> Result<()> {
+    r.token.check_access_write(r.dto.id, AppID::Officer)?;
+
+    let mut entities = r.common.entities.write().await;
+    let org = get_mut_org(&mut entities, r.dto.id)?;
+    edit_access(&mut org.default_access, r.dto.app, r.dto.access);
+
+    save_entities(db, &entities).await?;
     Ok(())
 }
 

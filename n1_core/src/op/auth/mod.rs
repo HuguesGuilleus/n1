@@ -19,8 +19,8 @@ use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Common, DTO, Error, OpRequest, Result,
     op::{AppID, Name},
+    Common, Error, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
@@ -150,4 +150,9 @@ async fn save_entities(db: &impl DB, entities: &BTreeMap<u32, Entity>) -> Result
     db.obj_set(0, AppID::Officer as u32, v)
         .await
         .map_err(Error::from)
+}
+
+fn edit_access(access: &mut u32, app: AppID, val: u32) {
+    *access &= !(0b11 << (app as u32 * 2));
+    *access |= val << (app as u32 * 2);
 }

@@ -5,15 +5,15 @@ use std::sync::Arc;
 
 use bytes::Bytes;
 use n1_tool::proto_http::{
-    HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP, server_page,
+    server_page, HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP,
 };
-use n1_tool::{Chunk, DB, mime};
+use n1_tool::{mime, Chunk, DB};
 use serde::Serialize;
 use tokio::io::{AsyncRead, AsyncReadExt};
 
 use crate::op::login::logout_console;
-use crate::op::{self, Common, DTO, Token, URLDTO, print_error_html};
-use crate::{Error, ErrorCategory, ErrorStep, OpRequest, Result, errs, front};
+use crate::op::{self, print_error_html, Common, Token, DTO, URLDTO};
+use crate::{errs, front, Error, ErrorCategory, ErrorStep, OpRequest, Result};
 use token::{token_decode, token_encode};
 
 pub struct HTTPServerArc<B: DB>(pub Arc<HTTPServer<B>>);
@@ -88,6 +88,9 @@ where
                 ":auth.entity" => with_json(s, r, body, op::auth_get_entity).await,
                 ":auth.org.edit.name" => with_json(s, r, body, op::auth_org_edit_name).await,
                 ":auth.org.edit.notice" => with_json(s, r, body, op::auth_org_edit_notice).await,
+                ":auth.org.edit.defaultaccess" => {
+                    with_json(s, r, body, op::auth_org_edit_defaultaccess).await
+                }
                 ":auth.org.index" => with_json(s, r, body, op::auth_org_index).await,
                 ":auth.org.get.foradmin" => with_json(s, r, body, op::auth_org_get_foradmin).await,
                 ":auth.org.get.forofficer" => {
