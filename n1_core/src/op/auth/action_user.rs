@@ -135,7 +135,7 @@ pub async fn auth_user_set_acess(db: &impl DB, r: OpRequest<UserEditAcessDTO>) -
         .check_access_write(r.token.organization.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
-    let user = get_mut_user(&mut entities, r.dto.user)?;
+    let user = get_mut_user(&mut entities, &r.token, r.dto.user)?;
     check_same_org(&r.token, user)?;
 
     if user.itself.id == r.dto.target {
@@ -173,10 +173,24 @@ fn check_same_org(token: &Token, user: &User) -> Result<()> {
     Ok(())
 }
 
-pub fn get_mut_user(entities: &mut BTreeMap<u32, Entity>, id: u32) -> Result<&mut User> {
-    match entities.get_mut(&id) {
-        Some(Entity::User(user)) => Ok(user),
-        Some(_) => Err(ErrorStep::ExpectUserEntity { entity: id }.into()),
-        None => Err(ErrorStep::NotFoundEntity { entity: id }.into()),
+pub fn get_mut_user<'a>(
+    entities: &'a mut BTreeMap<u32, Entity>,
+    token: &Token,
+    id: u32,
+) -> Result<&'a mut User> {
+    let entity = entities
+        .get_mut(&id)
+        .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
+
+    if token
+        .check_access_write(entity.organization_id(), AppID::Officer)
+        .is_err()
+    {
+        return Err(ErrorStep::NotFoundEntity { entity: id }.into());
+    }
+
+    match entity {
+        Entity::User(user) => Ok(user),
+        _ => return Err(ErrorStep::ExpectUserEntity { entity: id }.into()),
     }
 }

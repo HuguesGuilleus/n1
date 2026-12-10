@@ -5,10 +5,10 @@ use serde::Deserialize;
 
 use crate::op::auth::save_entities;
 use crate::op::{
-    auth_rm_db, check_entity_name_is_uniq, get_mut_org, get_org, render_page_entity, AppID, Entity,
-    Group, Name, NewEntityDTO, Token,
+    AppID, Entity, Group, Name, NewEntityDTO, Token, auth_rm_db, check_entity_name_is_uniq,
+    get_mut_org, get_mut_user, get_org, render_page_entity,
 };
-use crate::{ErrorStep, OpRequest, Result, DTO};
+use crate::{DTO, ErrorStep, OpRequest, Result};
 
 /// Add new group for an organization.
 /// Token must have write access to the organization.
@@ -142,17 +142,24 @@ pub async fn auth_group_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
         .check_access_write(r.token.organization.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
-    let group = get_mut_group(&mut entities, &r.token, r.dto)?;
-    let org_id = group.organization;
-    let name = group.name.clone();
+    let group = get_group(&mut entities, &r.token, r.dto)?;
 
-    get_mut_org(&mut entities, &r.token, org_id)?
+    get_mut_org(&mut entities, &r.token, group.organization)?
         .entities
         .remove(&r.dto);
     entities.remove(&r.dto);
 
+    for user in group.users {
+        for item in &mut get_mut_user(&mut entities, &r.token, user)?.groups {
+            if item.id == r.dto {
+                *item = Default::default();
+            }
+        }
+    }
+
     save_entities(db, &entities).await?;
-    auth_rm_db(db, &name, r.dto).await?;
+    drop(entities);
+    auth_rm_db(db, &group.name, r.dto).await?;
 
     Ok(())
 }

@@ -30,7 +30,7 @@ pub fn token_encode(output: &mut String, token: &Token, key: &[u8], now: u64) {
     buff = vli_encode_u32(buff, token.organization.access);
     for item in token.groups {
         if item.id == 0 {
-            break;
+            continue;
         }
         buff = vli_encode_u32(buff, item.id);
         buff = vli_encode_u32(buff, item.access);
