@@ -49,10 +49,10 @@ pub struct Organization {
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 pub struct Group {
-    pub gid: u32,
+    pub id: u32,
     pub name: Name,
-    pub users: BTreeSet<u32>,
     pub organization: u32,
+    pub users: BTreeSet<u32>,
 }
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
@@ -69,7 +69,7 @@ impl Entity {
     pub fn id(&self) -> u32 {
         match self {
             Entity::Organization(org) => org.id,
-            Entity::Group(group) => group.gid,
+            Entity::Group(group) => group.id,
             Entity::None(id) => *id,
             Entity::User(user) => user.itself.id,
         }
@@ -133,7 +133,7 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
         entities_map.insert(
             match entity {
                 Entity::Organization(Organization { id, .. }) => id,
-                Entity::Group(Group { gid, .. }) => gid,
+                Entity::Group(Group { id: gid, .. }) => gid,
                 Entity::None(id) => id,
                 Entity::User(User {
                     itself: TokenItem { id, .. },

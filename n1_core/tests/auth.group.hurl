@@ -10,4 +10,10 @@ Cookie: auth={{cookieSarah}}
 {"name":"squad","organization":1}
 HTTP 200
 [Captures]
-groupId: body
+groupID: body
+
+PUT http://localhost:8000/:auth.group.get/
+Cookie: auth={{cookieSarah}}
+{{groupID}}
+HTTP 200
+{"id":{{groupID}},"name":"squad","organization":1,"users":[]}

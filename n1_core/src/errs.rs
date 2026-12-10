@@ -89,6 +89,9 @@ pub enum ErrorStep {
     ExpectRealEntity {
         entity: u32,
     },
+    ExpectGroupEntity {
+        entity: u32,
+    },
     ExpectOrganizationEntity {
         entity: u32,
     },
@@ -179,6 +182,7 @@ impl ErrorStep {
             }
             ErrorStep::DBDataNotString { .. } => ErrorCategory::Internal,
             ErrorStep::ExpectRealEntity { .. } => ErrorCategory::BadRequest,
+            ErrorStep::ExpectGroupEntity { .. } => ErrorCategory::BadRequest,
             ErrorStep::ExpectOrganizationEntity { .. } => ErrorCategory::BadRequest,
             ErrorStep::ExpectUserEntity { .. } => ErrorCategory::BadRequest,
             ErrorStep::FieldEmpty { .. } => ErrorCategory::BadRequest,
@@ -245,6 +249,7 @@ impl ErrorStep {
                 format!("DB data not string: owner={owner} object={object} err={err}")
             }
             ErrorStep::ExpectRealEntity { entity } => format!("expect {entity} is a real entity"),
+            ErrorStep::ExpectGroupEntity { entity } => format!("expect {entity} is a group entity"),
             ErrorStep::ExpectOrganizationEntity { entity } => {
                 format!("expect {entity} is an organization entity")
             }

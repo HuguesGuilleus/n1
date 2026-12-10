@@ -42,7 +42,7 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
         entities_map.insert(
             201,
             Entity::Group(Group {
-                gid: 201,
+                id: 201,
                 name: Name::from_str("world").unwrap(),
                 users: {
                     let mut users = BTreeSet::new();
