@@ -87,6 +87,7 @@ where
                 }
                 ":auth.entity" => with_json(s, r, body, op::auth_get_entity).await,
                 ":auth.group.get" => with_json(s, r, body, op::auth_group_get).await,
+                ":auth.group.move" => with_json(s, r, body, op::auth_group_move).await,
                 ":auth.group.new" => with_json(s, r, body, op::auth_group_new).await,
                 ":auth.group.set.name" => with_json(s, r, body, op::auth_group_set_name).await,
                 ":auth.org.set.name" => with_json(s, r, body, op::auth_org_set_name).await,

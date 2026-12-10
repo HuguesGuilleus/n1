@@ -81,7 +81,7 @@ pub async fn generate_all_pages(db: &impl DB, common: &Common) -> Result<()> {
 
 /// Generate the bio page for a single entity.
 /// Path: `/@{entity_name}/`
-async fn generate_one_page(
+pub async fn generate_one_page(
     db: &impl DB,
     common: &Common,
     entity_name: &Name,

@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use crate::op::Name;
 pub use action_article::*;
 pub use render_priv::*;
-pub use render_pub::render_pub_all;
+pub use render_pub::*;
 
 /// Contain meta information about wiki.
 #[derive(Debug, PartialEq, Deserialize, Serialize, Default, Clone)]

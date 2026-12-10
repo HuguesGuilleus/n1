@@ -133,3 +133,19 @@ impl<T: Default> LockMap<T> {
         Ok(arc)
     }
 }
+
+pub async fn render_page_entity(db: &impl DB, common: &Common, id: u32) -> Result<()> {
+    let entities = common.entities.read().await;
+    let entity = entities.get(&id).ok_or_else(|| ErrorStep::NotFoundObject {
+        owner: 0,
+        object: id,
+        type_name: "entity",
+    })?;
+
+    let b = db.obj_get(id, AppID::Bio as u32).await?;
+    bio::generate_one_page(db, common, entity.name(), &b).await?;
+
+    wiki::render_pub_entity(db, common, &entity).await?;
+
+    Ok(())
+}

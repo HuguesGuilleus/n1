@@ -23,7 +23,7 @@ pub async fn render_pub_all(db: &impl DB, common: &Common) -> Result<()> {
 }
 
 /// Render public articles for a specific entity's wiki.
-async fn render_pub_entity(db: &impl DB, common: &Common, owner: &Entity) -> Result<()> {
+pub async fn render_pub_entity(db: &impl DB, common: &Common, owner: &Entity) -> Result<()> {
     if owner.is_none() {
         return Ok(());
     }
