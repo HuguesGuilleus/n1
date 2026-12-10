@@ -20,10 +20,6 @@ pub async fn render_pub_all(db: &impl DB, common: &Common) -> Result<()> {
 
 /// Render public articles for a specific entity's wiki.
 pub async fn render_pub_entity(db: &impl DB, common: &Common, owner: &Entity) -> Result<()> {
-    if owner.is_none() {
-        return Ok(());
-    }
-
     let guard = common.wiki.get(owner.id()).await?;
     let wiki = guard.read().await;
     if wiki.articles.len() == 0 {

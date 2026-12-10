@@ -31,8 +31,6 @@ pub enum Entity {
     Group(Group),
     /// One user.
     User(User),
-    /// Old entity id reserved.
-    None(u32),
 }
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
@@ -67,7 +65,6 @@ impl Entity {
         match self {
             Entity::Organization(org) => org.id,
             Entity::Group(group) => group.id,
-            Entity::None(id) => *id,
             Entity::User(user) => user.itself.id,
         }
     }
@@ -77,7 +74,6 @@ impl Entity {
             Entity::Organization(org) => &org.name,
             Entity::Group(group) => &group.name,
             Entity::User(user) => &user.name,
-            Entity::None(_) => &Name::DEFAULT,
         }
     }
 
@@ -86,7 +82,6 @@ impl Entity {
             Entity::User(user) => user.organization.id,
             Entity::Group(group) => group.organization,
             Entity::Organization(org) => org.id,
-            _ => 0,
         }
     }
 
@@ -110,19 +105,6 @@ impl Entity {
             _ => false,
         }
     }
-
-    pub fn is_none(&self) -> bool {
-        match self {
-            Entity::None(_) => true,
-            _ => false,
-        }
-    }
-}
-
-impl Default for Entity {
-    fn default() -> Self {
-        Entity::None(0)
-    }
 }
 
 impl User {
@@ -140,7 +122,6 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
             match entity {
                 Entity::Organization(Organization { id, .. }) => id,
                 Entity::Group(Group { id: gid, .. }) => gid,
-                Entity::None(id) => id,
                 Entity::User(User {
                     itself: TokenItem { id, .. },
                     ..

@@ -84,11 +84,7 @@ pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                                 + (|| {
                                     user.groups().map(|item| {
                                         H - "tr"
-                                            + [H - "td"
-                                                + entities
-                                                    .get(&item.id)
-                                                    .unwrap_or(&Entity::None(0))
-                                                    .name()]
+                                            + [H - "td" + entities.get(&item.id).map(|e| e.name())]
                                             + [H - "td.act.bg" + lang.auth_action_exit]
                                             + rights(lang, item.access)
                                     })

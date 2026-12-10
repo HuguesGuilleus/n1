@@ -94,9 +94,6 @@ impl Common {
         let entity = entities
             .get(&id)
             .ok_or(ErrorStep::NotFoundEntity { entity: id })?;
-        if entity.is_none() {
-            ErrorStep::ExpectRealEntity { entity: id }.result()?
-        }
         Ok(entity.clone())
     }
 
@@ -105,9 +102,6 @@ impl Common {
         let entity = entities
             .get(&id)
             .ok_or(ErrorStep::NotFoundEntity { entity: id })?;
-        if entity.is_none() {
-            ErrorStep::ExpectRealEntity { entity: id }.result()?
-        }
         Ok(entity.name().clone())
     }
 }

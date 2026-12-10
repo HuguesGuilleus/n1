@@ -65,9 +65,6 @@ pub async fn set(db: &impl DB, r: OpRequest<BioSetDTO>) -> Result<()> {
 pub async fn generate_all_pages(db: &impl DB, common: &Common) -> Result<()> {
     let entities = common.entities.read().await;
     for entity in entities.values() {
-        if entity.is_none() {
-            continue;
-        }
         let bio = db.obj_get(entity.id(), AppID::Bio as u32).await?;
         generate_one_page(db, common, entity.name(), &bio).await?;
     }
