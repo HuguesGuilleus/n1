@@ -13,7 +13,7 @@ use tokio::io::{AsyncRead, AsyncReadExt};
 
 use crate::op::login::logout_console;
 use crate::op::{self, print_error_html, Common, Token, DTO, URLDTO};
-use crate::{errs, front, Error, ErrorCategory, ErrorStep, OpRequest, Result};
+use crate::{front, Error, ErrorCategory, ErrorStep, OpRequest, Result};
 use token::{token_decode, token_encode};
 
 pub struct HTTPServerArc<B: DB>(pub Arc<HTTPServer<B>>);
@@ -345,7 +345,7 @@ async fn make_token<
         b"" => b"null",
         _ => &buf,
     };
-    let dto = serde_json::from_slice(data).map_err(|_| errs::DECODE_REQUEST)?;
+    let dto = serde_json::from_slice(data).map_err(|err| ErrorStep::ParsingBody { err })?;
 
     let token: Token = f(
         &s.db,

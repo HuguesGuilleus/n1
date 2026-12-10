@@ -1,11 +1,12 @@
-use n1_html::{H, Html, js};
+use n1_html::{js, Html, H};
 use n1_tool::DB;
 use serde::Deserialize;
 
-use super::{super::compo, DTO, Entity, OpRequest, Token};
+use super::{super::compo, Entity, OpRequest, Token, DTO};
 use crate::{
-    Result, errs, front,
-    op::{Lang, Name, compo::fetcher_js},
+    front,
+    op::{compo::fetcher_js, Lang, Name},
+    ErrorStep, Result,
 };
 
 #[derive(Debug, Deserialize)]
@@ -16,7 +17,7 @@ pub struct LoginDTO {
 impl DTO for LoginDTO {
     fn check(&self) -> Result<()> {
         if self.password.is_empty() {
-            return Err(errs::FIELD_PASSWORD.into());
+            return Err(ErrorStep::FieldEmpty { name: "password" }.into());
         }
         Ok(())
     }
@@ -34,17 +35,17 @@ pub async fn login_action(_: &impl DB, r: OpRequest<LoginDTO>) -> Result<Token> 
                         groups: user.groups,
                     });
                 } else {
-                    return Err(errs::WRONG_LOGIN.into());
+                    return Err(ErrorStep::WrongLogin.into());
                 }
             }
         }
     }
-    return Err(errs::WRONG_LOGIN.into());
+    return Err(ErrorStep::WrongLogin.into());
 }
 
 pub async fn login_console(_: &impl DB, request: OpRequest<()>) -> Result<String> {
     if request.token.check_auth().is_ok() {
-        return Err(errs::ALREADY_CONNECTED.into());
+        return Err(ErrorStep::AlreadyConnected.into());
     }
 
     let lang = request.common.lang;

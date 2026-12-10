@@ -67,6 +67,7 @@ pub enum ErrorStep {
     AlreadyExistName {
         name: Name,
     },
+    AlreadyConnected,
     AuthForbiddenAdmin,
     AuthForbiddenRead {
         owner: u32,
@@ -126,6 +127,9 @@ pub enum ErrorStep {
     NotFoundApp {
         app: u8,
     },
+    ParsingBody {
+        err: serde_json::Error,
+    },
     Parsing2Integer,
     ParsingInteger {
         err: ParseIntError,
@@ -141,9 +145,7 @@ pub enum ErrorStep {
     UnknownAccess {
         access: u32,
     },
-
-    X(String),
-    Static(&'static str),
+    WrongLogin,
 }
 
 impl ErrorStep {
@@ -154,6 +156,7 @@ impl ErrorStep {
     pub fn category(&self) -> ErrorCategory {
         match self {
             ErrorStep::Action(..) => ErrorCategory::BadRequest,
+            ErrorStep::AlreadyConnected => ErrorCategory::AuthForbidden,
             ErrorStep::AlreadyExistName { .. } => ErrorCategory::BadRequest,
             ErrorStep::AuthNone => ErrorCategory::AuthNone,
             ErrorStep::AuthForbiddenAdmin => ErrorCategory::AuthForbidden,
@@ -191,6 +194,7 @@ impl ErrorStep {
             ErrorStep::NotFoundEntity { .. } => ErrorCategory::NotFound,
             ErrorStep::NotFoundHandler => ErrorCategory::NotFound,
             ErrorStep::NotFoundObject { .. } => ErrorCategory::NotFound,
+            ErrorStep::ParsingBody { .. } => ErrorCategory::BadRequest,
             ErrorStep::Parsing2Integer => ErrorCategory::BadRequest,
             ErrorStep::ParsingInteger { .. } => ErrorCategory::BadRequest,
             ErrorStep::PathPartDots => ErrorCategory::BadRequest,
@@ -198,15 +202,14 @@ impl ErrorStep {
             ErrorStep::PathPartIsDirectory { .. } => ErrorCategory::BadRequest,
             ErrorStep::PathPartIsFile { .. } => ErrorCategory::BadRequest,
             ErrorStep::UnknownAccess { .. } => ErrorCategory::BadRequest,
-
-            ErrorStep::X(..) => ErrorCategory::BadRequest,
-            ErrorStep::Static(..) => ErrorCategory::BadRequest,
+            ErrorStep::WrongLogin => ErrorCategory::NotFound,
         }
     }
 
     pub fn to_string(&self) -> String {
         match self {
             ErrorStep::Action(action) => format!("in action {}", action),
+            ErrorStep::AlreadyConnected => "already connected".to_string(),
             ErrorStep::AlreadyExistName { name } => format!("{:?} already exist", name),
             ErrorStep::AuthNone => "need auth".to_string(),
             ErrorStep::AuthForbiddenAdmin => "access forbidden for non-admin".to_string(),
@@ -270,15 +273,14 @@ impl ErrorStep {
             ErrorStep::Parsing2Integer => {
                 "need `owner,object` format with two integers".to_string()
             }
+            ErrorStep::ParsingBody { err } => format!("parsing JSON body: {err}"),
             ErrorStep::ParsingInteger { err } => format!("parsing integer: {err}"),
             ErrorStep::PathPartEmpty => "empty path part".to_string(),
             ErrorStep::PathPartDots => "invalid path part '.' or '..'".to_string(),
             ErrorStep::PathPartIsDirectory { id } => format!("part {id} is a directory"),
             ErrorStep::PathPartIsFile { id } => format!("part {id} is a regular file"),
             ErrorStep::UnknownAccess { access } => format!("unknown access {access:b}"),
-
-            ErrorStep::X(err) => err.to_string(),
-            ErrorStep::Static(err) => err.to_string(),
+            ErrorStep::WrongLogin => "wrong login".to_string(),
         }
     }
 }
@@ -286,92 +288,5 @@ impl ErrorStep {
 impl From<DBError> for Error {
     fn from(err: DBError) -> Self {
         Error(vec![ErrorStep::DB(err)])
-    }
-}
-
-// LEGACY ERRORS ZONE
-
-pub struct AtomicError(pub ErrorCategory, pub &'static str);
-
-pub const NOT_FOUND: AtomicError = AtomicError(ErrorCategory::NotFound, "not found");
-pub const IO_ERROR: AtomicError = AtomicError(ErrorCategory::Internal, "io operation fail");
-pub const IO_MAGIC_NUMBER: AtomicError =
-    AtomicError(ErrorCategory::NotFound, "invalid magic number");
-pub const MUTEX_POISONING: AtomicError = AtomicError(ErrorCategory::Internal, "mutex is poisoning");
-pub const EOF: AtomicError = AtomicError(ErrorCategory::Internal, "end of file");
-pub const TIME_FAIL: AtomicError = AtomicError(ErrorCategory::Internal, "get time is fall");
-pub const DB_ENCODE: AtomicError = AtomicError(ErrorCategory::Internal, "encode data from DB fail");
-pub const DB_DECODE: AtomicError = AtomicError(ErrorCategory::Internal, "decode data from DB fail");
-
-pub const ALREADY_CONNECTED: AtomicError =
-    AtomicError(ErrorCategory::AuthForbidden, "already connected");
-pub const ALREADY_EXIST: AtomicError = AtomicError(ErrorCategory::BadRequest, "already exist");
-pub const DATA_INCOHERENT: AtomicError =
-    AtomicError(ErrorCategory::Internal, "data are incoherent");
-pub const DECODE_REQUEST: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "cannot decode request data");
-pub const EXPECT_REEL_ENTITY: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "expected a user of a group");
-pub const EXPECTED: AtomicError = AtomicError(ErrorCategory::BadRequest, "expected something else");
-pub const FIELD_CONTENT: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "empty 'content' field");
-pub const FIELD_DESC: AtomicError = AtomicError(ErrorCategory::BadRequest, "empty 'desc' field");
-pub const FIELD_EMPTY: AtomicError = AtomicError(ErrorCategory::BadRequest, "empty field");
-pub const FIELD_ENTITY: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "empty entity ID 'eid' field");
-pub const FIELD_ID_ZERO: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "identifier field is zero");
-pub const FIELD_NAME: AtomicError = AtomicError(ErrorCategory::BadRequest, "empty 'name' field");
-pub const FIELD_OID: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "empty object ID 'oid' field");
-pub const FIELD_PASSWORD: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "empty 'password' field");
-pub const FIELD_STR: AtomicError = AtomicError(ErrorCategory::BadRequest, "empty 'str' field");
-pub const FIELD_TITLE: AtomicError = AtomicError(ErrorCategory::BadRequest, "empty 'title' field");
-pub const FORBIDEN_GLOBAL: AtomicError =
-    AtomicError(ErrorCategory::AuthForbidden, "no access this global item");
-pub const FORBIDEN: AtomicError = AtomicError(ErrorCategory::AuthForbidden, "access forbidden");
-pub const INCOHERENT_WITH_STATE: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "incoherent with state");
-pub const NO_AUTH: AtomicError = AtomicError(ErrorCategory::AuthNone, "No authentification token");
-pub const NOT_FOUND_ENTITY: AtomicError = AtomicError(ErrorCategory::NotFound, "not found entity");
-pub const TOKEN_BASE64: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "cannot parse base64 in token");
-pub const TOKEN_OBSOLETE: AtomicError = AtomicError(ErrorCategory::BadRequest, "obsolete token");
-pub const TOKEN_PREFIX: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "unknown token prefix");
-pub const TOKEN_SIGNATURE: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "wrong token signature");
-pub const TOKEN_WRONG_LENGTH: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "token wrong lenght");
-pub const WRONG_LOGIN: AtomicError =
-    AtomicError(ErrorCategory::BadRequest, "wrong login information");
-pub const WRONG_PATH: AtomicError = AtomicError(ErrorCategory::BadRequest, "wrong path format");
-
-impl AtomicError {
-    pub fn push(self, context: impl Into<ErrorStep>) -> Error {
-        Error(vec![ErrorStep::Static(self.1), context.into()])
-    }
-
-    pub fn push_result(self, context: impl Into<ErrorStep>) -> Result<()> {
-        Err(Error(vec![ErrorStep::Static(self.1), context.into()]))
-    }
-}
-
-impl From<AtomicError> for Error {
-    fn from(value: AtomicError) -> Self {
-        Error(vec![ErrorStep::Static(value.1)])
-    }
-}
-
-impl From<String> for ErrorStep {
-    fn from(value: String) -> Self {
-        Self::X(value)
-    }
-}
-
-impl From<&'static str> for ErrorStep {
-    fn from(value: &'static str) -> Self {
-        Self::Static(value)
     }
 }
