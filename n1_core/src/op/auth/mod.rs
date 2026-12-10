@@ -1,4 +1,5 @@
 mod action;
+mod action_group;
 mod action_org;
 mod action_user;
 mod auth_check;
@@ -7,6 +8,7 @@ pub mod login;
 mod token;
 
 pub use action::*;
+pub use action_group::*;
 pub use action_org::*;
 pub use action_user::*;
 pub use auth_check::*;
@@ -19,8 +21,8 @@ use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    Common, DTO, Error, OpRequest, Result,
     op::{AppID, Name},
-    Common, Error, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
@@ -49,7 +51,7 @@ pub struct Organization {
 pub struct Group {
     pub gid: u32,
     pub name: Name,
-    pub users: BTreeMap<u32, u32>,
+    pub users: BTreeSet<u32>,
     pub organization: u32,
 }
 

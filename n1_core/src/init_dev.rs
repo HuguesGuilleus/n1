@@ -1,4 +1,4 @@
-use std::{collections::BTreeMap, str::FromStr, sync::Arc};
+use std::{collections::BTreeSet, str::FromStr, sync::Arc};
 
 use n1_tool::DB;
 
@@ -45,11 +45,8 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
                 gid: 201,
                 name: Name::from_str("world").unwrap(),
                 users: {
-                    let mut users = BTreeMap::new();
-                    users.insert(
-                        102,
-                        merge_rights([(AppID::FileSytem, false), (AppID::Wiki, true)]),
-                    );
+                    let mut users = BTreeSet::new();
+                    users.insert(102);
                     users
                 },
                 organization: 1,
@@ -87,7 +84,10 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
             name: Name::from_str("sarah").unwrap(),
             password: "21".to_string(),
             is_admin: false,
-            organization: TokenItem { id: 1, access: 0 },
+            organization: TokenItem {
+                id: 1,
+                access: merge_rights([(AppID::Officer, true)]),
+            },
             groups: {
                 let mut external = [TokenItem::default(); Token::EXTERNAL_LEN];
                 external[0] = TokenItem {

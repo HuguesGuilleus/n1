@@ -5,15 +5,15 @@ use std::sync::Arc;
 
 use bytes::Bytes;
 use n1_tool::proto_http::{
-    server_page, HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP,
+    HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP, server_page,
 };
-use n1_tool::{mime, Chunk, DB};
+use n1_tool::{Chunk, DB, mime};
 use serde::Serialize;
 use tokio::io::{AsyncRead, AsyncReadExt};
 
 use crate::op::login::logout_console;
-use crate::op::{self, print_error_html, Common, Token, DTO, URLDTO};
-use crate::{front, Error, ErrorCategory, ErrorStep, OpRequest, Result};
+use crate::op::{self, Common, DTO, Token, URLDTO, print_error_html};
+use crate::{Error, ErrorCategory, ErrorStep, OpRequest, Result, front};
 use token::{token_decode, token_encode};
 
 pub struct HTTPServerArc<B: DB>(pub Arc<HTTPServer<B>>);
@@ -86,6 +86,7 @@ where
                     with_json(s, r, body, op::auth_check_access_write).await
                 }
                 ":auth.entity" => with_json(s, r, body, op::auth_get_entity).await,
+                ":auth.group.new" => with_json(s, r, body, op::auth_group_new).await,
                 ":auth.org.set.name" => with_json(s, r, body, op::auth_org_set_name).await,
                 ":auth.org.set.notice" => with_json(s, r, body, op::auth_org_set_notice).await,
                 ":auth.org.set.defaultaccess" => {

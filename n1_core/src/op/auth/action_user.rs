@@ -4,12 +4,12 @@ use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::{
+    DTO, ErrorStep, OpRequest, Result,
     op::{
+        AppID, Entity, NewEntityDTO, Token, TokenItem, User,
         auth::{edit_access, save_entities},
-        check_entity_name_is_uniq, get_mut_org, get_org, AppID, Entity, Name, Token, TokenItem,
-        User,
+        check_entity_name_is_uniq, get_mut_org, get_org,
     },
-    ErrorStep, OpRequest, Result, DTO,
 };
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -69,23 +69,7 @@ pub async fn auth_user_move(db: &impl DB, r: OpRequest<UserMoveDTO>) -> Result<(
     Ok(())
 }
 
-#[derive(Debug, Clone, Deserialize)]
-pub struct NewUserDTO {
-    name: Name,
-    organization: u32,
-}
-impl DTO for NewUserDTO {
-    fn check(&self) -> crate::Result<()> {
-        if self.organization == 0 {
-            ErrorStep::FieldZero {
-                name: "organization",
-            }
-            .result()?;
-        }
-        Ok(())
-    }
-}
-pub async fn auth_user_new(db: &impl DB, r: OpRequest<NewUserDTO>) -> Result<u32> {
+pub async fn auth_user_new(db: &impl DB, r: OpRequest<NewEntityDTO>) -> Result<u32> {
     r.token
         .check_access_write(r.dto.organization, crate::op::AppID::Officer)?;
 

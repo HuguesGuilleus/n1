@@ -1,9 +1,10 @@
 use std::collections::BTreeMap;
 
 use n1_tool::DB;
+use serde::Deserialize;
 
 use crate::{
-    ErrorStep, OpRequest, Result,
+    DTO, ErrorStep, OpRequest, Result,
     op::{Entity, Name},
 };
 
@@ -38,4 +39,21 @@ pub fn check_entity_name_is_uniq(entities: &BTreeMap<u32, Entity>, name: &Name) 
         }
     }
     Ok(())
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct NewEntityDTO {
+    pub name: Name,
+    pub organization: u32,
+}
+impl DTO for NewEntityDTO {
+    fn check(&self) -> crate::Result<()> {
+        if self.organization == 0 {
+            ErrorStep::FieldZero {
+                name: "organization",
+            }
+            .result()?;
+        }
+        Ok(())
+    }
 }
