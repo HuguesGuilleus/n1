@@ -212,83 +212,102 @@ impl ErrorStep {
             ErrorStep::WrongLogin => ErrorCategory::NotFound,
         }
     }
+}
 
-    pub fn to_string(&self) -> String {
+impl Display for ErrorStep {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // #[rustfmt::cfg::(max_width = 200)]
         match self {
-            ErrorStep::Action(action) => format!("in action {}", action),
-            ErrorStep::AlreadyConnected => "already connected".to_string(),
-            ErrorStep::AlreadyExistName { name } => format!("{:?} already exist", name),
-            ErrorStep::AuthNone => "need auth".to_string(),
-            ErrorStep::AuthForbiddenAdmin => "access forbidden for non-admin".to_string(),
+            ErrorStep::Action(action) => write!(f, "in action {}", action),
+            ErrorStep::AlreadyConnected => f.write_str("already connected"),
+            ErrorStep::AlreadyExistName { name } => write!(f, "{:?} already exist", name),
+            ErrorStep::AuthNone => f.write_str("need auth"),
+            ErrorStep::AuthForbiddenAdmin => f.write_str("access forbidden for non-admin"),
             ErrorStep::AuthForbiddenRead { owner, app } => {
-                format!(
+                write!(
+                    f,
                     "forbidden read access to {owner} for app {} {app:?}",
                     *app as u8
                 )
             }
             ErrorStep::AuthForbiddenWrite { owner, app } => {
-                format!(
+                write!(
+                    f,
                     "forbidden write access to {owner} for app {} {app:?}",
                     *app as u8
                 )
             }
-            ErrorStep::BodyRead(err) => format!("read body fail: {}", err),
-            ErrorStep::BodyDecode(err) => format!("decode body fail: {}", err),
-            ErrorStep::DB(DBError::ClientConnexion) => "client connexion is broken".to_string(),
-            ErrorStep::DB(DBError::Decode(err)) => format!("Decode client data: {}", err),
-            ErrorStep::DB(DBError::Encode(err)) => format!("Encode client data: {}", err),
-            ErrorStep::DB(DBError::GetTime) => format!("get time from system"),
-            ErrorStep::DB(DBError::DBInternal) => format!("database internal error"),
-            ErrorStep::DB(DBError::Io(kind)) => format!("io error: {:?}", kind),
+            ErrorStep::BodyRead(err) => write!(f, "read body fail: {}", err),
+            ErrorStep::BodyDecode(err) => write!(f, "decode body fail: {}", err),
+            ErrorStep::DB(DBError::ClientConnexion) => f.write_str("client connexion is broken"),
+            ErrorStep::DB(DBError::Decode(err)) => write!(f, "Decode client data: {}", err),
+            ErrorStep::DB(DBError::Encode(err)) => write!(f, "Encode client data: {}", err),
+            ErrorStep::DB(DBError::GetTime) => write!(f, "get time from system"),
+            ErrorStep::DB(DBError::DBInternal) => write!(f, "database internal error"),
+            ErrorStep::DB(DBError::Io(kind)) => write!(f, "io error: {:?}", kind),
             ErrorStep::DB(DBError::MagicNumber { got, expected }) => {
-                format!("wrong magic number: got {:?}, expected {:?}", got, expected)
+                write!(
+                    f,
+                    "wrong magic number: got {:?}, expected {:?}",
+                    got, expected
+                )
             }
             ErrorStep::DB(DBError::NotFoundID { owner, object }) => {
-                format!("not found owner={owner} object={object}")
+                write!(f, "not found owner={owner} object={object}")
             }
-            ErrorStep::DB(DBError::NotFoundPath { path }) => format!("not found path : {:?}", path),
-            ErrorStep::DB(DBError::RandomIOFail(kind)) => format!("random io fail {kind}"),
+            ErrorStep::DB(DBError::NotFoundPath { path }) => {
+                write!(f, "not found path : {:?}", path)
+            }
+            ErrorStep::DB(DBError::RandomIOFail(kind)) => write!(f, "random io fail {kind}"),
             ErrorStep::DBDataNotString { owner, object, err } => {
-                format!("DB data not string: owner={owner} object={object} err={err}")
+                write!(
+                    f,
+                    "DB data not string: owner={owner} object={object} err={err}"
+                )
             }
-            ErrorStep::ExpectRealEntity { entity } => format!("expect {entity} is a real entity"),
-            ErrorStep::ExpectGroupEntity { entity } => format!("expect {entity} is a group entity"),
+            ErrorStep::ExpectRealEntity { entity } => write!(f, "expect {entity} is a real entity"),
+            ErrorStep::ExpectGroupEntity { entity } => {
+                write!(f, "expect {entity} is a group entity")
+            }
             ErrorStep::ExpectOrganizationEntity { entity } => {
-                format!("expect {entity} is an organization entity")
+                write!(f, "expect {entity} is an organization entity")
             }
-            ErrorStep::ExpectUserEntity { entity } => format!("expect {entity} is a user entity"),
-            ErrorStep::FieldZero { name } => format!("field {name:?} is zero"),
-            ErrorStep::FieldParsing { name } => format!("parsing fail in field {name:?}"),
-            ErrorStep::FieldEmpty { name } => format!("field {name:?} is empty"),
+            ErrorStep::ExpectUserEntity { entity } => write!(f, "expect {entity} is a user entity"),
+            ErrorStep::FieldZero { name } => write!(f, "field {name:?} is zero"),
+            ErrorStep::FieldParsing { name } => write!(f, "parsing fail in field {name:?}"),
+            ErrorStep::FieldEmpty { name } => write!(f, "field {name:?} is empty"),
             ErrorStep::IncoherentFS { id, owner } => {
-                format!("incoherent filesystem in owner={owner} with id={id}")
+                write!(f, "incoherent filesystem in owner={owner} with id={id}")
             }
-            ErrorStep::NameEmpty => "name could not be empty".to_string(),
-            ErrorStep::NameInvalid => "invalid name (contain spaces or underscores)".to_string(),
-            ErrorStep::NameTooLong { len } => format!("name too long: {len}"),
-            ErrorStep::NeedNoData => "need no data".to_string(),
+            ErrorStep::NameEmpty => f.write_str("name could not be empty"),
+            ErrorStep::NameInvalid => f.write_str("invalid name (contain spaces or underscores)"),
+            ErrorStep::NameTooLong { len } => write!(f, "name too long: {len}"),
+            ErrorStep::NeedNoData => f.write_str("need no data"),
             ErrorStep::NoLeftSpaceForGroup => {
-                format!("no left space for group (max: {})", Token::EXTERNAL_LEN)
+                write!(f, "no left space for group (max: {})", Token::EXTERNAL_LEN)
             }
-            ErrorStep::NotFoundApp { app } => format!("not found app {app}"),
-            ErrorStep::NotFoundEntity { entity } => format!("not found entity {entity}"),
-            ErrorStep::NotFoundHandler => "not found handler for the this request".to_string(),
+            ErrorStep::NotFoundApp { app } => write!(f, "not found app {app}"),
+            ErrorStep::NotFoundEntity { entity } => write!(f, "not found entity {entity}"),
+            ErrorStep::NotFoundHandler => f.write_str("not found handler for the this request"),
             ErrorStep::NotFoundObject {
                 owner,
                 object,
                 type_name,
-            } => format!("not found for owner={owner} object({type_name})={object}"),
+            } => write!(
+                f,
+                "not found for owner={owner} object({type_name})={object}"
+            ),
             ErrorStep::Parsing2Integer => {
-                "need `owner,object` format with two integers".to_string()
+                f.write_str("need `owner,object` format with two integers")
             }
-            ErrorStep::ParsingBody { err } => format!("parsing JSON body: {err}"),
-            ErrorStep::ParsingInteger { err } => format!("parsing integer: {err}"),
-            ErrorStep::PathPartEmpty => "empty path part".to_string(),
-            ErrorStep::PathPartDots => "invalid path part '.' or '..'".to_string(),
-            ErrorStep::PathPartIsDirectory { id } => format!("part {id} is a directory"),
-            ErrorStep::PathPartIsFile { id } => format!("part {id} is a regular file"),
-            ErrorStep::UnknownAccess { access } => format!("unknown access {access:b}"),
-            ErrorStep::WrongLogin => "wrong login".to_string(),
+            ErrorStep::ParsingBody { err } => write!(f, "parsing JSON body: {err}"),
+            ErrorStep::ParsingInteger { err } => write!(f, "parsing integer: {err}"),
+            ErrorStep::PathPartEmpty => f.write_str("empty path part"),
+            ErrorStep::PathPartDots => f.write_str("invalid path part '.' or '..'"),
+            ErrorStep::PathPartIsDirectory { id } => write!(f, "part {id} is a directory"),
+            ErrorStep::PathPartIsFile { id } => write!(f, "part {id} is a regular file"),
+            ErrorStep::UnknownAccess { access } => write!(f, "unknown access {access:b}"),
+            ErrorStep::WrongLogin => f.write_str("wrong login"),
         }
     }
 }
