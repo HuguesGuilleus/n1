@@ -34,7 +34,7 @@ pub async fn auth_user_move(db: &impl DB, r: OpRequest<UserMoveDTO>) -> Result<(
     let mut entities = r.common.entities.write().await;
 
     // Check destination organization exist
-    get_org(&entities, r.dto.destination)?;
+    get_org(&entities, &r.token, r.dto.destination)?;
 
     // Get user
     let user = if let Some(Entity::User(user)) = entities.get_mut(&r.dto.user) {
@@ -77,7 +77,7 @@ pub async fn auth_user_new(db: &impl DB, r: OpRequest<NewEntityDTO>) -> Result<u
     check_entity_name_is_uniq(&entities, &r.dto.name)?;
 
     let access = {
-        let org = get_mut_org(&mut entities, r.dto.organization)?;
+        let org = get_mut_org(&mut entities, &r.token, r.dto.organization)?;
         org.entities.insert(id);
         org.default_access
     };

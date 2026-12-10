@@ -41,6 +41,7 @@ PUT http://localhost:8000/:auth.group.move/
 Cookie: auth={{eveCookie}}
 {"id":{{groupID}},"organization":{{orgID}}}
 HTTP 200
+`null`
 
 PUT http://localhost:8000/:auth.entity/
 Cookie: auth={{eveCookie}}

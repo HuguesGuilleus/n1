@@ -5,10 +5,10 @@ use serde::Deserialize;
 
 use crate::op::auth::save_entities;
 use crate::op::{
-    AppID, Entity, Group, Name, NewEntityDTO, Token, auth_rm_db, check_entity_name_is_uniq,
-    get_mut_org, get_org, render_page_entity,
+    auth_rm_db, check_entity_name_is_uniq, get_mut_org, get_org, render_page_entity, AppID, Entity,
+    Group, Name, NewEntityDTO, Token,
 };
-use crate::{DTO, ErrorStep, OpRequest, Result};
+use crate::{ErrorStep, OpRequest, Result, DTO};
 
 /// Add new group for an organization.
 /// Token must have write access to the organization.
@@ -108,11 +108,15 @@ impl DTO for MoveDTO {
 }
 /// Transfert a group to another organization.
 pub async fn auth_group_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> {
+    let mut admin = Token::default();
+    admin.itself.id = 1;
+    admin.is_admin = true;
+
     r.token
         .check_access_write(r.token.organization.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
-    get_org(&entities, r.dto.organization)?;
+    get_org(&entities, &admin, r.dto.organization)?;
 
     let group = get_mut_group(&mut entities, &r.token, r.dto.id)?;
     let origin_organization = group.organization;
@@ -120,11 +124,11 @@ pub async fn auth_group_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> 
         .check_access_write(origin_organization, AppID::Officer)?;
     group.organization = r.dto.organization;
 
-    get_mut_org(&mut entities, origin_organization)?
+    get_mut_org(&mut entities, &r.token, origin_organization)?
         .entities
         .remove(&r.dto.id);
 
-    get_mut_org(&mut entities, r.dto.organization)?
+    get_mut_org(&mut entities, &admin, r.dto.organization)?
         .entities
         .insert(r.dto.id);
 
@@ -142,7 +146,9 @@ pub async fn auth_group_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
     let org_id = group.organization;
     let name = group.name.clone();
 
-    get_mut_org(&mut entities, org_id)?.entities.remove(&r.dto);
+    get_mut_org(&mut entities, &r.token, org_id)?
+        .entities
+        .remove(&r.dto);
     entities.remove(&r.dto);
 
     save_entities(db, &entities).await?;

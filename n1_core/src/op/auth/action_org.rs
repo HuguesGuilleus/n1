@@ -4,7 +4,7 @@ use n1_tool::DB;
 use serde::Deserialize;
 
 use crate::op::auth::{edit_access, save_entities};
-use crate::op::{AppID, Entity, Name, Organization, auth_rm_db, check_entity_name_is_uniq};
+use crate::op::{AppID, Entity, Name, Organization, Token, auth_rm_db, check_entity_name_is_uniq};
 use crate::{DTO, ErrorStep, OpRequest, Result};
 
 pub async fn auth_org_index(_: &impl DB, r: OpRequest<()>) -> Result<Vec<u32>> {
@@ -30,7 +30,7 @@ pub async fn auth_org_get_foruser(_: &impl DB, r: OpRequest<()>) -> Result<Organ
     r.token.check_auth()?;
 
     let entities = r.common.entities.read().await;
-    let org = get_org(&entities, r.token.organization.id)?;
+    let org = get_org(&entities, &r.token, r.token.organization.id)?;
 
     Ok(Organization {
         id: org.id,
@@ -46,14 +46,14 @@ pub async fn auth_org_get_forofficer(_: &impl DB, r: OpRequest<()>) -> Result<Or
     r.token.check_access_read(id, AppID::Officer)?;
 
     let entities = r.common.entities.read().await;
-    get_org(&entities, id).cloned()
+    get_org(&entities, &r.token, id).cloned()
 }
 
 pub async fn auth_org_get_foradmin(_: &impl DB, r: OpRequest<u32>) -> Result<Organization> {
     r.token.check_isadmin()?;
 
     let entities = r.common.entities.read().await;
-    get_org(&entities, r.dto).cloned()
+    get_org(&entities, &r.token, r.dto).cloned()
 }
 
 pub async fn auth_org_new(db: &impl DB, r: OpRequest<Name>) -> Result<u32> {
@@ -98,7 +98,7 @@ pub async fn auth_org_set_name(db: &impl DB, r: OpRequest<EditNameDTO>) -> Resul
     let mut entities = r.common.entities.write().await;
     check_entity_name_is_uniq(&entities, &r.dto.name)?;
 
-    get_mut_org(&mut entities, r.dto.id)?.name = r.dto.name;
+    get_mut_org(&mut entities, &r.token, r.dto.id)?.name = r.dto.name;
 
     // TODO: remove existing page and regenerate.
     save_entities(db, &entities).await?;
@@ -123,7 +123,7 @@ pub async fn auth_org_set_notice(db: &impl DB, r: OpRequest<EditNoticeDTO>) -> R
     r.token.check_access_write(r.dto.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
-    get_mut_org(&mut entities, r.dto.id)?.notice = r.dto.notice;
+    get_mut_org(&mut entities, &r.token, r.dto.id)?.notice = r.dto.notice;
 
     save_entities(db, &entities).await?;
 
@@ -166,7 +166,7 @@ pub async fn auth_org_edit_defaultaccess(
     r.token.check_access_write(r.dto.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
-    let org = get_mut_org(&mut entities, r.dto.id)?;
+    let org = get_mut_org(&mut entities, &r.token, r.dto.id)?;
     edit_access(&mut org.default_access, r.dto.app, r.dto.access);
 
     save_entities(db, &entities).await?;
@@ -176,7 +176,7 @@ pub async fn auth_org_edit_defaultaccess(
 pub async fn auth_org_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
     let mut entities = r.common.entities.write().await;
 
-    for entity in get_org(&entities, r.dto)?.entities.clone() {
+    for entity in get_org(&entities, &r.token, r.dto)?.entities.clone() {
         if let Some(entity) = entities.remove(&entity) {
             auth_rm_db(db, entity.name(), entity.id()).await?;
         }
@@ -191,18 +191,40 @@ pub async fn auth_org_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
     Ok(())
 }
 
-pub fn get_org(entities: &BTreeMap<u32, Entity>, id: u32) -> Result<&Organization> {
-    match entities.get(&id) {
-        Some(Entity::Organization(org)) => Ok(org),
-        Some(_) => Err(ErrorStep::ExpectOrganizationEntity { entity: id }.into()),
-        None => Err(ErrorStep::NotFoundEntity { entity: id }.into()),
+pub fn get_org<'a>(
+    entities: &'a BTreeMap<u32, Entity>,
+    token: &Token,
+    id: u32,
+) -> Result<&'a Organization> {
+    let org = entities
+        .get(&id)
+        .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
+
+    if token.check_access_read(org.id(), AppID::Officer).is_err() {
+        return Err(ErrorStep::NotFoundEntity { entity: id }.into());
+    }
+
+    match org {
+        Entity::Organization(org) => Ok(org),
+        _ => Err(ErrorStep::ExpectOrganizationEntity { entity: id }.into()),
     }
 }
 
-pub fn get_mut_org(entities: &mut BTreeMap<u32, Entity>, id: u32) -> Result<&mut Organization> {
-    match entities.get_mut(&id) {
-        Some(Entity::Organization(org)) => Ok(org),
-        Some(_) => Err(ErrorStep::ExpectOrganizationEntity { entity: id }.into()),
-        None => Err(ErrorStep::NotFoundEntity { entity: id }.into()),
+pub fn get_mut_org<'a>(
+    entities: &'a mut BTreeMap<u32, Entity>,
+    token: &Token,
+    id: u32,
+) -> Result<&'a mut Organization> {
+    let org = entities
+        .get_mut(&id)
+        .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
+
+    if token.check_access_read(org.id(), AppID::Officer).is_err() {
+        return Err(ErrorStep::NotFoundEntity { entity: id }.into());
+    }
+
+    match org {
+        Entity::Organization(org) => Ok(org),
+        _ => Err(ErrorStep::ExpectOrganizationEntity { entity: id }.into()),
     }
 }
