@@ -2,14 +2,18 @@ use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
 use n1_tool::DB;
+use serde::Deserialize;
 
+use crate::DTO;
 use crate::ErrorStep;
 use crate::OpRequest;
 use crate::Result;
 use crate::op::AppID;
 use crate::op::Entity;
 use crate::op::Group;
+use crate::op::Name;
 use crate::op::NewEntityDTO;
+use crate::op::Token;
 use crate::op::auth::save_entities;
 use crate::op::check_entity_name_is_uniq;
 
@@ -44,7 +48,7 @@ pub async fn auth_group_get(_: &impl DB, r: OpRequest<u32>) -> Result<Group> {
         .check_access_read(r.token.organization.id, AppID::Officer)?;
 
     let entities = r.common.entities.read().await;
-    let group = get_group(&entities, r.dto)?;
+    let group = get_group(&entities, &r.token, r.dto)?;
     if group.organization != r.token.organization.id && !r.token.is_admin {
         return Err(ErrorStep::AuthForbiddenRead {
             owner: r.dto,
@@ -55,10 +59,60 @@ pub async fn auth_group_get(_: &impl DB, r: OpRequest<u32>) -> Result<Group> {
     Ok(group)
 }
 
-fn get_group(entities: &BTreeMap<u32, Entity>, id: u32) -> Result<Group> {
-    match entities.get(&id) {
-        Some(Entity::Group(group)) => Ok(group.clone()),
-        Some(_) => Err(ErrorStep::ExpectGroupEntity { entity: id }.into()),
-        None => Err(ErrorStep::NotFoundEntity { entity: id }.into()),
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+pub struct SetNameDTO {
+    pub id: u32,
+    pub name: Name,
+}
+impl DTO for SetNameDTO {
+    fn check(&self) -> Result<()> {
+        if self.id == 0 {
+            return Err(ErrorStep::FieldZero { name: "id" }.into());
+        }
+        Ok(())
+    }
+}
+pub async fn auth_group_set_name(db: &impl DB, r: OpRequest<SetNameDTO>) -> Result<()> {
+    r.token
+        .check_access_write(r.token.organization.id, AppID::Officer)?;
+
+    let mut entities = r.common.entities.write().await;
+    check_entity_name_is_uniq(&entities, &r.dto.name)?;
+
+    let group = get_mut_group(&mut entities, &r.token, r.dto.id)?;
+    group.name = r.dto.name;
+
+    save_entities(db, &entities).await?;
+
+    Ok(())
+}
+
+fn get_group(entities: &BTreeMap<u32, Entity>, token: &Token, id: u32) -> Result<Group> {
+    let entity = entities
+        .get(&id)
+        .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
+
+    token.check_access_read(entity.organization_id(), AppID::Officer)?;
+
+    match entity {
+        Entity::Group(group) => Ok(group.clone()),
+        _ => Err(ErrorStep::ExpectGroupEntity { entity: id }.into()),
+    }
+}
+
+fn get_mut_group<'a>(
+    entities: &'a mut BTreeMap<u32, Entity>,
+    token: &Token,
+    id: u32,
+) -> Result<&'a mut Group> {
+    let entity = entities
+        .get_mut(&id)
+        .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
+
+    token.check_access_write(entity.organization_id(), AppID::Officer)?;
+
+    match entity {
+        Entity::Group(group) => Ok(group),
+        _ => Err(ErrorStep::ExpectGroupEntity { entity: id }.into()),
     }
 }

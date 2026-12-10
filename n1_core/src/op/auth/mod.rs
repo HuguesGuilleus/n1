@@ -84,6 +84,15 @@ impl Entity {
         }
     }
 
+    pub fn organization_id(&self) -> u32 {
+        match self {
+            Entity::User(user) => user.organization.id,
+            Entity::Group(group) => group.organization,
+            Entity::Organization(org) => org.id,
+            _ => 0,
+        }
+    }
+
     pub fn is_org(&self) -> bool {
         match self {
             Entity::Organization(_) => true,

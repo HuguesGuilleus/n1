@@ -66,7 +66,7 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
         (AppID::Bio, true),
         (AppID::Wiki, true),
     ]);
-    let external = {
+    let groups = {
         let mut external = [TokenItem::default(); Token::EXTERNAL_LEN];
         external[0] = TokenItem {
             id: 201,
@@ -88,14 +88,7 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
                 id: 1,
                 access: merge_rights([(AppID::Officer, true)]),
             },
-            groups: {
-                let mut external = [TokenItem::default(); Token::EXTERNAL_LEN];
-                external[0] = TokenItem {
-                    id: 201,
-                    access: merge_rights([(AppID::FileSytem, false)]),
-                };
-                external
-            },
+            groups,
         }),
     );
 
@@ -106,7 +99,7 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
         },
         is_admin: false,
         organization: TokenItem { id: 1, access: 0 },
-        groups: external,
+        groups,
     };
 
     // Bio
