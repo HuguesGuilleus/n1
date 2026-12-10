@@ -3,10 +3,8 @@ use std::collections::BTreeMap;
 use n1_tool::DB;
 use serde::Deserialize;
 
-use crate::{
-    DTO, ErrorStep, OpRequest, Result,
-    op::{Entity, Name},
-};
+use crate::op::{Entity, Name};
+use crate::{DTO, ErrorStep, OpRequest, Result};
 
 pub async fn auth_get_entity(_: &impl DB, r: OpRequest<u32>) -> Result<Entity> {
     r.token.check_isadmin()?;

@@ -2,16 +2,10 @@ use bytes::Bytes;
 use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    DTO, ErrorStep, OpRequest, Result,
-    op::{
-        AppID, Name,
-        wiki::{
-            WikiArticle,
-            render_pub::{render_pub_article, render_pub_index},
-        },
-    },
-};
+use crate::op::wiki::WikiArticle;
+use crate::op::wiki::render_pub::{render_pub_article, render_pub_index};
+use crate::op::{AppID, Name};
+use crate::{DTO, ErrorStep, OpRequest, Result};
 
 #[derive(Debug, Deserialize)]
 pub struct ArticleIdsDTO {

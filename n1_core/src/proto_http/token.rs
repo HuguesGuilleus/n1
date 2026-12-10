@@ -1,9 +1,8 @@
-use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use crypto::{
-    hmac::Hmac,
-    mac::{Mac, MacResult},
-    sha2::Sha256,
-};
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use crypto::hmac::Hmac;
+use crypto::mac::{Mac, MacResult};
+use crypto::sha2::Sha256;
 
 use crate::op::{Token, TokenItem};
 

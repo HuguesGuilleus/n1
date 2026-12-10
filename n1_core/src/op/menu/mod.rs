@@ -1,11 +1,10 @@
 use std::collections::BTreeSet;
 
-use crate::{
-    OpRequest, Result, front,
-    op::{AppID, Entity, EntityAndObjectNullDTO, Lang, Name, Token, compo},
-};
 use n1_html::{H, Html};
 use n1_tool::DB;
+
+use crate::op::{AppID, Entity, EntityAndObjectNullDTO, Lang, Name, Token, compo};
+use crate::{OpRequest, Result, front};
 
 pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     r.token.check_auth()?;

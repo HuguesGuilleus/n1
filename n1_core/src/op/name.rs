@@ -1,10 +1,9 @@
-use std::{
-    fmt::{Debug, Display, Write},
-    str::FromStr,
-};
+use std::fmt::{Debug, Display, Write};
+use std::str::FromStr;
 
 use n1_html::Html;
-use serde::{Deserialize, Serialize, de::Visitor};
+use serde::de::Visitor;
+use serde::{Deserialize, Serialize};
 
 use crate::{DTO, ErrorStep, errs};
 

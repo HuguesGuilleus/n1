@@ -1,6 +1,7 @@
 use std::fmt::Debug;
 
-use serde::{Deserialize, de::DeserializeOwned};
+use serde::Deserialize;
+use serde::de::DeserializeOwned;
 
 use crate::{ErrorStep, Result};
 

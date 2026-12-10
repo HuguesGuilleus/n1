@@ -7,23 +7,20 @@ mod console;
 pub mod login;
 mod token;
 
+use std::collections::{BTreeMap, BTreeSet};
+
 pub use action::*;
 pub use action_group::*;
 pub use action_org::*;
 pub use action_user::*;
 pub use auth_check::*;
 pub use console::*;
-pub use token::*;
-
-use std::collections::{BTreeMap, BTreeSet};
-
 use n1_tool::DB;
 use serde::{Deserialize, Serialize};
+pub use token::*;
 
-use crate::{
-    Common, DTO, Error, OpRequest, Result,
-    op::{AppID, Name},
-};
+use crate::op::{AppID, Name};
+use crate::{Common, DTO, Error, OpRequest, Result};
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 #[serde(rename_all = "lowercase")]

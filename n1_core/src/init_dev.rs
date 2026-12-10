@@ -1,15 +1,14 @@
-use std::{collections::BTreeSet, str::FromStr, sync::Arc};
+use std::collections::BTreeSet;
+use std::str::FromStr;
+use std::sync::Arc;
 
 use n1_tool::DB;
 
-use crate::{
-    Common, OpRequest, Result,
-    op::{
-        AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User, bio,
-        fs::{MakeDTO, fs_direct_mkdir, fs_direct_mkfile, fs_direct_set},
-        merge_rights, wiki,
-    },
+use crate::op::fs::{MakeDTO, fs_direct_mkdir, fs_direct_mkfile, fs_direct_set};
+use crate::op::{
+    AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User, bio, merge_rights, wiki,
 };
+use crate::{Common, OpRequest, Result};
 
 /// Add data for development purposes.
 pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {

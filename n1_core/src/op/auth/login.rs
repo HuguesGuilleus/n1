@@ -2,11 +2,11 @@ use n1_html::{H, Html, js};
 use n1_tool::DB;
 use serde::Deserialize;
 
-use super::{super::compo, DTO, Entity, OpRequest, Token};
-use crate::{
-    ErrorStep, Result, front,
-    op::{Lang, Name, compo::fetcher_js},
-};
+use super::super::compo;
+use super::{DTO, Entity, OpRequest, Token};
+use crate::op::compo::fetcher_js;
+use crate::op::{Lang, Name};
+use crate::{ErrorStep, Result, front};
 
 #[derive(Debug, Deserialize)]
 pub struct LoginDTO {

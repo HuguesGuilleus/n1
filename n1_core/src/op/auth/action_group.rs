@@ -1,25 +1,14 @@
-use std::collections::BTreeMap;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use n1_tool::DB;
 use serde::Deserialize;
 
-use crate::DTO;
-use crate::ErrorStep;
-use crate::OpRequest;
-use crate::Result;
-use crate::op::AppID;
-use crate::op::Entity;
-use crate::op::Group;
-use crate::op::Name;
-use crate::op::NewEntityDTO;
-use crate::op::Token;
 use crate::op::auth::save_entities;
-use crate::op::auth_rm_db;
-use crate::op::check_entity_name_is_uniq;
-use crate::op::get_mut_org;
-use crate::op::get_org;
-use crate::op::render_page_entity;
+use crate::op::{
+    AppID, Entity, Group, Name, NewEntityDTO, Token, auth_rm_db, check_entity_name_is_uniq,
+    get_mut_org, get_org, render_page_entity,
+};
+use crate::{DTO, ErrorStep, OpRequest, Result};
 
 /// Add new group for an organization.
 /// Token must have write access to the organization.

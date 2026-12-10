@@ -3,18 +3,13 @@
 //! HURL test file: <https://github.com/HuguesGuilleus/n1/blob/main/n1_core/tests/bio.hurl>
 
 use bytes::Bytes;
-use serde::{Deserialize, Serialize};
-
 use n1_html::{H, Html, Q, js};
 use n1_tool::{DB, mime};
+use serde::{Deserialize, Serialize};
 
-use crate::{
-    Common, DTO, ErrorStep, OpRequest, Result, front,
-    op::{
-        AppID, Name,
-        compo::{self, LOGIN_JS_CONNECTED, TIME_JS, fetcher_js},
-    },
-};
+use crate::op::compo::{self, LOGIN_JS_CONNECTED, TIME_JS, fetcher_js};
+use crate::op::{AppID, Name};
+use crate::{Common, DTO, ErrorStep, OpRequest, Result, front};
 
 /// Information stored for on entity.
 #[derive(Debug, PartialEq, Serialize, Deserialize, Default)]

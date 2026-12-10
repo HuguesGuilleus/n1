@@ -2,13 +2,9 @@ use bytes::Bytes;
 use n1_html::{H, Html};
 use n1_tool::{DB, mime};
 
-use crate::{
-    Common, Result, front,
-    op::{
-        Entity, EntityAndObjectDTO, Lang, compo,
-        wiki::{WikiArticle, WikiState},
-    },
-};
+use crate::op::wiki::{WikiArticle, WikiState};
+use crate::op::{Entity, EntityAndObjectDTO, Lang, compo};
+use crate::{Common, Result, front};
 
 /// Render the public wiki articles for all entities.
 pub async fn render_pub_all(db: &impl DB, common: &Common) -> Result<()> {

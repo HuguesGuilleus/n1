@@ -3,14 +3,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use n1_tool::DB;
 use serde::Deserialize;
 
-use crate::{
-    DTO, ErrorStep, OpRequest, Result,
-    op::{
-        AppID, Entity, Name, Organization,
-        auth::{edit_access, save_entities},
-        auth_rm_db, check_entity_name_is_uniq,
-    },
-};
+use crate::op::auth::{edit_access, save_entities};
+use crate::op::{AppID, Entity, Name, Organization, auth_rm_db, check_entity_name_is_uniq};
+use crate::{DTO, ErrorStep, OpRequest, Result};
 
 pub async fn auth_org_index(_: &impl DB, r: OpRequest<()>) -> Result<Vec<u32>> {
     r.token.check_isadmin()?;

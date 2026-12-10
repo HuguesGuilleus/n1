@@ -1,19 +1,13 @@
-use std::{
-    io::ErrorKind,
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::io::ErrorKind;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use bytes::Bytes;
-use tokio::{
-    fs::{File, create_dir_all, read, remove_dir_all, remove_file, try_exists, write},
-    io::AsyncReadExt,
-    sync::Mutex,
-};
+use tokio::fs::{File, create_dir_all, read, remove_dir_all, remove_file, try_exists, write};
+use tokio::io::AsyncReadExt;
+use tokio::sync::Mutex;
 
-use crate::{
-    DB, Page,
-    db::{DB_RESERVED, DBError},
-};
+use crate::db::{DB_RESERVED, DBError};
+use crate::{DB, Page};
 
 #[derive(Debug)]
 pub struct DBDirectory {

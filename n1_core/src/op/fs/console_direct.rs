@@ -3,13 +3,9 @@ use std::collections::BTreeMap;
 use n1_html::{H, Html, Q, js};
 use n1_tool::{DB, chuncks_len};
 
-use crate::{
-    ErrorStep, OpRequest, Result, front,
-    op::{
-        AppID, EntityAndObjectDTO, EntityAndObjectNullDTO, compo,
-        fs::{Entry, FSState},
-    },
-};
+use crate::op::fs::{Entry, FSState};
+use crate::op::{AppID, EntityAndObjectDTO, EntityAndObjectNullDTO, compo};
+use crate::{ErrorStep, OpRequest, Result, front};
 
 pub async fn fs_direct_index(_: &impl DB, r: OpRequest<EntityAndObjectNullDTO>) -> Result<String> {
     r.token.check_access_read(r.dto.owner, AppID::FileSytem)?;

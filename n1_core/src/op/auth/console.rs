@@ -1,10 +1,8 @@
 use n1_html::{H, Html, Q, js};
 use n1_tool::DB;
 
-use crate::{
-    OpRequest, Result, front,
-    op::{AppID, Entity, Lang, Organization, User, can_read, can_write, compo},
-};
+use crate::op::{AppID, Entity, Lang, Organization, User, can_read, can_write, compo};
+use crate::{OpRequest, Result, front};
 
 pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     r.token.check_isadmin()?;

@@ -3,7 +3,8 @@ use std::collections::BTreeMap;
 use bytes::Bytes;
 use tokio::sync::Mutex;
 
-use crate::{db::DBError, mime::REDIRECT};
+use crate::db::DBError;
+use crate::mime::REDIRECT;
 
 #[derive(Debug)]
 pub struct Page(Mutex<BTreeMap<String, (&'static str, Bytes)>>);

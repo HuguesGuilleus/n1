@@ -12,12 +12,12 @@ mod render_pub;
 
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Serialize};
-
-use crate::op::Name;
 pub use action_article::*;
 pub use render_priv::*;
 pub use render_pub::*;
+use serde::{Deserialize, Serialize};
+
+use crate::op::Name;
 
 /// Contain meta information about wiki.
 #[derive(Debug, PartialEq, Deserialize, Serialize, Default, Clone)]

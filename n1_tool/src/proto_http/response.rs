@@ -1,11 +1,11 @@
-use std::{collections::BTreeMap, fmt::Write};
+use std::collections::BTreeMap;
+use std::fmt::Write;
 
-use crate::{
-    Chunk, Chunks, DB, chuncks_len,
-    proto_http::{HTTPRequest, Method, StatusHTTP},
-};
 use bytes::Bytes;
 use tokio::io::{AsyncWrite, AsyncWriteExt};
+
+use crate::proto_http::{HTTPRequest, Method, StatusHTTP};
+use crate::{Chunk, Chunks, DB, chuncks_len};
 
 pub struct Response<const N: usize> {
     pub status: StatusHTTP,

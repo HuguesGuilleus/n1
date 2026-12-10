@@ -12,25 +12,21 @@ pub mod menu;
 mod name;
 pub mod wiki;
 
-use std::collections::BTreeMap;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use n1_tool::DB;
-use serde_repr::Deserialize_repr;
-use serde_repr::Serialize_repr;
-use tokio::sync::Mutex;
-use tokio::sync::RwLock;
-
-use crate::ErrorStep;
-use crate::Result;
 pub use auth::*;
 pub use dto::*;
 pub use error_print::*;
 pub use lang::*;
 pub use lang_en::LANG_EN;
 pub use lang_fr::LANG_FR;
+use n1_tool::DB;
 pub use name::Name;
+use serde_repr::{Deserialize_repr, Serialize_repr};
+use tokio::sync::{Mutex, RwLock};
+
+use crate::{ErrorStep, Result};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize_repr, Deserialize_repr, Default)]
 #[repr(u8)]

@@ -3,14 +3,12 @@ use std::collections::BTreeMap;
 use n1_tool::DB;
 use serde::Deserialize;
 
-use crate::{
-    DTO, ErrorStep, OpRequest, Result,
-    op::{
-        AppID, Entity, NewEntityDTO, Token, TokenItem, User,
-        auth::{edit_access, save_entities},
-        check_entity_name_is_uniq, get_mut_org, get_org,
-    },
+use crate::op::auth::{edit_access, save_entities};
+use crate::op::{
+    AppID, Entity, NewEntityDTO, Token, TokenItem, User, check_entity_name_is_uniq, get_mut_org,
+    get_org,
 };
+use crate::{DTO, ErrorStep, OpRequest, Result};
 
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct UserMoveDTO {

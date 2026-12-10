@@ -1,10 +1,8 @@
 use n1_html::{H, Html, Q, js};
 use n1_tool::DB;
 
-use crate::{
-    ErrorStep, OpRequest, Result, front,
-    op::{AppID, EntityAndObjectDTO, compo},
-};
+use crate::op::{AppID, EntityAndObjectDTO, compo};
+use crate::{ErrorStep, OpRequest, Result, front};
 
 /// The console to edit the wiki articles of the owner ID.
 pub async fn render_priv_index(_: &impl DB, r: OpRequest<u32>) -> Result<String> {

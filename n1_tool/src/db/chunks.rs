@@ -4,9 +4,8 @@ use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncRead, AsyncReadExt};
 
-use crate::db::DBError;
-
 use super::DB;
+use crate::db::DBError;
 
 /** A big file with multiple chunks as content. */
 #[derive(Debug)]

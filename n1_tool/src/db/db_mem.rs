@@ -1,15 +1,14 @@
-use std::{
-    collections::BTreeMap,
-    future::ready,
-    sync::atomic::{AtomicU32, Ordering},
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::collections::BTreeMap;
+use std::future::ready;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::{Page, db::DBError};
 use bytes::Bytes;
 use tokio::sync::Mutex;
 
 use super::DB;
+use crate::Page;
+use crate::db::DBError;
 
 #[derive(Debug)]
 pub struct DBMemory {

@@ -1,20 +1,17 @@
-use hurl::{
-    runner::{RunnerOptionsBuilder, VariableSet, run},
-    util::{
-        logger::{LoggerOptionsBuilder, Verbosity},
-        path::ContextDir,
-    },
-};
+use std::fs;
+use std::net::SocketAddr;
+use std::path::Path;
+use std::sync::Arc;
+
+use hurl::runner::{RunnerOptionsBuilder, VariableSet, run};
+use hurl::util::logger::{LoggerOptionsBuilder, Verbosity};
+use hurl::util::path::ContextDir;
 use hurl_core::input::Input;
+use n1_core::proto_http::{HTTPServer, HTTPServerArc};
+use n1_core::{Common, init_dev};
 use n1_tool::DBMemory;
-use tokio::{net::TcpListener, spawn};
-
-use std::{fs, net::SocketAddr, path::Path, sync::Arc};
-
-use n1_core::{
-    Common, init_dev,
-    proto_http::{HTTPServer, HTTPServerArc},
-};
+use tokio::net::TcpListener;
+use tokio::spawn;
 
 #[tokio::test(flavor = "multi_thread")]
 async fn hurl_tests() {

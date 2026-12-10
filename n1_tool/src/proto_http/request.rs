@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
-use tokio::{io::AsyncReadExt, net::tcp::ReadHalf};
+use tokio::io::AsyncReadExt;
+use tokio::net::tcp::ReadHalf;
 
 pub struct HTTPParser {
     pub buffer: [u8; 8 * 1024],

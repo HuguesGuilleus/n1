@@ -1,16 +1,13 @@
-use std::{collections::BTreeMap, ops::Deref};
+use std::collections::BTreeMap;
+use std::ops::Deref;
 
 use n1_tool::{Chunk, DB, chuncks_len, read_to_chunks};
 use serde::{Deserialize, Serialize};
 use tokio::io::AsyncRead;
 
-use crate::{
-    DTO, Error, ErrorStep, OpRequest, Result,
-    op::{
-        AppID, EntityAndObjectDTO,
-        fs::{CHUNK_LEN, Entry, FSState},
-    },
-};
+use crate::op::fs::{CHUNK_LEN, Entry, FSState};
+use crate::op::{AppID, EntityAndObjectDTO};
+use crate::{DTO, Error, ErrorStep, OpRequest, Result};
 
 #[derive(Debug, Deserialize)]
 pub struct MakeDTO {
@@ -486,9 +483,11 @@ pub async fn fs_direct_tree(_: &impl DB, r: OpRequest<u32>) -> Result<Branch> {
 
 #[tokio::test]
 async fn test() {
-    use crate::op::{Common, Token, TokenItem};
-    use n1_tool::DBMemory;
     use std::sync::Arc;
+
+    use n1_tool::DBMemory;
+
+    use crate::op::{Common, Token, TokenItem};
 
     let db = DBMemory::new();
     let common = Arc::new(Common::new(&db).await.unwrap());
