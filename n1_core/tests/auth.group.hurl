@@ -48,6 +48,17 @@ Cookie: auth={{eveCookie}}
 HTTP 200
 {"group":{"id":{{groupID}},"name":"rogue1","organization":{{orgID}},"users":[]}}
 
+PUT http://localhost:8000/:auth.group.rm/
+Cookie: auth={{eveCookie}}
+{{groupID}}
+HTTP 200
+`null`
+
+PUT http://localhost:8000/:auth.entity/
+Cookie: auth={{eveCookie}}
+{{groupID}}
+HTTP 404
+
 PUT http://localhost:8000/:auth.org.rm/
 Cookie: auth={{eveCookie}}
 {{orgID}}

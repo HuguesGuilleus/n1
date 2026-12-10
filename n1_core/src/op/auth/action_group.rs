@@ -15,6 +15,7 @@ use crate::op::Name;
 use crate::op::NewEntityDTO;
 use crate::op::Token;
 use crate::op::auth::save_entities;
+use crate::op::auth_rm_db;
 use crate::op::check_entity_name_is_uniq;
 use crate::op::get_mut_org;
 use crate::op::get_org;
@@ -139,6 +140,24 @@ pub async fn auth_group_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> 
         .insert(r.dto.id);
 
     save_entities(db, &entities).await?;
+
+    Ok(())
+}
+
+pub async fn auth_group_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
+    r.token
+        .check_access_write(r.token.organization.id, AppID::Officer)?;
+
+    let mut entities = r.common.entities.write().await;
+    let group = get_mut_group(&mut entities, &r.token, r.dto)?;
+    let org_id = group.organization;
+    let name = group.name.clone();
+
+    get_mut_org(&mut entities, org_id)?.entities.remove(&r.dto);
+    entities.remove(&r.dto);
+
+    save_entities(db, &entities).await?;
+    auth_rm_db(db, &name, r.dto).await?;
 
     Ok(())
 }
