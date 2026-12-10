@@ -1,0 +1,18 @@
+PUT http://localhost:8000/:auth.login/
+{"name":"eve","password":"56"}
+HTTP 200
+[Captures]
+eveCookie: cookie "auth"
+
+PUT http://localhost:8000/:auth.user.new/
+Cookie: auth={{eveCookie}}
+{"name":"brian","organization":1}
+HTTP 200
+[Captures]
+brianID: body
+
+PUT http://localhost:8000/:auth.user.get/
+Cookie: auth={{eveCookie}}
+{{brianID}}
+HTTP 200
+{"id":{{brianID}},"access":0,"name":"brian","organization_id":1,"organization_access":0,"is_admin":false,"groups":[]}

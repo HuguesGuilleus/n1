@@ -1,12 +1,12 @@
 use std::collections::BTreeMap;
 
 use n1_tool::DB;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::op::auth::{edit_access, save_entities};
 use crate::op::{
-    AppID, Entity, NewEntityDTO, Token, TokenItem, User, check_entity_name_is_uniq, get_mut_org,
-    get_org,
+    AppID, Entity, Name, NewEntityDTO, Token, TokenItem, User, check_entity_name_is_uniq,
+    get_mut_org, get_org,
 };
 use crate::{DTO, ErrorStep, OpRequest, Result};
 
@@ -101,6 +101,44 @@ pub async fn auth_user_new(db: &impl DB, r: OpRequest<NewEntityDTO>) -> Result<u
     Ok(id)
 }
 
+#[derive(Debug, Serialize)]
+pub struct UserDTO {
+    pub id: u32,
+    pub access: u32,
+    pub name: Name,
+    pub organization_id: u32,
+    pub organization_access: u32,
+    pub is_admin: bool,
+    pub groups: Vec<TokenItem>,
+}
+pub async fn auth_user_get(_: &impl DB, r: OpRequest<u32>) -> Result<UserDTO> {
+    if r.dto != r.token.itself.id {
+        r.token
+            .check_access_read(r.token.organization.id, AppID::Officer)?;
+    }
+
+    let entities = r.common.entities.read().await;
+    let user = get_user(&entities, &r.token, r.dto)?;
+    check_same_org(&r.token, user)?;
+
+    let groups = user
+        .groups
+        .iter()
+        .filter(|g| g.id != 0)
+        .cloned()
+        .collect::<Vec<_>>();
+
+    Ok(UserDTO {
+        id: user.itself.id,
+        access: user.itself.access,
+        name: user.name.clone(),
+        organization_id: user.organization.id,
+        organization_access: user.organization.access,
+        is_admin: user.is_admin,
+        groups,
+    })
+}
+
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct UserEditAcessDTO {
     user: u32,
@@ -130,7 +168,7 @@ impl DTO for UserEditAcessDTO {
     }
 }
 /// Edit the user access for one app for one target.
-pub async fn auth_user_set_acess(db: &impl DB, r: OpRequest<UserEditAcessDTO>) -> Result<()> {
+pub async fn auth_user_set_access(db: &impl DB, r: OpRequest<UserEditAcessDTO>) -> Result<()> {
     r.token
         .check_access_write(r.token.organization.id, AppID::Officer)?;
 
@@ -171,6 +209,29 @@ fn check_same_org(token: &Token, user: &User) -> Result<()> {
         return Err(ErrorStep::AuthForbiddenAdmin.into());
     }
     Ok(())
+}
+
+pub fn get_user<'a>(
+    entities: &'a BTreeMap<u32, Entity>,
+    token: &Token,
+    id: u32,
+) -> Result<&'a User> {
+    let entity = entities
+        .get(&id)
+        .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
+
+    if token.itself.id != id
+        && token
+            .check_access_read(entity.organization_id(), AppID::Officer)
+            .is_err()
+    {
+        return Err(ErrorStep::NotFoundEntity { entity: id }.into());
+    }
+
+    match entity {
+        Entity::User(user) => Ok(user),
+        _ => return Err(ErrorStep::ExpectUserEntity { entity: id }.into()),
+    }
 }
 
 pub fn get_mut_user<'a>(
