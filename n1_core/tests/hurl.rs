@@ -3,12 +3,12 @@ use std::net::SocketAddr;
 use std::path::Path;
 use std::sync::Arc;
 
-use hurl::runner::{RunnerOptionsBuilder, VariableSet, run};
-use hurl::util::logger::{LoggerOptionsBuilder, Verbosity};
+use hurl::runner::{run, RunnerOptionsBuilder, VariableSet};
+use hurl::util::logger::{ErrorFormat, LoggerOptionsBuilder};
 use hurl::util::path::ContextDir;
 use hurl_core::input::Input;
 use n1_core::proto_http::{HTTPServer, HTTPServerArc};
-use n1_core::{Common, init_dev};
+use n1_core::{init_dev, Common};
 use n1_tool::DBMemory;
 use tokio::net::TcpListener;
 use tokio::spawn;
@@ -52,7 +52,7 @@ async fn hurl_tests() {
                 .build(),
             &VariableSet::new(),
             &LoggerOptionsBuilder::new()
-                .verbosity(Some(Verbosity::VeryVerbose))
+                .error_format(ErrorFormat::Long)
                 .color(true)
                 .build(),
         )
