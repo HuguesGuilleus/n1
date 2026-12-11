@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::op::auth::{edit_access, save_entities};
 use crate::op::{
-    AppID, Entity, Name, NewEntityDTO, Token, TokenItem, User, check_entity_name_is_uniq,
-    get_group, get_mut_org, get_org,
+    AppID, Entity, Name, NewEntityDTO, SetNameDTO, Token, TokenItem, User,
+    check_entity_name_is_uniq, get_group, get_mut_org, get_org,
 };
 use crate::{DTO, ErrorStep, OpRequest, Result};
 
@@ -216,6 +216,23 @@ pub async fn auth_user_set_access(db: &impl DB, r: OpRequest<UserEditAcessDTO>) 
             return Err(ErrorStep::NoLeftSpaceForGroup {}.into());
         }
     }
+
+    save_entities(db, &entities).await?;
+
+    Ok(())
+}
+
+pub async fn auth_user_set_name(db: &impl DB, r: OpRequest<SetNameDTO>) -> Result<()> {
+    r.token
+        .check_access_write(r.token.organization.id, AppID::Officer)?;
+
+    let mut entities = r.common.entities.write().await;
+    check_entity_name_is_uniq(&entities, &r.dto.name)?;
+
+    let user = get_mut_user(&mut entities, &r.token, r.dto.id)?;
+    check_same_org(&r.token, user)?;
+
+    user.name = r.dto.name.clone();
 
     save_entities(db, &entities).await?;
 

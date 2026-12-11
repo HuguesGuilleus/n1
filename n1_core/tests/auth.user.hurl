@@ -17,8 +17,14 @@ Cookie: auth={{eveCookie}}
 HTTP 200
 `null`
 
+PUT http://localhost:8000/:auth.user.set.name/
+Cookie: auth={{eveCookie}}
+{"id":{{brianID}},"name":"brian2"}
+HTTP 200
+`null`
+
 PUT http://localhost:8000/:auth.user.get/
 Cookie: auth={{eveCookie}}
 {{brianID}}
 HTTP 200
-{"id":{{brianID}},"access":0,"name":"brian","organization_id":1,"organization_access":0,"is_admin":false,"groups":[{"id":201,"access":32}]}
+{"id":{{brianID}},"access":0,"name":"brian2","organization_id":1,"organization_access":0,"is_admin":false,"groups":[{"id":201,"access":32}]}
