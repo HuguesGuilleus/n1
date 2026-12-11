@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use n1_tool::DB;
 
-use crate::op::fs::{MakeDTO, fs_direct_mkdir, fs_direct_mkfile, fs_direct_set};
+use crate::op::fs::{fs_direct_mkdir, fs_direct_mkfile, fs_direct_set, MakeDTO};
 use crate::op::{
-    AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User, bio, merge_rights, wiki,
+    bio, merge_rights, wiki, AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User,
 };
 use crate::{Common, OpRequest, Result};
 
@@ -26,17 +26,17 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
             }),
         );
 
-        entities_map.insert(
-            101,
-            Entity::User(User {
-                itself: TokenItem { id: 101, access: 0 },
-                name: Name::from_str("eve").unwrap(),
-                password: "56".to_string(),
-                is_admin: true,
-                organization: TokenItem { id: 1, access: 0 },
-                groups: [TokenItem::default(); Token::EXTERNAL_LEN],
-            }),
-        );
+        let mut eve = User {
+            itself: TokenItem { id: 101, access: 0 },
+            name: Name::from_str("eve").unwrap(),
+            password_key: [0u8; 64],
+            password_hash: [0u8; 32],
+            is_admin: true,
+            organization: TokenItem { id: 1, access: 0 },
+            groups: [TokenItem::default(); Token::EXTERNAL_LEN],
+        };
+        eve.set_password(db, "56").await.unwrap();
+        entities_map.insert(101, Entity::User(eve));
 
         entities_map.insert(
             201,
@@ -73,23 +73,27 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
         };
         external
     };
-    common.entities.write().await.insert(
-        uid,
-        Entity::User(User {
-            itself: TokenItem {
-                id: uid,
-                access: sarah_access,
-            },
-            name: Name::from_str("sarah").unwrap(),
-            password: "21".to_string(),
-            is_admin: false,
-            organization: TokenItem {
-                id: 1,
-                access: merge_rights([(AppID::Officer, true)]),
-            },
-            groups,
-        }),
-    );
+    let mut sarah = User {
+        itself: TokenItem {
+            id: uid,
+            access: sarah_access,
+        },
+        name: Name::from_str("sarah").unwrap(),
+        password_key: [0u8; 64],
+        password_hash: [0u8; 32],
+        is_admin: false,
+        organization: TokenItem {
+            id: 1,
+            access: merge_rights([(AppID::Officer, true)]),
+        },
+        groups,
+    };
+    sarah.set_password(db, "21").await.unwrap();
+    common
+        .entities
+        .write()
+        .await
+        .insert(uid, Entity::User(sarah));
 
     let token = Token {
         itself: TokenItem {

@@ -15,12 +15,15 @@ pub use action_org::*;
 pub use action_user::*;
 pub use auth_check::*;
 pub use console::*;
+use crypto::hmac::Hmac;
+use crypto::mac::{Mac, MacResult};
+use crypto::sha2::Sha256;
 use n1_tool::DB;
 use serde::{Deserialize, Serialize};
 pub use token::*;
 
 use crate::op::{AppID, Name};
-use crate::{Common, DTO, Error, OpRequest, Result};
+use crate::{Common, Error, ErrorStep, OpRequest, Result, DTO};
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -54,7 +57,10 @@ pub struct Group {
 pub struct User {
     pub itself: TokenItem,
     pub name: Name,
-    pub password: String,
+    #[serde(with = "serde_arrays")]
+    pub password_key: [u8; 64],
+    #[serde(with = "serde_arrays")]
+    pub password_hash: [u8; 32],
     pub is_admin: bool,
     pub organization: TokenItem,
     pub groups: [TokenItem; Token::EXTERNAL_LEN],
@@ -110,6 +116,24 @@ impl Entity {
 impl User {
     pub fn groups(&self) -> impl Iterator<Item = TokenItem> {
         self.groups.iter().filter(|item| item.id != 0).copied()
+    }
+
+    pub async fn set_password(&mut self, db: &impl DB, password: &str) -> Result<()> {
+        db.random(&mut self.password_key).await?;
+        let mut h = Hmac::new(Sha256::new(), &self.password_key);
+        h.input(password.as_bytes());
+        h.raw_result(&mut self.password_hash);
+        Ok(())
+    }
+
+    pub fn check_password(&self, password: &str) -> Result<()> {
+        let mut h = Hmac::new(Sha256::new(), &self.password_key);
+        h.input(password.as_bytes());
+        if h.result() == MacResult::new(&self.password_hash) {
+            Ok(())
+        } else {
+            return Err(ErrorStep::WrongLogin.into());
+        }
     }
 }
 

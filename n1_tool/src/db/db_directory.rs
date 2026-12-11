@@ -2,12 +2,12 @@ use std::io::ErrorKind;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use bytes::Bytes;
-use tokio::fs::{File, create_dir_all, read, remove_dir_all, remove_file, try_exists, write};
+use tokio::fs::{create_dir_all, read, remove_dir_all, remove_file, try_exists, write, File};
 use tokio::io::AsyncReadExt;
 use tokio::sync::Mutex;
 
-use crate::db::{DB_RESERVED, DBError};
-use crate::{DB, Page};
+use crate::db::{DBError, DB_RESERVED};
+use crate::{Page, DB};
 
 #[derive(Debug)]
 pub struct DBDirectory {
@@ -149,15 +149,14 @@ impl DB for DBDirectory {
         self.pages.page_del(prefix)
     }
 
-    fn random(&self) -> impl Future<Output = Result<u32, DBError>> + Send {
+    fn random(&self, buf: &mut [u8]) -> impl Future<Output = Result<(), DBError>> + Send {
         async move {
-            let mut buf = [0u8; 4];
             let mut urandom = self.urandom.lock().await;
             urandom
-                .read_exact(&mut buf)
+                .read_exact(buf)
                 .await
                 .map_err(|err| DBError::RandomIOFail(err.kind()))?;
-            Ok(u32::from_le_bytes(buf))
+            Ok(())
         }
     }
 

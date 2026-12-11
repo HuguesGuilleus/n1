@@ -5,10 +5,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::op::auth::{edit_access, save_entities};
 use crate::op::{
-    AppID, Entity, Name, NewEntityDTO, SetNameDTO, Token, TokenItem, User, auth_rm_db,
-    check_entity_name_is_uniq, get_group, get_mut_group, get_mut_org, get_org,
+    auth_rm_db, check_entity_name_is_uniq, get_group, get_mut_group, get_mut_org, get_org, AppID,
+    Entity, Name, NewEntityDTO, SetNameDTO, Token, TokenItem, User,
 };
-use crate::{DTO, ErrorStep, OpRequest, Result};
+use crate::{ErrorStep, OpRequest, Result, DTO};
 
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct UserMoveDTO {
@@ -82,19 +82,20 @@ pub async fn auth_user_new(db: &impl DB, r: OpRequest<NewEntityDTO>) -> Result<u
         org.default_access
     };
 
-    let password = r.dto.name.to_string();
-    let user = Entity::User(User {
+    let mut user = User {
         itself: TokenItem { id, access },
         name: r.dto.name.clone(),
-        password,
+        password_key: [0u8; 64],
+        password_hash: [0u8; 32],
         is_admin: false,
         organization: TokenItem {
             id: r.dto.organization,
             access: 0,
         },
         groups: [TokenItem::default(); Token::EXTERNAL_LEN],
-    });
-    entities.insert(id, user);
+    };
+    user.set_password(db, r.dto.name.as_str()).await?;
+    entities.insert(id, Entity::User(user));
 
     save_entities(db, &entities).await?;
 

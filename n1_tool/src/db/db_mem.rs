@@ -7,8 +7,8 @@ use bytes::Bytes;
 use tokio::sync::Mutex;
 
 use super::DB;
-use crate::Page;
 use crate::db::DBError;
+use crate::Page;
 
 #[derive(Debug)]
 pub struct DBMemory {
@@ -113,8 +113,12 @@ impl DB for DBMemory {
         self.page.page_del(prefix)
     }
 
-    fn random(&self) -> impl Future<Output = Result<u32, DBError>> + Send {
-        std::future::ready(Ok(self.inc.fetch_add(1, Ordering::SeqCst)))
+    fn random(&self, buf: &mut [u8]) -> impl Future<Output = Result<(), DBError>> + Send {
+        for buf in buf {
+            *buf = self.inc.fetch_add(1, Ordering::SeqCst) as u8;
+        }
+
+        std::future::ready(Ok(()))
     }
 
     fn now(&self) -> Result<u64, DBError> {

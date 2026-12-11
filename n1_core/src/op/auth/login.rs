@@ -26,16 +26,13 @@ pub async fn login_action(_: &impl DB, r: OpRequest<LoginDTO>) -> Result<Token> 
     for (_, entity) in users.iter() {
         if let Entity::User(user) = entity {
             if user.name == r.dto.name {
-                if user.password == r.dto.password {
-                    return Ok(Token {
-                        is_admin: user.is_admin,
-                        itself: user.itself,
-                        organization: user.organization,
-                        groups: user.groups,
-                    });
-                } else {
-                    return Err(ErrorStep::WrongLogin.into());
-                }
+                user.check_password(&r.dto.password)?;
+                return Ok(Token {
+                    is_admin: user.is_admin,
+                    itself: user.itself,
+                    organization: user.organization,
+                    groups: user.groups,
+                });
             }
         }
     }
