@@ -222,6 +222,32 @@ pub async fn auth_user_set_access(db: &impl DB, r: OpRequest<UserEditAcessDTO>) 
     Ok(())
 }
 
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Deserialize)]
+pub struct SetAdminDTO {
+    pub id: u32,
+    pub admin: bool,
+}
+impl DTO for SetAdminDTO {
+    fn check(&self) -> Result<()> {
+        if self.id == 0 {
+            return Err(ErrorStep::FieldZero { name: "id" }.into());
+        }
+        Ok(())
+    }
+}
+pub async fn auth_user_set_admin(db: &impl DB, r: OpRequest<SetAdminDTO>) -> Result<()> {
+    r.token.check_isadmin()?;
+
+    let mut entities = r.common.entities.write().await;
+
+    let user = get_mut_user(&mut entities, &r.token, r.dto.id)?;
+    user.is_admin = r.dto.admin;
+
+    save_entities(db, &entities).await?;
+
+    Ok(())
+}
+
 pub async fn auth_user_set_name(db: &impl DB, r: OpRequest<SetNameDTO>) -> Result<()> {
     r.token
         .check_access_write(r.token.organization.id, AppID::Officer)?;
