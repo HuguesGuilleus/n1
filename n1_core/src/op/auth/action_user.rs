@@ -5,10 +5,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::op::auth::{edit_access, save_entities};
 use crate::op::{
-    auth_rm_db, check_entity_name_is_uniq, get_group, get_mut_group, get_mut_org, get_org, AppID,
-    Entity, Name, NewEntityDTO, SetNameDTO, Token, TokenItem, User,
+    AppID, Entity, Name, NewEntityDTO, SetNameDTO, Token, TokenItem, User, auth_rm_db,
+    check_entity_name_is_uniq, get_group, get_mut_group, get_mut_org, get_org,
 };
-use crate::{ErrorStep, OpRequest, Result, DTO};
+use crate::{DTO, ErrorStep, OpRequest, Result};
 
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct UserMoveDTO {
@@ -260,6 +260,34 @@ pub async fn auth_user_set_name(db: &impl DB, r: OpRequest<SetNameDTO>) -> Resul
     check_same_org(&r.token, user)?;
 
     user.name = r.dto.name.clone();
+
+    save_entities(db, &entities).await?;
+
+    Ok(())
+}
+
+pub async fn auth_user_set_password(db: &impl DB, r: OpRequest<String>) -> Result<()> {
+    r.token.check_auth()?;
+
+    let mut entities = r.common.entities.write().await;
+    let user = get_mut_user(&mut entities, &Token::new_admin(), r.token.itself.id)?;
+
+    user.set_password(db, &r.dto).await?;
+
+    save_entities(db, &entities).await?;
+
+    Ok(())
+}
+
+pub async fn auth_user_reset_password(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
+    r.token
+        .check_access_write(r.token.organization.id, AppID::Officer)?;
+
+    let mut entities = r.common.entities.write().await;
+    let user = get_mut_user(&mut entities, &r.token, r.dto)?;
+    check_same_org(&r.token, user)?;
+
+    user.set_password(db, user.name.clone().as_str()).await?;
 
     save_entities(db, &entities).await?;
 

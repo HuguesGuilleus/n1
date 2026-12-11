@@ -4,10 +4,10 @@ use std::sync::Arc;
 
 use n1_tool::DB;
 
-use crate::op::fs::{fs_direct_mkdir, fs_direct_mkfile, fs_direct_set, MakeDTO};
+use crate::op::fs::{MakeDTO, fs_direct_mkdir, fs_direct_mkfile, fs_direct_set};
 use crate::op::{
-    bio, merge_rights, save_entities, wiki, AppID, Entity, EntityAndObjectDTO, Group, Name, Token,
-    TokenItem, User,
+    AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User, bio, merge_rights,
+    save_entities, wiki,
 };
 use crate::{Common, OpRequest, Result};
 

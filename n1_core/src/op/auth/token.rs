@@ -30,6 +30,13 @@ impl Token {
     /// The number of external entity (oragnisation or group) bellong to user.
     pub const EXTERNAL_LEN: usize = 30;
 
+    pub fn new_admin() -> Self {
+        let mut token = Self::default();
+        token.itself.id = 1;
+        token.is_admin = true;
+        token
+    }
+
     /// Check if the token is authenticated.
     /// Return [`ErrorStep::AuthNone`] if not authenticated.
     pub fn check_auth(&self) -> Result<()> {

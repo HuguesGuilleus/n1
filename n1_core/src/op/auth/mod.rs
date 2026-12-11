@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 pub use token::*;
 
 use crate::op::{AppID, Name};
-use crate::{Common, Error, ErrorStep, OpRequest, Result, DTO};
+use crate::{Common, DTO, Error, ErrorStep, OpRequest, Result};
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 #[serde(rename_all = "lowercase")]

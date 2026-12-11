@@ -108,15 +108,11 @@ impl DTO for MoveDTO {
 }
 /// Transfert a group to another organization.
 pub async fn auth_group_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> {
-    let mut admin = Token::default();
-    admin.itself.id = 1;
-    admin.is_admin = true;
-
     r.token
         .check_access_write(r.token.organization.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
-    get_org(&entities, &admin, r.dto.organization)?;
+    get_org(&entities, &Token::new_admin(), r.dto.organization)?;
 
     let group = get_mut_group(&mut entities, &r.token, r.dto.id)?;
     let origin_organization = group.organization;
@@ -128,7 +124,7 @@ pub async fn auth_group_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> 
         .entities
         .remove(&r.dto.id);
 
-    get_mut_org(&mut entities, &admin, r.dto.organization)?
+    get_mut_org(&mut entities, &Token::new_admin(), r.dto.organization)?
         .entities
         .insert(r.dto.id);
 
