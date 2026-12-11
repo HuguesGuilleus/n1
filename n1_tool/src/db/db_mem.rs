@@ -7,8 +7,8 @@ use bytes::Bytes;
 use tokio::sync::Mutex;
 
 use super::DB;
-use crate::db::DBError;
 use crate::Page;
+use crate::db::DBError;
 
 #[derive(Debug)]
 pub struct DBMemory {

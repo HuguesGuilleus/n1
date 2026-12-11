@@ -7,13 +7,13 @@ mod page;
 use std::fmt::Debug;
 
 use bytes::Bytes;
-pub use chunks::{chuncks_len, read_to_chunks, Chunk, Chunks};
+pub use chunks::{Chunk, Chunks, chuncks_len, read_to_chunks};
 pub use db_directory::DBDirectory;
 pub use db_mem::DBMemory;
 pub use db_onefile::DBOneFile;
 pub use page::Page;
-use serde::de::DeserializeOwned;
 use serde::Serialize;
+use serde::de::DeserializeOwned;
 
 /// A zone reserved for standard app.
 /// All objet smaller identifier are reserved for standard app.
@@ -40,7 +40,7 @@ pub trait DB: Debug + Send + Sync {
     fn fs_rm_owner(&self, owner: u32) -> impl Future<Output = Result<(), DBError>> + Send + Sync;
     fn fs_new_owner(&self) -> impl Future<Output = Result<u32, DBError>> + Send + Sync;
     fn fs_new_object(&self, owner: u32)
-        -> impl Future<Output = Result<u32, DBError>> + Send + Sync;
+    -> impl Future<Output = Result<u32, DBError>> + Send + Sync;
 
     /// Get all keys of the database.
     fn fs_keys(&self) -> impl Future<Output = Result<Vec<(u32, u32)>, DBError>> + Send + Sync;
