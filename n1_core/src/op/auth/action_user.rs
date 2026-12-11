@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::op::auth::{edit_access, save_entities};
 use crate::op::{
-    AppID, Entity, Name, NewEntityDTO, SetNameDTO, Token, TokenItem, User,
-    check_entity_name_is_uniq, get_group, get_mut_org, get_org,
+    AppID, Entity, Name, NewEntityDTO, SetNameDTO, Token, TokenItem, User, auth_rm_db,
+    check_entity_name_is_uniq, get_group, get_mut_group, get_mut_org, get_org,
 };
 use crate::{DTO, ErrorStep, OpRequest, Result};
 
@@ -261,6 +261,36 @@ pub async fn auth_user_set_name(db: &impl DB, r: OpRequest<SetNameDTO>) -> Resul
     user.name = r.dto.name.clone();
 
     save_entities(db, &entities).await?;
+
+    Ok(())
+}
+
+pub async fn auth_user_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
+    r.token
+        .check_access_write(r.token.organization.id, AppID::Officer)?;
+
+    let mut entities = r.common.entities.write().await;
+    let user = get_user(&mut entities, &r.token, r.dto)?;
+    check_same_org(&r.token, user)?;
+    let name = user.name.clone();
+    let org = user.organization;
+    let groups = user.groups;
+    entities.remove(&r.dto);
+
+    get_mut_org(&mut entities, &r.token, org.id)?
+        .entities
+        .remove(&r.dto);
+
+    for group in groups.iter().filter(|item| item.id != 0) {
+        get_mut_group(&mut entities, &r.token, group.id)?
+            .users
+            .remove(&r.dto);
+    }
+
+    save_entities(db, &entities).await?;
+    drop(entities);
+
+    auth_rm_db(db, &name, r.dto).await?;
 
     Ok(())
 }

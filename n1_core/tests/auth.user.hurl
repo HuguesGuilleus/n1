@@ -34,3 +34,14 @@ Cookie: auth={{eveCookie}}
 {{brianID}}
 HTTP 200
 {"id":{{brianID}},"access":0,"name":"brian2","organization_id":1,"organization_access":0,"is_admin":true,"groups":[{"id":201,"access":32}]}
+
+PUT http://localhost:8000/:auth.user.rm/
+Cookie: auth={{eveCookie}}
+{{brianID}}
+HTTP 200
+`null`
+
+PUT http://localhost:8000/:auth.user.get/
+Cookie: auth={{eveCookie}}
+{{brianID}}
+HTTP 404

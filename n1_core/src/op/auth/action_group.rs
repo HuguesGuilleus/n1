@@ -181,7 +181,7 @@ pub fn get_group(entities: &BTreeMap<u32, Entity>, token: &Token, id: u32) -> Re
     }
 }
 
-fn get_mut_group<'a>(
+pub fn get_mut_group<'a>(
     entities: &'a mut BTreeMap<u32, Entity>,
     token: &Token,
     id: u32,

@@ -105,6 +105,7 @@ where
                 ":auth.org.new" => with_json(s, r, body, op::auth_org_new).await,
                 ":auth.org.rm" => with_json(s, r, body, op::auth_org_rm).await,
                 ":auth.user.get" => with_json(s, r, body, op::auth_user_get).await,
+                ":auth.user.rm" => with_json(s, r, body, op::auth_user_rm).await,
                 ":auth.user.set.access" => with_json(s, r, body, op::auth_user_set_access).await,
                 ":auth.user.set.admin" => with_json(s, r, body, op::auth_user_set_admin).await,
                 ":auth.user.set.name" => with_json(s, r, body, op::auth_user_set_name).await,
