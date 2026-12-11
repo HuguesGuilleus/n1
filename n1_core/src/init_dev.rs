@@ -6,7 +6,8 @@ use n1_tool::DB;
 
 use crate::op::fs::{fs_direct_mkdir, fs_direct_mkfile, fs_direct_set, MakeDTO};
 use crate::op::{
-    bio, merge_rights, wiki, AppID, Entity, EntityAndObjectDTO, Group, Name, Token, TokenItem, User,
+    bio, merge_rights, save_entities, wiki, AppID, Entity, EntityAndObjectDTO, Group, Name, Token,
+    TokenItem, User,
 };
 use crate::{Common, OpRequest, Result};
 
@@ -54,6 +55,9 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
     }
 
     init_sarah_data(db, common.clone()).await;
+
+    let entities = &common.entities.read().await;
+    save_entities(db, entities).await.unwrap();
 
     Ok(())
 }

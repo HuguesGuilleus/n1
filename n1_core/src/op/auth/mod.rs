@@ -158,7 +158,7 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
     Ok(())
 }
 
-async fn save_entities(db: &impl DB, entities: &BTreeMap<u32, Entity>) -> Result<()> {
+pub async fn save_entities(db: &impl DB, entities: &BTreeMap<u32, Entity>) -> Result<()> {
     let v: Vec<&Entity> = entities.values().collect();
     db.obj_set(0, AppID::Officer as u32, v)
         .await
