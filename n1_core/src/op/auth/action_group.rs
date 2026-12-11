@@ -164,7 +164,7 @@ pub async fn auth_group_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
     Ok(())
 }
 
-fn get_group(entities: &BTreeMap<u32, Entity>, token: &Token, id: u32) -> Result<Group> {
+pub fn get_group(entities: &BTreeMap<u32, Entity>, token: &Token, id: u32) -> Result<Group> {
     let entity = entities
         .get(&id)
         .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;

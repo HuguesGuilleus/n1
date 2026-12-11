@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::op::auth::{edit_access, save_entities};
 use crate::op::{
     AppID, Entity, Name, NewEntityDTO, Token, TokenItem, User, check_entity_name_is_uniq,
-    get_mut_org, get_org,
+    get_group, get_mut_org, get_org,
 };
 use crate::{DTO, ErrorStep, OpRequest, Result};
 
@@ -141,11 +141,16 @@ pub async fn auth_user_get(_: &impl DB, r: OpRequest<u32>) -> Result<UserDTO> {
 
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct UserEditAcessDTO {
+    /// The identifier of the user whose access is being edited.
     user: u32,
     /// The identifier of the target app (itself, group or organization)
     target: u32,
-    ///
+    /// The identifier of the target app
     app: AppID,
+    /// The access level to be set for the target app.
+    /// 0 => none
+    /// 2 => read
+    /// 3 => write
     access: u32,
 }
 impl DTO for UserEditAcessDTO {
@@ -173,6 +178,8 @@ pub async fn auth_user_set_access(db: &impl DB, r: OpRequest<UserEditAcessDTO>) 
         .check_access_write(r.token.organization.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
+    let is_group = get_group(&entities, &r.token, r.dto.target).is_ok();
+
     let user = get_mut_user(&mut entities, &r.token, r.dto.user)?;
     check_same_org(&r.token, user)?;
 
@@ -181,17 +188,28 @@ pub async fn auth_user_set_access(db: &impl DB, r: OpRequest<UserEditAcessDTO>) 
     } else if user.organization.id == r.dto.target {
         edit_access(&mut user.organization.access, r.dto.app, r.dto.access);
     } else {
+        if !is_group {
+            return Err(ErrorStep::NotFoundEntity {
+                entity: r.dto.target,
+            }
+            .into());
+        }
         let mut edited = false;
         for item in &mut user.groups {
             if item.id == r.dto.target {
                 edit_access(&mut item.access, r.dto.app, r.dto.access);
                 edited = true;
                 break;
-            } else if item.id == 0 {
-                item.id = r.dto.target;
-                edit_access(&mut item.access, r.dto.app, r.dto.access);
-                edited = true;
-                break;
+            }
+        }
+        if !edited {
+            for item in &mut user.groups {
+                if item.id == 0 {
+                    item.id = r.dto.target;
+                    edit_access(&mut item.access, r.dto.app, r.dto.access);
+                    edited = true;
+                    break;
+                }
             }
         }
         if !edited {

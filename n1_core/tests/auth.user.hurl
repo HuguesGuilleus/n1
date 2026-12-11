@@ -11,8 +11,14 @@ HTTP 200
 [Captures]
 brianID: body
 
+PUT http://localhost:8000/:auth.user.set.access/
+Cookie: auth={{eveCookie}}
+{"user":{{brianID}},"target":201,"app":2,"access":2}
+HTTP 200
+`null`
+
 PUT http://localhost:8000/:auth.user.get/
 Cookie: auth={{eveCookie}}
 {{brianID}}
 HTTP 200
-{"id":{{brianID}},"access":0,"name":"brian","organization_id":1,"organization_access":0,"is_admin":false,"groups":[]}
+{"id":{{brianID}},"access":0,"name":"brian","organization_id":1,"organization_access":0,"is_admin":false,"groups":[{"id":201,"access":32}]}

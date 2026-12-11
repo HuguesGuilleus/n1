@@ -59,11 +59,11 @@ pub async fn auth_org_get_foradmin(_: &impl DB, r: OpRequest<u32>) -> Result<Org
 pub async fn auth_org_new(db: &impl DB, r: OpRequest<Name>) -> Result<u32> {
     r.token.check_isadmin()?;
 
+    let id = db.fs_new_owner().await?;
     let mut entities = r.common.entities.write().await;
     check_entity_name_is_uniq(&entities, &r.dto)?;
 
     let notice = r.dto.to_string();
-    let id = db.fs_new_owner().await?;
     entities.insert(
         id,
         Entity::Organization(Organization {
