@@ -52,6 +52,12 @@ pub struct Lang {
     pub auth_action_password_short: DirectHTML<'static>,
     /// Rename button text.
     pub auth_action_rename: DirectHTML<'static>,
+    /// Title to manage administrators.
+    pub auth_admin_administrators: DirectHTML<'static>,
+    /// Indicate if the user is an administrator.
+    pub auth_admin_isadmin: DirectHTML<'static>,
+    /// Toggle administrator status button.
+    pub auth_admin_toogle: DirectHTML<'static>,
     /// Title to manage groups.
     pub auth_admin_groups: DirectHTML<'static>,
     /// Title to manage organizations.
