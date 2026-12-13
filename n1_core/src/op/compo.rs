@@ -1,6 +1,6 @@
 //! Common components for the web interface.
 
-use n1_html::{js, js_const, DirectHTML, Html, H};
+use n1_html::{DirectHTML, H, Html, js, js_const};
 
 use super::Lang;
 

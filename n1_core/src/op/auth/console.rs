@@ -1,9 +1,9 @@
-use n1_html::{js, DirectHTML, Html, H, J, Q};
+use n1_html::{DirectHTML, H, Html, J, Q, js};
 use n1_tool::DB;
 
-use crate::op::compo::{fetcher_json, LOGIN_JS_CONNECTED, NEW_ELEMENT_JS, REFRESH_JS};
-use crate::op::{can_read, can_write, compo, AppID, Entity, Lang, Organization, User};
-use crate::{front, OpRequest, Result};
+use crate::op::compo::{LOGIN_JS_CONNECTED, NEW_ELEMENT_JS, REFRESH_JS, fetcher_json};
+use crate::op::{AppID, Entity, Lang, Organization, User, can_read, can_write, compo};
+use crate::{OpRequest, Result, front};
 
 pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     r.token.check_isadmin()?;

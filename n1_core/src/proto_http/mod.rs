@@ -50,7 +50,7 @@ where
                 "robots.txt" => asset(mime::TEXT, front::ROBOTSTXT),
 
                 // Render HTML
-                "_" => with_url(s, r, op::menu::menu_console).await,
+                "_" => with_url(s, r, op::menu::menu_render).await,
                 "_auth_admin" => with_url(s, r, op::auth_admin_render).await,
                 "_auth_admin_group" => with_url(s, r, op::auth::auth_admin_group).await,
                 "_auth_organization" => with_url(s, r, op::auth_organization_render).await,

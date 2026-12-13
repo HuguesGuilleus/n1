@@ -4,9 +4,9 @@ use n1_html::{Html, H};
 use n1_tool::DB;
 
 use crate::op::{compo, AppID, Entity, EntityAndObjectNullDTO, Lang, Name, Token};
-use crate::{front, OpRequest, Result};
+use crate::{front, ErrorStep, OpRequest, Result};
 
-pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
+pub async fn menu_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     r.token.check_auth()?;
 
     // Get list of group of the user
@@ -14,8 +14,8 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     for item in r.token.groups.iter().filter(|item| item.id != 0) {
         ids.insert(item.id);
     }
-    let names = {
-        let mut names: Vec<(u32, Name)> = Vec::with_capacity(1 + ids.len());
+    let (notice, names) = {
+        let mut names: Vec<(u32, Name)> = Vec::with_capacity(2 + ids.len());
         let entities = r.common.entities.read().await;
         names.push((
             r.token.itself.id,
@@ -25,6 +25,23 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 .unwrap_or(&Name::DEFAULT)
                 .clone(),
         ));
+        names.push((
+            r.token.organization.id,
+            entities
+                .get(&r.token.organization.id)
+                .map(Entity::name)
+                .unwrap_or(&Name::DEFAULT)
+                .clone(),
+        ));
+        let notice;
+        if let Some(Entity::Organization(org)) = entities.get(&r.token.organization.id) {
+            notice = org.notice.clone();
+        } else {
+            return Err(ErrorStep::ExpectOrganizationEntity {
+                entity: r.token.organization.id,
+            }
+            .into());
+        };
         for id in ids {
             names.push((
                 id,
@@ -36,7 +53,7 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
             ));
         }
         names[1..].sort_by(|(_, name1), (_, name2)| name1.cmp(name2));
-        names
+        (notice, names)
     };
 
     // Generate one rights for an entity (self or group's user)
@@ -72,6 +89,7 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 + [H - "h1.bl" + " @" + &names[0].1 + " " + lang.common_menu]
                 + compo::header_menu_logged(lang)]
             + [H - "main.w"
+                + [H - "pre.bb" + &notice]
                 + [H + || {
                     names
                         .iter()
