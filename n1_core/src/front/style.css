@@ -99,9 +99,16 @@ textarea {
 	field-sizing: content;
 }
 
-pre {
+pre,
+textarea {
 	white-space: pre-wrap;
 	overflow-wrap: break-word;
+}
+
+:popover-open {
+	max-width: var(--W);
+	max-height: 90vh;
+	overflow-y: scroll;
 }
 
 [contenteditable] {
@@ -165,6 +172,22 @@ textarea,
 	}
 }
 
+/* The refresh anchor */
+#refresh {
+	display: none;
+	padding: var(--SP);
+	background: #4ED83B;
+	color: black;
+
+	&:hover {
+		background: #98F;
+	}
+}
+
+#refresh[data-r="0"] {
+	display: block;
+}
+
 tr:hover {
 	background: white;
 }
@@ -182,7 +205,8 @@ input {
 	width: 100%;
 }
 
-a {
+a,
+.link {
 	text-decoration: none;
 	color: var(--c);
 	--c: #5AF;
@@ -285,6 +309,11 @@ a {
 /* No padding */
 .p0 {
 	padding: 0;
+}
+
+/* no border */
+.b0 {
+	border: none;
 }
 
 /* Display in columns with sub block */

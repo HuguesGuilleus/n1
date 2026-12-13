@@ -1,8 +1,9 @@
-use n1_html::{H, Html, Q, js};
+use n1_html::{js, DirectHTML, Html, H, J, Q};
 use n1_tool::DB;
 
-use crate::op::{AppID, Entity, Lang, Organization, User, can_read, can_write, compo};
-use crate::{OpRequest, Result, front};
+use crate::op::compo::{fetcher_json, LOGIN_JS_CONNECTED, NEW_ELEMENT_JS, REFRESH_JS};
+use crate::op::{can_read, can_write, compo, AppID, Entity, Lang, Organization, User};
+use crate::{front, OpRequest, Result};
 
 pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     r.token.check_isadmin()?;
@@ -58,7 +59,7 @@ pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                                         - Q(lang.auth_action_password_long)
                                         + lang.auth_action_password_short]
                                     + [H - "td.act.bg rowspan=" - rowspan
-                                        + lang.auth_action_rename]
+                                        + lang.auth_action_set_name]
                                     + [H - "td.act.bg rowspan=" - rowspan + lang.common_remove]
                                     + [H - "td colspan=2" + "="]
                                     + rights(lang, user.itself.access)
@@ -121,7 +122,7 @@ fn rights(lang: &Lang, access: u32) -> impl Html {
         + print_right(AppID::Wiki)
 }
 
-pub async fn auth_admin_organization(_: &impl DB, r: OpRequest<()>) -> Result<String> {
+pub async fn auth_organization_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     r.token.check_isadmin()?;
 
     let entities = r.common.entities.read().await;
@@ -144,22 +145,117 @@ pub async fn auth_admin_organization(_: &impl DB, r: OpRequest<()>) -> Result<St
                 + compo::header_menu_logged(lang)
                 + ""]
             + [H - "main id=main"
-                + [H - "div.fh" + [H - "button.bl" + lang.auth_org_new]]
+                + [H - "div.fh.gap"
+                    + [H - "button.bl onclick=neworg()" + lang.auth_org_new]
+                    + [H - "a id=refresh href=''" + lang.common_refresh]
+                    +""]
+                + [H - "div.mv id=out"]
                 + [H - "ul.p0"
                     + (|| {
                         organizations.iter().map(|&org| {
-                            H - "li.bb"
+                            H - "li.bb.mv"
                                 + [H - "div.fh.gap"
                                     + &org.name
-                                    + [H - "button.bg" + lang.auth_action_rename]
-                                    + [H - "button.bg" + lang.common_remove]
+                                    + [H - "button.link.bg onclick='setname("
+                                        - org.id
+                                        - ","
+                                        - Q(&org.name)
+                                        - DirectHTML(")'")
+                                        + lang.auth_action_set_name]
+                                    + [H - "button.link.bg onclick='setnotice("
+                                    - org.id - "," - J(org.notice.as_str()) - DirectHTML(")'") + lang.auth_org_notice]
+                                    + [H - "button.link.bg onclick=rm(" - org.id - ")" + lang.common_remove]
                                     + ""]
-                                + [H - "div.mt" + &org.notice]
+                                + [H - "pre.mt" + &org.notice]
                         })
                     })
                     + ""]
                 + ""]
             + ""]
+        + [H - "script"
+            + LOGIN_JS_CONNECTED
+            + js! {
+                const {html fetcher_json(lang)},
+                    {html REFRESH_JS},
+                    {html NEW_ELEMENT_JS},
+                    neworg = _ => {
+                        let i;
+                        const form = N(".b0.p0", {popover: "auto"},
+                            N("form.bb.act.fv.gap", {
+                                onsubmit(e) {
+                                    e.preventDefault();
+                                    form.remove();
+                                    J("/:auth.org.new", i.value, out);
+                                },
+                            },
+                            N("label", {"for": "i"}, {html Q(lang.auth_org_new)}),
+                            i = N("input.bl", {id: "i", type: "text", required: true}),
+                            N(".fh", 0, N("button.bg.bl", {type: "submit"}, {html Q(lang.common_new)})),
+                        ));
+                        document.body.append(form);
+                        form.showPopover();
+                        i.focus();
+                    },
+                    setnotice = (id, notice) => {
+                        let i;
+                        const form = N(".b0.p0", {popover: "auto"},
+                            N("form.bb.act.fv.gap", {
+                                onsubmit(e) {
+                                    e.preventDefault();
+                                    form.remove();
+                                    J("/:auth.org.set.notice", {
+                                        id,
+                                        notice: i.value
+                                    }, out);
+                                },
+                            },
+                            {html Q(lang.auth_org_notice)},
+                            i = N("textarea.bl", {value: notice, required: true}),
+                            N(".fh", 0, N("button.bg.bl", {type: "submit"}, {html Q(lang.common_save)})),
+                        ));
+                        document.body.append(form);
+                        form.showPopover();
+                        i.focus();
+                    },
+                    setname = (id, name) => {
+                        let i;
+                        const form = N(".b0.p0", {popover: "auto"},
+                            N("form.bb.act.fv.gap", {
+                                onsubmit(e) {
+                                    e.preventDefault();
+                                    form.remove();
+                                    J("/:auth.org.set.name", {
+                                        id,
+                                        name: i.value
+                                    }, out);
+                                },
+                            },
+                            {html Q(lang.auth_action_set_name)},
+                            i = N("input.bl", {type: "text", value: name, required: true}),
+                            N(".fh", 0, N("button.bg.bl", {type: "submit"}, {html Q(lang.common_save)})),
+                        ));
+                        document.body.append(form);
+                        form.showPopover();
+                        i.focus();
+                    },
+                    rm = id => {
+                        const form = N(".b0.p0", {popover: "auto"},
+                            N(".bb.act.fv.gap", 0,
+                                N("label", {"for": "i"}, {html Q(lang.common_remove_confirm)}),
+                                    N(".fh", 0, N("button.bg.bl", {
+                                        id: "i",
+                                        onclick(e) {
+                                            form.remove();
+                                            J("/:auth.org.rm", id, out);
+                                        },
+                                    }, {html Q(lang.common_remove)})),
+                                )
+                        );
+                        document.body.append(form);
+                        form.showPopover();
+                    };
+            }
+            +""]
         + ""]
     .render_page();
 
@@ -214,6 +310,7 @@ pub async fn auth_admin_render(_: &impl DB, r: OpRequest<()>) -> Result<String> 
                     + ""]
                 + ""]
             + [H - "script"
+                + LOGIN_JS_CONNECTED
                 + js!(
                     const
                         {html compo::fetcher_js(lang)},

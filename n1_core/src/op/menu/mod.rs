@@ -1,10 +1,10 @@
 use std::collections::BTreeSet;
 
-use n1_html::{H, Html};
+use n1_html::{Html, H};
 use n1_tool::DB;
 
-use crate::op::{AppID, Entity, EntityAndObjectNullDTO, Lang, Name, Token, compo};
-use crate::{OpRequest, Result, front};
+use crate::op::{compo, AppID, Entity, EntityAndObjectNullDTO, Lang, Name, Token};
+use crate::{front, OpRequest, Result};
 
 pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     r.token.check_auth()?;
@@ -84,8 +84,7 @@ pub async fn menu_console(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                             + [H - "a.bl href=_auth_admin" + lang.auth_admin_administrators]
                             + [H - "a.bl href=_auth_admin_user" + lang.auth_admin_users]
                             + [H - "a.bl href=_auth_admin_group" + lang.auth_admin_groups]
-                            + [H - "a.bl href=_auth_admin_organization"
-                                + lang.auth_admin_organization]
+                            + [H - "a.bl href=_auth_organization" + lang.auth_admin_organization]
                             + ""]
                         + ""]
                 })

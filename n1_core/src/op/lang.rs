@@ -21,12 +21,16 @@ pub struct Lang {
     pub common_lastedit: DirectHTML<'static>,
     /// Save anchor text.
     pub common_menu: DirectHTML<'static>,
+    /// Create a new item button text.
+    pub common_new: DirectHTML<'static>,
     /// Boolean false label.
     pub common_no: DirectHTML<'static>,
     /// None permission label.
     pub common_none: DirectHTML<'static>,
     /// Read permission label.
     pub common_read: DirectHTML<'static>,
+    /// Refresh anchor text.
+    pub common_refresh: DirectHTML<'static>,
     /// renam a item button text.
     pub common_rename: DirectHTML<'static>,
     /// Remove button text.
@@ -51,7 +55,7 @@ pub struct Lang {
     /// Reinit password button short text.
     pub auth_action_password_short: DirectHTML<'static>,
     /// Rename button text.
-    pub auth_action_rename: DirectHTML<'static>,
+    pub auth_action_set_name: DirectHTML<'static>,
     /// Title to manage administrators.
     pub auth_admin_administrators: DirectHTML<'static>,
     /// Indicate if the user is an administrator.
@@ -68,6 +72,8 @@ pub struct Lang {
     pub auth_linked_entity: DirectHTML<'static>,
     /// Create a new organization.
     pub auth_org_new: DirectHTML<'static>,
+    /// Edit the notice button message.
+    pub auth_org_notice: DirectHTML<'static>,
     /// Can access to bio.
     pub auth_rights_bio: DirectHTML<'static>,
     /// Can access to file system.
@@ -156,6 +162,10 @@ pub struct Lang {
 
 impl Lang {
     pub fn bool(&self, b: bool) -> DirectHTML<'static> {
-        if b { self.common_yes } else { self.common_no }
+        if b {
+            self.common_yes
+        } else {
+            self.common_no
+        }
     }
 }

@@ -1,6 +1,6 @@
 //! Common components for the web interface.
 
-use n1_html::{DirectHTML, H, Html, js, js_const};
+use n1_html::{js, js_const, DirectHTML, Html, H};
 
 use super::Lang;
 
@@ -73,6 +73,42 @@ pub fn fetcher_js(lang: &'static Lang) -> impl Html {
         )
     }
 }
+
+/// Define `J` a JS function to makee api request.
+/// `await J("url", {...}, out)`
+///
+/// Like [`fetcher_js`] but for API requests.
+/// Define it within a constant declaration.
+/// Need [`REFRESH_JS`].
+pub fn fetcher_json(lang: &'static Lang) -> impl Html {
+    js! {
+        J = (u, b, o) => (
+            refreshSet(1),
+            o.innerText = {extern lang.js_waiting},
+            fetch(u, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(b),
+            }).then(async r => {
+                if (r.ok) return o.innerText = {extern lang.js_ok}, r.json();
+                else throw await r.text();
+            }).catch(e => {
+                o.innerText = {extern lang.js_error} + e;
+                throw e;
+            }).finally(_ => refreshSet(-1)),
+        )
+    }
+}
+
+// Set thee variable `R` and `refreshSet`.
+pub const REFRESH_JS: DirectHTML = js_const! {
+    refreshSet = (
+        globalThis.R = 0,
+        (v) => refresh.dataset.r = (globalThis.R += v)
+    )
+};
 
 pub const NEW_ELEMENT_JS: DirectHTML = js_const! {
     N = (type, o, ...c) => {
