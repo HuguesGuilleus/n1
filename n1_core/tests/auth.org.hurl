@@ -15,7 +15,7 @@ orgID: body
 PUT http://localhost:8000/:auth.org.index/
 Cookie: auth={{eveCookie}}
 HTTP 200
-`[1,{{orgID}}]`
+`[1,2,{{orgID}}]`
 
 PUT http://localhost:8000/:auth.org.set.defaultaccess/
 Cookie: auth={{eveCookie}}

@@ -10,7 +10,7 @@ use crate::{DTO, ErrorStep, errs};
 /// A string stored as a fixed-size array of bytes with a length indicator.
 /// Do not contain `_` or space characters.
 /// It contain at min one character.
-#[derive(Clone, PartialEq, Eq, PartialOrd)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Name {
     len: usize,
     data: [u8; Self::MAX_SIZE],
@@ -61,9 +61,15 @@ impl Default for Name {
     }
 }
 
+impl PartialOrd for Name {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        self.data.partial_cmp(&other.data)
+    }
+}
+
 impl Ord for Name {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        self.as_str().cmp(other.as_str())
+        self.data.cmp(&other.data)
     }
 }
 

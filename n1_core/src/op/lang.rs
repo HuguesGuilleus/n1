@@ -48,14 +48,24 @@ pub struct Lang {
     pub auth_action_addgroup: DirectHTML<'static>,
     /// Exit to a group button text.
     pub auth_action_exit: DirectHTML<'static>,
+    /// Exit to a group label text.
+    pub auth_action_exit_label: DirectHTML<'static>,
     /// Move to another organization button text.
     pub auth_action_move: DirectHTML<'static>,
+    /// Move to another organization label text.
+    pub auth_action_move_label: DirectHTML<'static>,
+    /// Reinit password button text.
+    pub auth_action_password_button: DirectHTML<'static>,
+    /// Description of the reinit password action.
+    pub auth_action_password_desc: DirectHTML<'static>,
     /// Reinit password long long text (display in title attribute).
     pub auth_action_password_long: DirectHTML<'static>,
     /// Reinit password button short text.
     pub auth_action_password_short: DirectHTML<'static>,
     /// Rename button text.
     pub auth_action_set_name: DirectHTML<'static>,
+    /// Text to describe name rules.
+    pub auth_action_set_name_label: DirectHTML<'static>,
     /// Title to manage administrators.
     pub auth_admin_administrators: DirectHTML<'static>,
     /// Indicate if the user is an administrator.

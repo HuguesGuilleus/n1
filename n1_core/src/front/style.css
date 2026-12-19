@@ -7,7 +7,8 @@
 }
 
 [hidden],
-#out:empty {
+#out:empty,
+[popover]:not(:popover-open) {
 	display: none !important;
 }
 
@@ -106,7 +107,7 @@ textarea {
 }
 
 :popover-open {
-	max-width: var(--W);
+	width: min(var(--W), 100%);
 	max-height: 90vh;
 	overflow-y: scroll;
 }
@@ -172,6 +173,17 @@ textarea,
 	}
 }
 
+/* Future action (like butoon to show popup) */
+.fut {
+	--c: #FAB;
+	--c: #F88;
+
+	&:focus,
+	&:hover {
+		--c: #ff4f4f;
+	}
+}
+
 /* The refresh anchor */
 #refresh {
 	display: none;
@@ -223,12 +235,19 @@ a,
 	padding: 0 var(--LINE);
 }
 
-/* border block */
-.bb {
+/*  block border */
+.bb,
+.bbb {
 	display: block;
 	border: solid var(--c) var(--LINE);
 	padding: var(--SP);
 	color: black;
+}
+
+/* Black block border */
+.bbb {
+	border-color: black;
+	border-width: calc(var(--LINE) * .7);
 }
 
 /* block with padding and background */
@@ -243,12 +262,22 @@ a,
 	background: repeating-linear-gradient(-45deg, transparent 0 1rem, #dcbca3 1rem 1.2rem);
 }
 
+.blank {
+	background: repeating-linear-gradient(-45deg, silver 0 var(--SP), transparent 0 calc(2 * var(--SP)));
+	user-select: none;
+}
+
 /* BLOCKS */
 
 .w {
 	margin: 0 auto;
 	max-width: var(--W);
 	width: 100%;
+}
+
+/* width auto */
+.wauto {
+	width: auto;
 }
 
 /* flex vertical and horizontal */
@@ -267,9 +296,23 @@ a,
 	flex-direction: column;
 }
 
+.g {
+	display: grid;
+}
+
 .g2 {
 	display: grid;
 	grid-template-columns: auto 1fr;
+}
+
+.gsub {
+	display: grid;
+	grid-template-columns: subgrid;
+	grid-column: 1 / -1;
+
+	&:hover {
+		background: var(--c);
+	}
 }
 
 /* Add a gap in flexbox and margin. */
@@ -279,6 +322,11 @@ a,
 
 .block {
 	display: block;
+}
+
+/* no margin */
+.m0 {
+	margin: 0;
 }
 
 /* margin everywhere */

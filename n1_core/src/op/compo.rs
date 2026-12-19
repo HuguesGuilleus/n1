@@ -82,9 +82,11 @@ pub fn fetcher_js(lang: &'static Lang) -> impl Html {
 /// Need [`REFRESH_JS`].
 pub fn fetcher_json(lang: &'static Lang) -> impl Html {
     js! {
-        J = (u, b, o) => (
+        J = (u, b, og, o) => (
             refreshSet(1),
-            o.innerText = {extern lang.js_waiting},
+            o = document.createElement("div"),
+            og.append(o),
+            o.innerText = u + " => " + {extern lang.js_waiting},
             fetch(u, {
                 method: "PUT",
                 headers: {
@@ -92,17 +94,17 @@ pub fn fetcher_json(lang: &'static Lang) -> impl Html {
                 },
                 body: JSON.stringify(b),
             }).then(async r => {
-                if (r.ok) return o.innerText = {extern lang.js_ok}, r.json();
+                if (r.ok) return o.innerText = u + " => " + {extern lang.js_ok}, r.json();
                 else throw await r.text();
             }).catch(e => {
-                o.innerText = {extern lang.js_error} + e;
+                o.innerText = u + " => " + {extern lang.js_error} + e;
                 throw e;
             }).finally(_ => refreshSet(-1)),
         )
     }
 }
 
-// Set thee variable `R` and `refreshSet`.
+// Set the variable `R` and `refreshSet`.
 pub const REFRESH_JS: DirectHTML = js_const! {
     refreshSet = (
         globalThis.R = 0,

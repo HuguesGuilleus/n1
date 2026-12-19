@@ -102,12 +102,20 @@ impl Token {
 }
 
 pub fn can_read(access: u32, app: AppID) -> bool {
-    let access_app = (access >> (app as u32 * 2)) & 0b11;
+    let access_app = get_right(access, app);
     access_app == 0b10 || access_app == 0b11
 }
 
 pub fn can_write(access: u32, app: AppID) -> bool {
-    (access >> (app as u32 * 2)) & 0b11 == 0b11
+    get_right(access, app) == 0b11
+}
+
+/// Return the access value for a specific rights.
+/// 0 | 1 => None
+/// 0b10 => read
+/// 0b11 => write
+pub fn get_right(access: u32, app: AppID) -> u32 {
+    (access >> (app as u32 * 2)) & 0b11
 }
 
 impl Default for Token {

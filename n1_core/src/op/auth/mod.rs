@@ -3,8 +3,10 @@ mod action_group;
 mod action_org;
 mod action_user;
 mod auth_check;
-mod console;
 pub mod login;
+mod render_admin;
+mod render_org;
+mod render_user;
 mod token;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -14,16 +16,18 @@ pub use action_group::*;
 pub use action_org::*;
 pub use action_user::*;
 pub use auth_check::*;
-pub use console::*;
 use crypto::hmac::Hmac;
 use crypto::mac::{Mac, MacResult};
 use crypto::sha2::Sha256;
 use n1_tool::DB;
+pub use render_admin::*;
+pub use render_org::*;
+pub use render_user::*;
 use serde::{Deserialize, Serialize};
 pub use token::*;
 
 use crate::op::{AppID, Name};
-use crate::{Common, DTO, Error, ErrorStep, OpRequest, Result};
+use crate::{Common, Error, ErrorStep, OpRequest, Result, DTO};
 
 #[derive(Debug, PartialEq, Deserialize, Clone, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -114,6 +118,7 @@ impl Entity {
 }
 
 impl User {
+    // The all groups of a user. No sortd.
     pub fn groups(&self) -> impl Iterator<Item = TokenItem> {
         self.groups.iter().filter(|item| item.id != 0).copied()
     }

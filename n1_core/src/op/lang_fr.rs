@@ -27,10 +27,19 @@ pub const LANG_FR: Lang = Lang {
 
     auth_action_addgroup: DirectHTML("Ajouter à un groupe"),
     auth_action_exit: DirectHTML("Quitter"),
+    auth_action_exit_label: DirectHTML("Quitter le groupe\u{00A0}:"),
     auth_action_move: DirectHTML("Transférer"),
+    auth_action_move_label: DirectHTML(
+        "Transférer l'utilisateur vers un nouvelle organisation\u{00A0}:",
+    ),
+    auth_action_password_desc: DirectHTML(
+        "Réinitialiser le mot de passe avec le nom d'utilisateur.",
+    ),
+    auth_action_password_button: DirectHTML("Réinitialiser"),
     auth_action_password_long: DirectHTML("Réinitialiser le mot de passe"),
     auth_action_password_short: DirectHTML("mdp"),
     auth_action_set_name: DirectHTML("Renommer"),
+    auth_action_set_name_label: DirectHTML("Renommer l'utilisateur (minuscule, tiret et chiffres)"),
     auth_admin_administrators: DirectHTML("Gérer les administrateurs"),
     auth_admin_groups: DirectHTML("Gérer les groupes"),
     auth_admin_isadmin: DirectHTML("Est administrateur\u{00A0}?"),
@@ -42,7 +51,7 @@ pub const LANG_FR: Lang = Lang {
     auth_org_notice: DirectHTML("Modifier la notice"),
     auth_rights_bio: DirectHTML("Bio"),
     auth_rights_fs: DirectHTML("Système de fichiers"),
-    auth_rights_orgadmin: DirectHTML("Administrateur d'un organisation"),
+    auth_rights_orgadmin: DirectHTML("Administrateur d'une organisation"),
     auth_rights_wiki: DirectHTML("Wiki"),
     auth_user_isadmin: DirectHTML("Administrateur"),
     auth_user_name: DirectHTML("Pseudo"),

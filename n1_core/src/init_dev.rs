@@ -26,6 +26,16 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
                 notice: "Contact local admin 00.00.00.00.00".to_string(),
             }),
         );
+        entities_map.insert(
+            2,
+            Entity::Organization(crate::op::Organization {
+                id: 2,
+                name: Name::from_str("federation").unwrap(),
+                entities: std::collections::BTreeSet::new(),
+                default_access: 0,
+                notice: "The federation!!!".to_string(),
+            }),
+        );
 
         let mut eve = User {
             itself: TokenItem { id: 101, access: 0 },
