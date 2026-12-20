@@ -5,16 +5,16 @@ use std::sync::Arc;
 
 use bytes::Bytes;
 use n1_tool::proto_http::{
-    HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP, server_page,
+    server_page, HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP,
 };
-use n1_tool::{Chunk, DB, mime};
+use n1_tool::{mime, Chunk, DB};
 use serde::Serialize;
 use token::{token_decode, token_encode};
 use tokio::io::{AsyncRead, AsyncReadExt};
 
 use crate::op::login::logout_console;
-use crate::op::{self, Common, DTO, Token, URLDTO, print_error_html};
-use crate::{Error, ErrorCategory, ErrorStep, OpRequest, Result, front};
+use crate::op::{self, print_error_html, Common, Token, DTO, URLDTO};
+use crate::{front, Error, ErrorCategory, ErrorStep, OpRequest, Result};
 
 pub struct HTTPServerArc<B: DB>(pub Arc<HTTPServer<B>>);
 
@@ -172,9 +172,8 @@ where
             let mut body = status.as_str().to_string();
             body.push_str("\n");
             err.0.iter().rev().for_each(|step| {
-                body.push_str("--- ");
-                body.push_str(&step.to_string());
-                body.push_str("\n");
+                use std::fmt::Write;
+                let _ = write!(body, "--- {step:?}\n");
             });
             (mime::TEXT, body)
         };

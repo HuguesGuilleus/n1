@@ -1,7 +1,7 @@
-use n1_html::{H, Html};
+use n1_html::{Html, H};
 use n1_tool::proto_http::StatusHTTP;
 
-use crate::{Error, front};
+use crate::{front, Error};
 
 pub fn print_error_html(err: Error, status: StatusHTTP) -> String {
     [H - "html lang=en"
@@ -9,7 +9,7 @@ pub fn print_error_html(err: Error, status: StatusHTTP) -> String {
         + [H - "body.msg"
             + [H - "main.w.fv.gap"
                 + [H - "h1.bl" + status.as_str()]
-                + [|| err.0.iter().map(|s| [H - "div" + "--- " + s.to_string()])]
+                + [|| err.0.iter().map(|s| [H - "div" + format!("--- {s:?}")])]
                 + [H - "div.fh.gap"
                     + [H - "a.bl href=/_ " + "Menu"]
                     + [H - "a.bl href=/_auth_login" + "Login"]

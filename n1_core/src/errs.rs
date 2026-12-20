@@ -3,12 +3,14 @@ use std::io;
 use std::num::ParseIntError;
 use std::str::Utf8Error;
 
-use n1_tool::DBError::{self, DBInternal};
+use n1_tool::DBError;
 
-use crate::op::{AppID, Name, Token};
+use crate::op::{AppID, Name};
 
 pub type Result<T> = std::result::Result<T, Error>;
 
+/// The error stack.
+/// Index 0 is the lower operation error.
 #[derive(Debug)]
 pub struct Error(pub Vec<ErrorStep>);
 
@@ -22,8 +24,9 @@ pub enum ErrorCategory {
 }
 
 impl Error {
+    /// Create a new error from a slices of error.
     pub fn new<const N: usize>(steps: [ErrorStep; N]) -> Self {
-        let mut v = Vec::new();
+        let mut v = Vec::with_capacity(N);
         for s in steps.into_iter() {
             v.push(s);
         }
@@ -33,11 +36,6 @@ impl Error {
     pub fn push(mut self, context: impl Into<ErrorStep>) -> Self {
         self.0.push(context.into());
         self
-    }
-
-    pub fn push_result(mut self, context: impl Into<ErrorStep>) -> Result<()> {
-        self.0.push(context.into());
-        Err(self)
     }
 
     pub fn category(&self) -> ErrorCategory {
@@ -56,8 +54,9 @@ impl From<ErrorStep> for Error {
 
 impl Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "fail")?;
         for step in &self.0 {
-            write!(f, "{}: ", step.to_string())?;
+            write!(f, ": {:?}", step)?;
         }
         Ok(())
     }
@@ -66,7 +65,6 @@ impl Display for Error {
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum ErrorStep {
-    Action(&'static str),
     AlreadyExistName {
         name: Name,
     },
@@ -161,7 +159,6 @@ impl ErrorStep {
 
     pub fn category(&self) -> ErrorCategory {
         match self {
-            ErrorStep::Action(..) => ErrorCategory::BadRequest,
             ErrorStep::AlreadyConnected => ErrorCategory::AuthForbidden,
             ErrorStep::AlreadyExistName { .. } => ErrorCategory::BadRequest,
             ErrorStep::AuthNone => ErrorCategory::AuthNone,
@@ -175,7 +172,7 @@ impl ErrorStep {
                 DBError::Decode(..)
                 | DBError::Encode(..)
                 | DBError::GetTime
-                | DBInternal
+                | DBError::DBInternal
                 | DBError::Io(..)
                 | DBError::MagicNumber { .. }
                 | DBError::RandomIOFail(..),
@@ -210,104 +207,6 @@ impl ErrorStep {
             ErrorStep::PathPartIsFile { .. } => ErrorCategory::BadRequest,
             ErrorStep::UnknownAccess { .. } => ErrorCategory::BadRequest,
             ErrorStep::WrongLogin => ErrorCategory::NotFound,
-        }
-    }
-}
-
-impl Display for ErrorStep {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        // #[rustfmt::cfg::(max_width = 200)]
-        match self {
-            ErrorStep::Action(action) => write!(f, "in action {}", action),
-            ErrorStep::AlreadyConnected => f.write_str("already connected"),
-            ErrorStep::AlreadyExistName { name } => write!(f, "{:?} already exist", name),
-            ErrorStep::AuthNone => f.write_str("need auth"),
-            ErrorStep::AuthForbiddenAdmin => f.write_str("access forbidden for non-admin"),
-            ErrorStep::AuthForbiddenRead { owner, app } => {
-                write!(
-                    f,
-                    "forbidden read access to {owner} for app {} {app:?}",
-                    *app as u8
-                )
-            }
-            ErrorStep::AuthForbiddenWrite { owner, app } => {
-                write!(
-                    f,
-                    "forbidden write access to {owner} for app {} {app:?}",
-                    *app as u8
-                )
-            }
-            ErrorStep::BodyRead(err) => write!(f, "read body fail: {}", err),
-            ErrorStep::BodyDecode(err) => write!(f, "decode body fail: {}", err),
-            ErrorStep::DB(DBError::ClientConnexion) => f.write_str("client connexion is broken"),
-            ErrorStep::DB(DBError::Decode(err)) => write!(f, "Decode client data: {}", err),
-            ErrorStep::DB(DBError::Encode(err)) => write!(f, "Encode client data: {}", err),
-            ErrorStep::DB(DBError::GetTime) => write!(f, "get time from system"),
-            ErrorStep::DB(DBError::DBInternal) => write!(f, "database internal error"),
-            ErrorStep::DB(DBError::Io(kind)) => write!(f, "io error: {:?}", kind),
-            ErrorStep::DB(DBError::MagicNumber { got, expected }) => {
-                write!(
-                    f,
-                    "wrong magic number: got {:?}, expected {:?}",
-                    got, expected
-                )
-            }
-            ErrorStep::DB(DBError::NotFoundID { owner, object }) => {
-                write!(f, "not found owner={owner} object={object}")
-            }
-            ErrorStep::DB(DBError::NotFoundPath { path }) => {
-                write!(f, "not found path : {:?}", path)
-            }
-            ErrorStep::DB(DBError::RandomIOFail(kind)) => write!(f, "random io fail {kind}"),
-            ErrorStep::DBDataNotString { owner, object, err } => {
-                write!(
-                    f,
-                    "DB data not string: owner={owner} object={object} err={err}"
-                )
-            }
-            ErrorStep::ExpectRealEntity { entity } => write!(f, "expect {entity} is a real entity"),
-            ErrorStep::ExpectGroupEntity { entity } => {
-                write!(f, "expect {entity} is a group entity")
-            }
-            ErrorStep::ExpectOrganizationEntity { entity } => {
-                write!(f, "expect {entity} is an organization entity")
-            }
-            ErrorStep::ExpectUserEntity { entity } => write!(f, "expect {entity} is a user entity"),
-            ErrorStep::FieldZero { name } => write!(f, "field {name:?} is zero"),
-            ErrorStep::FieldParsing { name } => write!(f, "parsing fail in field {name:?}"),
-            ErrorStep::FieldEmpty { name } => write!(f, "field {name:?} is empty"),
-            ErrorStep::IncoherentFS { id, owner } => {
-                write!(f, "incoherent filesystem in owner={owner} with id={id}")
-            }
-            ErrorStep::NameEmpty => f.write_str("name could not be empty"),
-            ErrorStep::NameInvalid => f.write_str("invalid name (contain spaces or underscores)"),
-            ErrorStep::NameTooLong { len } => write!(f, "name too long: {len}"),
-            ErrorStep::NeedNoData => f.write_str("need no data"),
-            ErrorStep::NoLeftSpaceForGroup => {
-                write!(f, "no left space for group (max: {})", Token::EXTERNAL_LEN)
-            }
-            ErrorStep::NotFoundApp { app } => write!(f, "not found app {app}"),
-            ErrorStep::NotFoundEntity { entity } => write!(f, "not found entity {entity}"),
-            ErrorStep::NotFoundHandler => f.write_str("not found handler for the this request"),
-            ErrorStep::NotFoundObject {
-                owner,
-                object,
-                type_name,
-            } => write!(
-                f,
-                "not found for owner={owner} object({type_name})={object}"
-            ),
-            ErrorStep::Parsing2Integer => {
-                f.write_str("need `owner,object` format with two integers")
-            }
-            ErrorStep::ParsingBody { err } => write!(f, "parsing JSON body: {err}"),
-            ErrorStep::ParsingInteger { err } => write!(f, "parsing integer: {err}"),
-            ErrorStep::PathPartEmpty => f.write_str("empty path part"),
-            ErrorStep::PathPartDots => f.write_str("invalid path part '.' or '..'"),
-            ErrorStep::PathPartIsDirectory { id } => write!(f, "part {id} is a directory"),
-            ErrorStep::PathPartIsFile { id } => write!(f, "part {id} is a regular file"),
-            ErrorStep::UnknownAccess { access } => write!(f, "unknown access {access:b}"),
-            ErrorStep::WrongLogin => f.write_str("wrong login"),
         }
     }
 }
