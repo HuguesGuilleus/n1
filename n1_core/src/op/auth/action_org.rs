@@ -87,7 +87,7 @@ pub struct EditNameDTO {
 impl DTO for EditNameDTO {
     fn check(&self) -> Result<()> {
         if self.id == 0 {
-            ErrorStep::FieldZero { name: "id" }.result()?;
+            ErrorStep::FieldZero { field: "id" }.result()?;
         }
         Ok(())
     }
@@ -114,7 +114,7 @@ pub struct EditNoticeDTO {
 impl DTO for EditNoticeDTO {
     fn check(&self) -> Result<()> {
         if self.id == 0 {
-            ErrorStep::FieldZero { name: "notice" }.result()?;
+            ErrorStep::FieldZero { field: "notice" }.result()?;
         }
         Ok(())
     }
@@ -145,9 +145,9 @@ pub struct EditDefaultaccessDTO {
 impl DTO for EditDefaultaccessDTO {
     fn check(&self) -> Result<()> {
         if self.id == 0 {
-            ErrorStep::FieldZero { name: "id" }.result()?;
+            ErrorStep::FieldZero { field: "id" }.result()?;
         } else if AppID::None == self.app {
-            ErrorStep::FieldZero { name: "app" }.result()?;
+            ErrorStep::FieldZero { field: "app" }.result()?;
         }
         match self.access {
             0b00 | 0b10 | 0b11 => {}

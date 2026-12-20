@@ -106,7 +106,7 @@ pub enum ErrorStep {
         name: &'static str,
     },
     FieldZero {
-        name: &'static str,
+        field: &'static str,
     },
     IncoherentFS {
         owner: u32,

@@ -32,7 +32,7 @@ impl URLDTO for () {
 impl DTO for u32 {
     fn check(&self) -> Result<()> {
         if *self == 0 {
-            return Err(ErrorStep::FieldZero { name: "" }.into());
+            return Err(ErrorStep::FieldZero { field: "" }.into());
         }
         Ok(())
     }
@@ -61,10 +61,10 @@ pub struct EntityAndObjectDTO {
 impl DTO for EntityAndObjectDTO {
     fn check(&self) -> Result<()> {
         if self.owner == 0 {
-            return Err(ErrorStep::FieldZero { name: "owner" }.into());
+            return Err(ErrorStep::FieldZero { field: "owner" }.into());
         }
         if self.object == 0 {
-            return Err(ErrorStep::FieldZero { name: "object" }.into());
+            return Err(ErrorStep::FieldZero { field: "object" }.into());
         }
         Ok(())
     }
@@ -98,7 +98,7 @@ pub struct EntityAndObjectNullDTO {
 impl DTO for EntityAndObjectNullDTO {
     fn check(&self) -> Result<()> {
         if self.owner == 0 {
-            return Err(ErrorStep::FieldZero { name: "owner" }.into());
+            return Err(ErrorStep::FieldZero { field: "owner" }.into());
         }
         Ok(())
     }

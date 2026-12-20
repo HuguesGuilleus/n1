@@ -48,7 +48,7 @@ impl DTO for NewEntityDTO {
     fn check(&self) -> crate::Result<()> {
         if self.organization == 0 {
             ErrorStep::FieldZero {
-                name: "organization",
+                field: "organization",
             }
             .result()?;
         }

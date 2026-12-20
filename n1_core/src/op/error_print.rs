@@ -1,7 +1,7 @@
-use n1_html::{Html, H};
+use n1_html::{H, Html};
 use n1_tool::proto_http::StatusHTTP;
 
-use crate::{front, Error};
+use crate::{Error, front};
 
 pub fn print_error_html(err: Error, status: StatusHTTP) -> String {
     [H - "html lang=en"

@@ -13,7 +13,7 @@ pub async fn fs_direct_index(_: &impl DB, r: OpRequest<EntityAndObjectNullDTO>) 
     let owner = r.common.get_entity(r.dto.owner).await?;
     let fs_guard = r.common.fs.get(r.dto.owner).await?;
     let fs = fs_guard.read().await;
-    let path = get_full_path(&fs, owner.id(), r.dto.object)?;
+    let path = get_full_path(&fs, r.dto.owner, r.dto.object)?;
     let path_str = {
         let mut s = String::new();
         for (_, name) in &path {

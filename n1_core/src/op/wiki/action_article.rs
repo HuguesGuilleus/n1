@@ -15,9 +15,9 @@ pub struct ArticleIdsDTO {
 impl DTO for ArticleIdsDTO {
     fn check(&self) -> Result<()> {
         if self.owner == 0 {
-            ErrorStep::FieldZero { name: "owner" }.result()?
+            ErrorStep::FieldZero { field: "owner" }.result()?
         } else if self.article == 0 {
-            ErrorStep::FieldZero { name: "article" }.result()?
+            ErrorStep::FieldZero { field: "article" }.result()?
         }
         Ok(())
     }
@@ -72,7 +72,7 @@ pub struct NewArticleDTO {
 impl DTO for NewArticleDTO {
     fn check(&self) -> Result<()> {
         if self.owner == 0 {
-            ErrorStep::FieldZero { name: "owner_id" }.result()?
+            ErrorStep::FieldZero { field: "owner_id" }.result()?
         } else if self.title.trim().is_empty() {
             ErrorStep::FieldEmpty { name: "title" }.result()?
         } else if self.content.is_empty() {
@@ -117,9 +117,9 @@ pub struct ArticleSetTitleDTO {
 impl DTO for ArticleSetTitleDTO {
     fn check(&self) -> Result<()> {
         if self.owner == 0 {
-            ErrorStep::FieldZero { name: "owner" }.result()?;
+            ErrorStep::FieldZero { field: "owner" }.result()?;
         } else if self.article == 0 {
-            ErrorStep::FieldZero { name: "article" }.result()?;
+            ErrorStep::FieldZero { field: "article" }.result()?;
         } else if self.title.trim().is_empty() {
             ErrorStep::FieldEmpty { name: "title" }.result()?;
         }
@@ -163,9 +163,9 @@ pub struct ArticleSetSlugDTO {
 impl DTO for ArticleSetSlugDTO {
     fn check(&self) -> Result<()> {
         if self.owner == 0 {
-            ErrorStep::FieldZero { name: "owner" }.result()?;
+            ErrorStep::FieldZero { field: "owner" }.result()?;
         } else if self.article == 0 {
-            ErrorStep::FieldZero { name: "article" }.result()?;
+            ErrorStep::FieldZero { field: "article" }.result()?;
         }
         // slug not verified because it is of type `Name` which already enforces its own constraints.
         Ok(())
@@ -215,9 +215,9 @@ pub struct ArticleSetContentDTO {
 impl DTO for ArticleSetContentDTO {
     fn check(&self) -> Result<()> {
         if self.owner == 0 {
-            ErrorStep::FieldZero { name: "owner" }.result()?;
+            ErrorStep::FieldZero { field: "owner" }.result()?;
         } else if self.article == 0 {
-            ErrorStep::FieldZero { name: "article" }.result()?;
+            ErrorStep::FieldZero { field: "article" }.result()?;
         } else if self.content.trim().is_empty() {
             ErrorStep::FieldEmpty { name: "content" }.result()?;
         }

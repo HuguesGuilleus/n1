@@ -18,10 +18,10 @@ pub struct UserMoveDTO {
 impl DTO for UserMoveDTO {
     fn check(&self) -> crate::Result<()> {
         if self.user == 0 {
-            ErrorStep::FieldZero { name: "user" }.result()?;
+            ErrorStep::FieldZero { field: "user" }.result()?;
         } else if self.destination == 0 {
             ErrorStep::FieldZero {
-                name: "destination",
+                field: "destination",
             }
             .result()?;
         }
@@ -157,11 +157,11 @@ pub struct UserEditAcessDTO {
 impl DTO for UserEditAcessDTO {
     fn check(&self) -> crate::Result<()> {
         if self.user == 0 {
-            ErrorStep::FieldZero { name: "user" }.result()?;
+            ErrorStep::FieldZero { field: "user" }.result()?;
         } else if self.target == 0 {
-            ErrorStep::FieldZero { name: "target" }.result()?;
+            ErrorStep::FieldZero { field: "target" }.result()?;
         } else if self.app == AppID::None {
-            ErrorStep::FieldZero { name: "app" }.result()?;
+            ErrorStep::FieldZero { field: "app" }.result()?;
         }
         match self.access {
             0 | 2 | 3 => {}
@@ -231,7 +231,7 @@ pub struct SetAdminDTO {
 impl DTO for SetAdminDTO {
     fn check(&self) -> Result<()> {
         if self.id == 0 {
-            return Err(ErrorStep::FieldZero { name: "id" }.into());
+            return Err(ErrorStep::FieldZero { field: "id" }.into());
         }
         Ok(())
     }

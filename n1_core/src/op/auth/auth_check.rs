@@ -13,9 +13,9 @@ pub struct AccessDTO {
 impl DTO for AccessDTO {
     fn check(&self) -> Result<()> {
         if self.owner_id == 0 {
-            ErrorStep::FieldZero { name: "owner_id" }.result()?;
+            ErrorStep::FieldZero { field: "owner_id" }.result()?;
         } else if self.app_id == AppID::None {
-            ErrorStep::FieldZero { name: "app_id" }.result()?;
+            ErrorStep::FieldZero { field: "app_id" }.result()?;
         }
         Ok(())
     }

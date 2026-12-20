@@ -17,7 +17,7 @@ pub struct MakeDTO {
 impl DTO for MakeDTO {
     fn check(&self) -> Result<()> {
         if self.owner == 0 {
-            ErrorStep::FieldZero { name: "owner" }.result()?
+            ErrorStep::FieldZero { field: "owner" }.result()?
         }
         check_path(&self.path)?;
         Ok(())
@@ -258,9 +258,9 @@ pub struct MoveDTO {
 impl DTO for MoveDTO {
     fn check(&self) -> Result<()> {
         if self.owner == 0 {
-            ErrorStep::FieldZero { name: "owner" }.result()?
+            ErrorStep::FieldZero { field: "owner" }.result()?
         } else if self.object == 0 {
-            ErrorStep::FieldZero { name: "object" }.result()?
+            ErrorStep::FieldZero { field: "object" }.result()?
         }
         check_path(&self.path)?;
         Ok(())

@@ -34,7 +34,7 @@ pub struct BioSetDTO {
 impl DTO for BioSetDTO {
     fn check(&self) -> Result<()> {
         if self.owner == 0 {
-            (ErrorStep::FieldZero { name: "owner" }).result()?;
+            (ErrorStep::FieldZero { field: "owner" }).result()?;
         }
         Ok(())
     }

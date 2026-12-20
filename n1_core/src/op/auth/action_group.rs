@@ -62,7 +62,7 @@ pub struct SetNameDTO {
 impl DTO for SetNameDTO {
     fn check(&self) -> Result<()> {
         if self.id == 0 {
-            return Err(ErrorStep::FieldZero { name: "id" }.into());
+            return Err(ErrorStep::FieldZero { field: "id" }.into());
         }
         Ok(())
     }
@@ -96,10 +96,10 @@ pub struct MoveDTO {
 impl DTO for MoveDTO {
     fn check(&self) -> Result<()> {
         if self.id == 0 {
-            return Err(ErrorStep::FieldZero { name: "id" }.into());
+            return Err(ErrorStep::FieldZero { field: "id" }.into());
         } else if self.organization == 0 {
             return Err(ErrorStep::FieldZero {
-                name: "organization",
+                field: "organization",
             }
             .into());
         }
