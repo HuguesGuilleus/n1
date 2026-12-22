@@ -26,8 +26,8 @@ pub const LANG_EN: Lang = Lang {
     common_yes: DirectHTML("YES"),
 
     auth_action_addgroup: DirectHTML("Add to group"),
-    auth_action_exit: DirectHTML("Exit"),
-    auth_action_exit_label: DirectHTML("xit the group"),
+    auth_action_user_group_rm: DirectHTML("Exit"),
+    auth_action_user_group_rm_label: DirectHTML("xit the group"),
     auth_action_move: DirectHTML("Move"),
     auth_action_move_label: DirectHTML("Move user to a other organization:"),
     auth_action_password_desc: DirectHTML("Reinit the password with the user name."),

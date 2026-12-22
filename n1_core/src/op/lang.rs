@@ -47,9 +47,9 @@ pub struct Lang {
     /// Add the user to a group.
     pub auth_action_addgroup: DirectHTML<'static>,
     /// Exit to a group button text.
-    pub auth_action_exit: DirectHTML<'static>,
-    /// Exit to a group label text.
-    pub auth_action_exit_label: DirectHTML<'static>,
+    pub auth_action_user_group_rm: DirectHTML<'static>,
+    /// Exit user to a group label text.
+    pub auth_action_user_group_rm_label: DirectHTML<'static>,
     /// Move to another organization button text.
     pub auth_action_move: DirectHTML<'static>,
     /// Move to another organization label text.

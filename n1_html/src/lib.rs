@@ -77,11 +77,7 @@ impl Html for bool {
     }
 
     fn size(&self) -> usize {
-        if *self {
-            "true".len()
-        } else {
-            "false".len()
-        }
+        if *self { "true".len() } else { "false".len() }
     }
 }
 
@@ -387,11 +383,7 @@ impl Html for J<bool> {
         buf.push_str(if self.0 { "true" } else { "false" });
     }
     fn size(&self) -> usize {
-        if self.0 {
-            4
-        } else {
-            5
-        }
+        if self.0 { 4 } else { 5 }
     }
 }
 

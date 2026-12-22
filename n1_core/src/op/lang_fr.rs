@@ -26,8 +26,8 @@ pub const LANG_FR: Lang = Lang {
     common_yes: DirectHTML("OUI"),
 
     auth_action_addgroup: DirectHTML("Ajouter à un groupe"),
-    auth_action_exit: DirectHTML("Quitter"),
-    auth_action_exit_label: DirectHTML("Quitter le groupe\u{00A0}:"),
+    auth_action_user_group_rm: DirectHTML("Quitter"),
+    auth_action_user_group_rm_label: DirectHTML("Quitter le groupe\u{00A0}:"),
     auth_action_move: DirectHTML("Transférer"),
     auth_action_move_label: DirectHTML(
         "Transférer l'utilisateur vers un nouvelle organisation\u{00A0}:",

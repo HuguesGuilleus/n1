@@ -1,19 +1,21 @@
-use n1_html::{Call2, Call4, Call5, DirectHTML, H, Html, Q, js};
+use n1_html::{Call1, Call2, Call4, Call5, DirectHTML, H, Html, Q, js};
 use n1_tool::DB;
 
 use crate::op::compo::{REFRESH_JS, fetcher_json};
 use crate::op::{
-    AppID, Entity, Lang, Name, TokenItem, User, can_read, can_write, compo, get_right,
+    AppID, Entity, Group, Lang, Name, TokenItem, User, can_read, can_write, compo, get_right,
 };
 use crate::{OpRequest, Result, front};
 
 pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
-    r.token.check_isadmin()?;
+    r.token
+        .check_access_write(r.token.organization.access, AppID::Officer)?;
 
     let entities = r.common.entities.read().await;
 
     let mut users: Vec<(&User, Vec<(TokenItem, &Name)>)> = entities
         .values()
+        .filter(|entity| r.token.is_admin || entity.organization_id() == r.token.organization.id)
         .filter_map(|entity| match entity {
             Entity::User(user) => {
                 let mut groups: Vec<(TokenItem, &Name)> = user
@@ -35,6 +37,19 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
         })
         .collect();
     users.sort_by_key(|(user, _)| &user.name);
+
+    let mut groups: Vec<&Group> = entities
+        .values()
+        .filter(|entity| r.token.is_admin || entity.organization_id() == r.token.organization.id)
+        .filter_map(|entity| {
+            if let Entity::Group(group) = entity {
+                Some(group)
+            } else {
+                None
+            }
+        })
+        .collect();
+    groups.sort_by_key(|group| &group.name);
 
     let lang = r.common.lang;
     let console = [H - "html lang=" - lang.code
@@ -61,7 +76,7 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                         + (|| {
                             users.iter().map(|(u, groups)| {
                                 let organization_name = entities
-                                    .get(&u.itself.id)
+                                    .get(&u.organization.id)
                                     .map(|e| e.name())
                                     .unwrap_or(&Name::DEFAULT);
                                 render_admin_user_for_user(lang, *u, organization_name, groups)
@@ -114,11 +129,36 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
             + [H - "div.fh.mt"
                 + [H - "button.bl type=submit id=formMoveSubmit" + lang.auth_action_move]]
             + ""]
-        + [H - "div.act.bb popover id=formExit"
-            + [H - "div" + "@" + [H - "span id=formExitName"]]
-            + [H - "div.mv" + lang.auth_action_exit_label + " " + [H - "span id=formExitGroup"]]
+        + [H - "div.act.bb popover id=formGroupAdd"
+            + [H - "div" + "@" + [H - "span id=formGroupAddName"]]
+            + [H - "fieldset.hv.mv"
+                + (|| {
+                    groups.iter().map(|group| {
+                        H - "div.fh.gap.mv"
+                            + [H - "input.m0.wauto type=radio namee=formGroupAdd onclick="
+                                - Call1("formGroupAddSet", group.id)
+                                - " for=formGroupAdd_"
+                                - group.id]
+                            + [H - "label for=formGroupAdd_" - group.id
+                                + &group.name
+                                + " ["
+                                + group.id
+                                + "]"]
+                    })
+                })
+                + ""]
             + [H - "div.fh.mt"
-                + [H - "button.bl type=submit id=formExitSubmit" + lang.auth_action_exit]]
+                + [H - "button.bl type=submit id=formGroupAddSubmit" + lang.auth_action_addgroup]]
+            + ""]
+        + [H - "div.act.bb popover id=formGroupRm"
+            + [H - "div" + "@" + [H - "span id=formGroupRmName"]]
+            + [H - "div.mv"
+                + lang.auth_action_user_group_rm_label
+                + " "
+                + [H - "span id=formGroupRmGroup"]]
+            + [H - "div.fh.mt"
+                + [H - "button.bl type=submit id=formGroupRmSubmit"
+                    + lang.auth_action_user_group_rm]]
             + ""]
         + [H - "script"
             + js! {
@@ -174,15 +214,25 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                             J("/:auth.user.move", {user, destination: parseInt(formMoveDestination.value)}, out);
                         };
                     },
-                    popExit = (user, user_name, group, group_name) => {
-                        formExit.showPopover();
-                        formExitName.innerText = user_name;
-                        formExitGroup.innerText = group_name;
-                        formExitSubmit.onclick = _ => {
-                            formExit.hidePopover();
-                            J("/:auth.user.group.exit", {user, group}, out)
+                    popGroupAdd = (user, user_name) => {
+                        formGroupAdd.showPopover();
+                        formGroupAddName.innerText = user_name;
+                        formGroupAddSubmit.onclick = _ => {
+                            formGroupAdd.hidePopover();
+                            J("/:auth.user.group.add", {user, group:formGroupAddValue}, out)
+                        };
+                    },
+                    formGroupAddSet = value => formGroupAddValue = value,
+                    popGroupRm = (user, user_name, group, group_name) => {
+                        formGroupRm.showPopover();
+                        formGroupRmName.innerText = user_name;
+                        formGroupRmGroup.innerText = group_name;
+                        formGroupRmSubmit.onclick = _ => {
+                            formGroupRm.hidePopover();
+                            J("/:auth.user.group.rm", {user, group}, out)
                         };
                     };
+                    let formGroupAddValue = 0;
             }
             + ""]
         + ""];
@@ -240,17 +290,18 @@ fn render_admin_user_for_user(
         H + [H - "div.bbb" + "@" + group_name + " [" + group.id + "]"]
             + [H - "button.bbb.bl.fut onclick="
                 - Call4(
-                    "popExit",
+                    "popGroupRm",
                     user.itself.id,
                     user.name.as_str(),
                     group.id,
                     group_name.as_str(),
                 )
-                + lang.auth_action_exit]
+                + lang.auth_action_user_group_rm]
             + rights(lang, user, group.id, false, group.access)
     }
     let attach = H
-        + [H - "button.bbb.bl.fut style='grid-column:5/7' onclick='()'"
+        + [H - "button.bbb.bl.fut style='grid-column:5/7' onclick="
+            - Call2("popGroupAdd", user.itself.id, user.name.as_str())
             + lang.auth_action_addgroup]
         + [H - "div.bbb.blank style='grid-column:7/-1'" + "\u{00A0}"];
     H + [H - "div.gsub.bbb.p0.mt"
