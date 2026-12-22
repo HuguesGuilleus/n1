@@ -7,7 +7,7 @@ use crate::op::{
 };
 use crate::{OpRequest, Result, front};
 
-pub async fn auth_admin_user(_: &impl DB, r: OpRequest<()>) -> Result<String> {
+pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     r.token.check_isadmin()?;
 
     let entities = r.common.entities.read().await;

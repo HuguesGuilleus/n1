@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::op::auth::{edit_access, save_entities};
 use crate::op::{
     AppID, Entity, Name, NewEntityDTO, SetNameDTO, Token, TokenItem, User, auth_rm_db,
-    check_entity_name_is_uniq, get_group, get_mut_group, get_mut_org, get_org,
+    check_entity_name_is_uniq, get_mut_group, get_mut_org, get_org,
 };
 use crate::{DTO, ErrorStep, OpRequest, Result};
 
@@ -143,16 +143,16 @@ pub async fn auth_user_get(_: &impl DB, r: OpRequest<u32>) -> Result<UserDTO> {
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct UserEditAcessDTO {
     /// The identifier of the user whose access is being edited.
-    user: u32,
+    pub user: u32,
     /// The identifier of the target app (itself, group or organization)
-    target: u32,
+    pub target: u32,
     /// The identifier of the target app
-    app: AppID,
+    pub app: AppID,
     /// The access level to be set for the target app.
     /// 0 => none
     /// 2 => read
     /// 3 => write
-    access: u32,
+    pub access: u32,
 }
 impl DTO for UserEditAcessDTO {
     fn check(&self) -> crate::Result<()> {
@@ -179,41 +179,30 @@ pub async fn auth_user_set_access(db: &impl DB, r: OpRequest<UserEditAcessDTO>) 
         .check_access_write(r.token.organization.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
-    let is_group = get_group(&entities, &r.token, r.dto.target).is_ok();
+    let group_result = get_mut_group(&mut entities, &r.token, r.dto.target).map(|_| ());
 
     let user = get_mut_user(&mut entities, &r.token, r.dto.user)?;
     check_same_org(&r.token, user)?;
-
     if user.itself.id == r.dto.target {
         edit_access(&mut user.itself.access, r.dto.app, r.dto.access);
     } else if user.organization.id == r.dto.target {
         edit_access(&mut user.organization.access, r.dto.app, r.dto.access);
     } else {
-        if !is_group {
-            return Err(ErrorStep::NotFoundEntity {
-                entity: r.dto.target,
+        group_result?;
+        if let Some(item) = user
+            .groups
+            .iter_mut()
+            .filter(|item| item.id == r.dto.target || item.id == 0)
+            .next()
+        {
+            edit_access(&mut item.access, r.dto.app, r.dto.access);
+            if item.id == 0 {
+                item.id = r.dto.target;
+                get_mut_group(&mut entities, &r.token, r.dto.target)?
+                    .users
+                    .insert(r.dto.user);
             }
-            .into());
-        }
-        let mut edited = false;
-        for item in &mut user.groups {
-            if item.id == r.dto.target {
-                edit_access(&mut item.access, r.dto.app, r.dto.access);
-                edited = true;
-                break;
-            }
-        }
-        if !edited {
-            for item in &mut user.groups {
-                if item.id == 0 {
-                    item.id = r.dto.target;
-                    edit_access(&mut item.access, r.dto.app, r.dto.access);
-                    edited = true;
-                    break;
-                }
-            }
-        }
-        if !edited {
+        } else {
             return Err(ErrorStep::NoLeftSpaceForGroup {}.into());
         }
     }
@@ -288,6 +277,75 @@ pub async fn auth_user_reset_password(db: &impl DB, r: OpRequest<u32>) -> Result
     check_same_org(&r.token, user)?;
 
     user.set_password(db, user.name.clone().as_str()).await?;
+
+    save_entities(db, &entities).await?;
+
+    Ok(())
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub struct UserGroupLinkDTO {
+    pub user: u32,
+    pub group: u32,
+}
+impl DTO for UserGroupLinkDTO {
+    fn check(&self) -> Result<()> {
+        if self.user == 0 {
+            return Err(ErrorStep::FieldZero { field: "user" }.into());
+        } else if self.group == 0 {
+            return Err(ErrorStep::FieldZero { field: "group" }.into());
+        }
+        Ok(())
+    }
+}
+/// Add a user into a group.
+/// The user will not have any access.
+pub async fn auth_user_group_add(db: &impl DB, r: OpRequest<UserGroupLinkDTO>) -> Result<()> {
+    r.token
+        .check_access_write(r.token.organization.id, AppID::Officer)?;
+
+    let mut entities = r.common.entities.write().await;
+    let _ = get_mut_group(&mut entities, &r.token, r.dto.group)?; // check if the user token have write access.
+
+    let user = get_mut_user(&mut entities, &r.token, r.dto.user)?;
+    *user
+        .groups
+        .iter_mut()
+        .filter(|item| item.id == 0)
+        .next()
+        .ok_or(ErrorStep::NoLeftSpaceForGroup)? = TokenItem {
+        id: r.dto.group,
+        access: 0,
+    };
+
+    get_mut_group(&mut entities, &r.token, r.dto.group)?
+        .users
+        .insert(r.dto.user);
+
+    save_entities(db, &entities).await?;
+
+    Ok(())
+}
+/// Add a user into a group.
+/// The user will not have any access.
+pub async fn auth_user_group_rm(db: &impl DB, r: OpRequest<UserGroupLinkDTO>) -> Result<()> {
+    r.token
+        .check_access_write(r.token.organization.id, AppID::Officer)?;
+
+    let mut entities = r.common.entities.write().await;
+    get_mut_group(&mut entities, &r.token, r.dto.group)?; // check if the user token have write access.
+
+    let user = get_mut_user(&mut entities, &r.token, r.dto.user)?;
+    *user
+        .groups
+        .iter_mut()
+        .filter(|item| item.id == r.dto.group)
+        .next()
+        .ok_or(ErrorStep::NoLeftSpaceForGroup)? = TokenItem::default();
+
+    get_mut_group(&mut entities, &r.token, r.dto.group)?
+        .users
+        .remove(&r.dto.user);
 
     save_entities(db, &entities).await?;
 

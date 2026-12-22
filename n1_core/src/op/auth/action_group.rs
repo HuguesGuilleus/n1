@@ -165,7 +165,7 @@ pub fn get_group(entities: &BTreeMap<u32, Entity>, token: &Token, id: u32) -> Re
         .get(&id)
         .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
 
-    // Check that user have rad access.
+    // Check that user have read access.
     // We change to NotFoundEntity to not reveal group existence info.
     token
         .check_access_read(entity.organization_id(), AppID::Officer)

@@ -53,7 +53,7 @@ where
                 "_" => with_url(s, r, op::menu::menu_render).await,
                 "_auth_admin" => with_url(s, r, op::auth_admin_render).await,
                 "_auth_organization" => with_url(s, r, op::auth_organization_render).await,
-                "_auth_user" => with_url(s, r, op::auth::auth_admin_user).await,
+                "_auth_user" => with_url(s, r, op::auth::auth_user_render).await,
                 "_auth_login" => with_url(s, r, op::auth::login::login_console).await,
                 "_bio" => with_url(s, r, op::bio::console).await,
                 "_fs" => with_url(s, r, op::fs::fs_direct_index).await,
@@ -103,6 +103,8 @@ where
                 ":auth.org.new" => with_json(s, r, body, op::auth_org_new).await,
                 ":auth.org.rm" => with_json(s, r, body, op::auth_org_rm).await,
                 ":auth.user.get" => with_json(s, r, body, op::auth_user_get).await,
+                ":auth.user.group.add" => with_json(s, r, body, op::auth_user_group_add).await,
+                ":auth.user.group.rm" => with_json(s, r, body, op::auth_user_group_rm).await,
                 ":auth.user.rm" => with_json(s, r, body, op::auth_user_rm).await,
                 ":auth.user.reset.password" => {
                     with_json(s, r, body, op::auth_user_reset_password).await
