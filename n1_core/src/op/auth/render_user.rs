@@ -1,4 +1,4 @@
-use n1_html::{DirectHTML, H, Html, J, Q, js};
+use n1_html::{Call2, Call4, Call5, DirectHTML, H, Html, Q, js};
 use n1_tool::DB;
 
 use crate::op::compo::{REFRESH_JS, fetcher_json};
@@ -205,59 +205,47 @@ fn render_admin_user_for_user(
             + user.itself.id
             + "]"
             + user.is_admin.then_some(H + " " + lang.auth_user_isadmin)]
-        + [H - "button.bbb.bl.fut onclick='popPassword("
-            - user.itself.id
-            - ","
-            - J(user.name.as_str())
-            - DirectHTML(")' title=")
+        + [H - "button.bbb.bl.fut onclick="
+            - Call2("popPassword", user.itself.id, user.name.as_str())
+            - DirectHTML(" title=")
             - Q(lang.auth_action_password_long)
             - " style=grid-row:1/"
             - row
             + lang.auth_action_password_short]
-        + [H - "button.bbb.bl.fut onclick='popRename("
-            - user.itself.id
-            - ","
-            - J(user.name.as_str())
-            - DirectHTML(")'")
+        + [H - "button.bbb.bl.fut onclick="
+            - Call2("popRename", user.itself.id, user.name.as_str())
             - " style=grid-row:1/"
             - row
             + lang.auth_action_set_name]
-        + [H - "button.bbb.bl.fut onclick='popRemove("
-            - user.itself.id
-            - ","
-            - J(user.name.as_str())
-            - DirectHTML(")'")
+        + [H - "button.bbb.bl.fut onclick="
+            - Call2("popRemove", user.itself.id, user.name.as_str())
             - " style=grid-row:1/"
             - row
             + lang.common_remove]
         + [H - "div.bbb.blank style=grid-column:5/7" + "\u{00A0}"]
         + rights(lang, user, user.itself.id, false, user.itself.access);
-    let organization_line = H
-        + [H - "div.bbb" + "@" + organization_name + " [" + user.organization.id + "]"]
-        + [H - "button.bl.bbb.fut onclick='popMove("
-            - user.itself.id
-            - ","
-            - J(user.name.as_str())
-            - DirectHTML(")'")
-            + lang.auth_action_move]
-        + rights(
-            lang,
-            user,
-            user.organization.id,
-            true,
-            user.organization.access,
-        );
+    let organization_line =
+        H + [H - "div.bbb" + "@" + organization_name + " [" + user.organization.id + "]"]
+            + [H - "button.bl.bbb.fut onclick="
+                - Call2("popMove", user.itself.id, user.name.as_str())
+                + lang.auth_action_move]
+            + rights(
+                lang,
+                user,
+                user.organization.id,
+                true,
+                user.organization.access,
+            );
     fn print_group(lang: &Lang, user: &User, group: TokenItem, group_name: &Name) -> impl Html {
         H + [H - "div.bbb" + "@" + group_name + " [" + group.id + "]"]
-            + [H - "button.bbb.bl.fut onclick='popExit("
-                - user.itself.id
-                - ","
-                - J(user.name.as_str())
-                - ","
-                - group.id
-                - ","
-                - J(group_name.as_str())
-                - DirectHTML(")'")
+            + [H - "button.bbb.bl.fut onclick="
+                - Call4(
+                    "popExit",
+                    user.itself.id,
+                    user.name.as_str(),
+                    group.id,
+                    group_name.as_str(),
+                )
                 + lang.auth_action_exit]
             + rights(lang, user, group.id, false, group.access)
     }
@@ -279,17 +267,15 @@ fn render_admin_user_for_user(
 
 fn rights(lang: &Lang, user: &User, target: u32, is_org: bool, access: u32) -> impl Html {
     let print_right = |app: AppID| {
-        [H - "button.bbb.bl.fut onclick='popRights("
-            - user.itself.id
-            - ","
-            - target
-            - ","
-            - J(user.name.as_str())
-            - ","
-            - app as u8
-            - ","
-            - get_right(access, app)
-            - DirectHTML(")'")
+        [H - "button.bbb.bl.fut onclick="
+            - Call5(
+                "popRights",
+                user.itself.id,
+                target,
+                user.name.as_str(),
+                app as u8,
+                get_right(access, app),
+            )
             + if can_write(access, app) {
                 lang.common_write
             } else if can_read(access, app) {

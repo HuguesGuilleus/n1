@@ -1,4 +1,4 @@
-use n1_html::{DirectHTML, H, Html, J, Q, js};
+use n1_html::{Call2, H, Html, Q, js};
 use n1_tool::DB;
 
 use crate::op::compo::{self, LOGIN_JS_CONNECTED, NEW_ELEMENT_JS, REFRESH_JS, fetcher_json};
@@ -39,14 +39,10 @@ pub async fn auth_organization_render(_: &impl DB, r: OpRequest<()>) -> Result<S
                             H - "li.bb.mv"
                                 + [H - "div.fh.gap"
                                     + &org.name
-                                    + [H - "button.link.bg onclick='setname("
-                                        - org.id
-                                        - ","
-                                        - Q(&org.name)
-                                        - DirectHTML(")'")
+                                    + [H - "button.link.bg onclick="
+                                        - Call2("setname", org.id, org.name.as_str())
                                         + lang.auth_action_set_name]
-                                    + [H - "button.link.bg onclick='setnotice("
-                                    - org.id - "," - J(org.notice.as_str()) - DirectHTML(")'") + lang.auth_org_notice]
+                                        +[H - "button.link.bg onclick=" - Call2("setnotice", org.id, org.notice.as_str()) + lang.auth_org_notice ]
                                     + [H - "button.link.bg onclick=rm(" - org.id - ")" + lang.common_remove]
                                     + ""]
                                 + [H - "pre.m0.mt" + &org.notice]

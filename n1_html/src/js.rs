@@ -126,7 +126,7 @@ macro_rules! js_render {
     ($buf:ident >>>) => ( $buf.push_str(">>>") );
     ($buf:ident ||=) => ( $buf.push_str("||=") );
 
-    ($buf:ident>>>=) => ( $buf.push_str(">>>=") );
+    ($buf:ident >>>=) => ( $buf.push_str(">>>=") );
 
     ($buf:ident async) => ( $crate::DirectJSWord("async").render($buf) );
     ($buf:ident await) => ( $crate::DirectJSWord("await").render($buf) );

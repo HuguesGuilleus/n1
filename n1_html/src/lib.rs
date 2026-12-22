@@ -1,5 +1,8 @@
+mod call;
 mod js;
 mod js_const;
+
+pub use call::*;
 
 pub trait Html {
     fn render(&self, buf: &mut String);
@@ -74,7 +77,11 @@ impl Html for bool {
     }
 
     fn size(&self) -> usize {
-        if *self { "true".len() } else { "false".len() }
+        if *self {
+            "true".len()
+        } else {
+            "false".len()
+        }
     }
 }
 
@@ -380,7 +387,11 @@ impl Html for J<bool> {
         buf.push_str(if self.0 { "true" } else { "false" });
     }
     fn size(&self) -> usize {
-        if self.0 { 4 } else { 5 }
+        if self.0 {
+            4
+        } else {
+            5
+        }
     }
 }
 
@@ -389,11 +400,11 @@ impl Html for J<&str> {
         buf.push('"');
         for b in self.0.chars() {
             match b {
-                '"' => buf.push_str("\\\""),
                 '\\' => buf.push_str("\\\\"),
                 '\n' => buf.push_str("\\n"),
                 '\r' => buf.push_str("\\r"),
                 '\t' => buf.push_str("\\t"),
+                '"' => buf.push_str("\x22"),
                 '<' => buf.push_str("\x3C"),
                 '>' => buf.push_str("\x3E"),
                 '&' => buf.push_str("\x26"),
@@ -406,11 +417,11 @@ impl Html for J<&str> {
         self.0
             .chars()
             .map(|c| match c {
-                '"' => 2,
                 '\\' => 2,
                 '\n' => 3,
                 '\r' => 3,
                 '\t' => 3,
+                '"' => 3,
                 '<' => 3,
                 '>' => 3,
                 '&' => 3,
