@@ -45,7 +45,11 @@ pub struct Lang {
     pub common_yes: DirectHTML<'static>,
 
     /// Add the user to a group.
-    pub auth_action_addgroup: DirectHTML<'static>,
+    pub auth_action_add_user: DirectHTML<'static>,
+    /// Add the user to a group, and indicate naming rules.
+    pub auth_action_add_user_label: DirectHTML<'static>,
+    /// Add the user to a group.
+    pub auth_action_add_group: DirectHTML<'static>,
     /// Exit to a group button text.
     pub auth_action_user_group_rm: DirectHTML<'static>,
     /// Exit user to a group label text.

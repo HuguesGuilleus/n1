@@ -25,7 +25,11 @@ pub const LANG_FR: Lang = Lang {
     common_write: DirectHTML("Écriture"),
     common_yes: DirectHTML("OUI"),
 
-    auth_action_addgroup: DirectHTML("Ajouter à un groupe"),
+    auth_action_add_user: DirectHTML("Ajoute un utilisateur"),
+    auth_action_add_user_label: DirectHTML(
+        "Nom du nouvel utilisateur (minuscules, tirets et chiffres)",
+    ),
+    auth_action_add_group: DirectHTML("Ajouter à un groupe"),
     auth_action_user_group_rm: DirectHTML("Quitter"),
     auth_action_user_group_rm_label: DirectHTML("Quitter le groupe\u{00A0}:"),
     auth_action_move: DirectHTML("Transférer"),
@@ -39,7 +43,9 @@ pub const LANG_FR: Lang = Lang {
     auth_action_password_long: DirectHTML("Réinitialiser le mot de passe"),
     auth_action_password_short: DirectHTML("mdp"),
     auth_action_set_name: DirectHTML("Renommer"),
-    auth_action_set_name_label: DirectHTML("Renommer l'utilisateur (minuscule, tiret et chiffres)"),
+    auth_action_set_name_label: DirectHTML(
+        "Renommer l'utilisateur (minuscules, tirets et chiffres)",
+    ),
     auth_admin_administrators: DirectHTML("Gérer les administrateurs"),
     auth_admin_groups: DirectHTML("Gérer les groupes"),
     auth_admin_isadmin: DirectHTML("Est administrateur\u{00A0}?"),

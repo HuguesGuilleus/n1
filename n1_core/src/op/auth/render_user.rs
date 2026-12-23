@@ -62,7 +62,10 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 + ""]
             + [H - "main id=main"
                 + [H - "div id=out"]
-                + [H - "div.fh.gap.mv" + [H - "a id=refresh href=''" + lang.common_refresh]]
+                + [H - "div.fh.gap.mv"
+                    + [H - "button.fut.bl onclick='popNewUser()'" + lang.auth_action_add_user]
+                    + [H - "a id=refresh href=''" + lang.common_refresh]
+                    + ""]
                 + [
                     H - "div.g style='grid-template-columns:3fr repeat(3, 1fr) 3fr repeat(5, 1fr)'"
                         + [H - "div.gsub.bbb.p0"
@@ -85,6 +88,12 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                         + "",
                 ]
                 + ""]
+            + ""]
+        + [H - "div.act.bb popover id=formNewUser"
+            + [H - "label for=formNewUserName" + lang.auth_action_add_user_label]
+            + [H - "input.bl.mv id=formNewUserName"]
+            + [H - "div.fh.mt"
+                + [H - "button.bl type=submit id=formNewUserSubmit" + lang.common_new]]
             + ""]
         + [H - "div.act.bb popover id=formPassword"
             + [H - "div" + "@" + [H - "span id=formPasswordName"]]
@@ -148,7 +157,9 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 })
                 + ""]
             + [H - "div.fh.mt"
-                + [H - "button.bl type=submit id=formGroupAddSubmit" + lang.auth_action_addgroup]]
+                + [
+                    H - "button.bl type=submit id=formGroupAddSubmit" + lang.auth_action_add_group
+                ]]
             + ""]
         + [H - "div.act.bb popover id=formGroupRm"
             + [H - "div" + "@" + [H - "span id=formGroupRmName"]]
@@ -165,6 +176,16 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 const
                     {html fetcher_json(lang)},
                     {html REFRESH_JS},
+                    popNewUser = _ => {
+                        formNewUser.showPopover();
+                        formNewUserSubmit.onclick = _ => {
+                            formNewUser.hidePopover();
+                            J("/:auth.user.new", {
+                                name: formNewUserName.value,
+                                organization: {extern r.token.organization.id},
+                            }, out);
+                        };
+                    },
                     popPassword = (id, name) => {
                         formPassword.showPopover();
                         formPasswordName.innerText = name;
@@ -302,7 +323,7 @@ fn render_admin_user_for_user(
     let attach = H
         + [H - "button.bbb.bl.fut style='grid-column:5/7' onclick="
             - Call2("popGroupAdd", user.itself.id, user.name.as_str())
-            + lang.auth_action_addgroup]
+            + lang.auth_action_add_group]
         + [H - "div.bbb.blank style='grid-column:7/-1'" + "\u{00A0}"];
     H + [H - "div.gsub.bbb.p0.mt"
         + user_line
