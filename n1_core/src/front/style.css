@@ -175,7 +175,6 @@ textarea,
 
 /* Future action (like butoon to show popup) */
 .fut {
-	--c: #FAB;
 	--c: #F88;
 
 	&:focus,
