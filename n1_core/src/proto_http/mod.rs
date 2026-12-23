@@ -47,6 +47,7 @@ where
             match r.path[1..].split_once('/').unwrap_or((&r.path[1..], "")).0 {
                 "_style.css" => asset(mime::CSS, front::CSS),
                 "_favicon.webp" => asset(mime::WEBP, front::FAVICON),
+                "_og.webp" => asset(mime::WEBP, front::OPEN_GRAPH),
                 "robots.txt" => asset(mime::TEXT, front::ROBOTSTXT),
 
                 // Render HTML
