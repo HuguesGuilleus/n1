@@ -1,17 +1,26 @@
-mod console_direct;
 mod op_direct;
+mod render;
+mod render_blob;
+mod render_index;
+mod render_text;
 
 use std::collections::BTreeMap;
 
-pub use console_direct::*;
 use n1_tool::{Chunk, DB};
 pub use op_direct::*;
+pub use render::*;
+pub use render_blob::*;
+pub use render_index::*;
+use render_text::fs_render_text;
 use serde::{Deserialize, Serialize};
 
 use crate::op::AppID;
 use crate::{Common, Result};
 
 const CHUNK_LEN: usize = 65536;
+
+/// The file size limit of live application.
+const MAX_APP: usize = 1024 * 1024;
 
 /// A file system of on user or group.
 ///

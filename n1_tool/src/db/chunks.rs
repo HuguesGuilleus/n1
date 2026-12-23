@@ -163,3 +163,18 @@ async fn test_read_to_chunks() {
             .unwrap()
     );
 }
+
+/// Read all data into memory.
+/// The caller must check if data is not bigger to memory.
+pub async fn read_all_chunks(
+    db: &impl DB,
+    owner: u32,
+    chunks: &[Chunk],
+) -> Result<Vec<u8>, DBError> {
+    let mut buf = Vec::with_capacity(chuncks_len(chunks));
+    for chunck in chunks {
+        let data = db.fs_get(owner, chunck.oid).await?;
+        buf.append(&mut data.to_vec());
+    }
+    Ok(buf)
+}

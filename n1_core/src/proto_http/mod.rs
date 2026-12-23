@@ -56,7 +56,7 @@ where
                 "_auth_user" => with_url(s, r, op::auth::auth_user_render).await,
                 "_auth_login" => with_url(s, r, op::auth::login::login_console).await,
                 "_bio" => with_url(s, r, op::bio::console).await,
-                "_fs" => with_url(s, r, op::fs::fs_direct_index).await,
+                "_fs" => with_url(s, r, op::fs::fn_render).await,
                 "_home" => with_url(s, r, op::home::home_console).await,
                 "_wiki_new" => with_url(s, r, op::wiki::render_priv_new).await,
                 "_wiki_article" => with_url(s, r, op::wiki::render_priv_page).await,

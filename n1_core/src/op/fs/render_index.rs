@@ -1,18 +1,19 @@
 use std::collections::BTreeMap;
 
 use n1_html::{H, Html, Q, js};
-use n1_tool::{DB, chuncks_len};
+use n1_tool::chuncks_len;
 
+use crate::op::compo::LOGIN_JS_CONNECTED;
 use crate::op::fs::{Entry, FSState};
-use crate::op::{AppID, EntityAndObjectDTO, EntityAndObjectNullDTO, compo};
+use crate::op::{EntityAndObjectDTO, EntityAndObjectNullDTO, compo};
 use crate::{ErrorStep, OpRequest, Result, front};
 
-pub async fn fs_direct_index(_: &impl DB, r: OpRequest<EntityAndObjectNullDTO>) -> Result<String> {
-    r.token.check_access_read(r.dto.owner, AppID::FileSytem)?;
-
+pub async fn fs_render_index(
+    r: OpRequest<EntityAndObjectNullDTO>,
+    fs: &FSState,
+    children: &BTreeMap<String, u32>,
+) -> Result<String> {
     let owner = r.common.get_entity(r.dto.owner).await?;
-    let fs_guard = r.common.fs.get(r.dto.owner).await?;
-    let fs = fs_guard.read().await;
     let path = get_full_path(&fs, r.dto.owner, r.dto.object)?;
     let path_str = {
         let mut s = String::new();
@@ -22,19 +23,6 @@ pub async fn fs_direct_index(_: &impl DB, r: OpRequest<EntityAndObjectNullDTO>) 
         }
         s
     };
-
-    let children: &BTreeMap<String, u32> =
-        match fs
-            .entries
-            .get(&r.dto.object)
-            .ok_or(ErrorStep::NotFoundObject {
-                owner: r.dto.owner,
-                object: r.dto.object,
-                type_name: "fs-entry",
-            })? {
-            Entry::Directory { children, .. } => children,
-            Entry::File { .. } => return Err(ErrorStep::PathPartIsFile { id: r.dto.object }.into()),
-        };
 
     let mut children = children
         .iter()
@@ -55,13 +43,7 @@ pub async fn fs_direct_index(_: &impl DB, r: OpRequest<EntityAndObjectNullDTO>) 
     let page = [H - "html lang=" - lang.code
         + [H - "head"
             + front::HEAD
-            + [H - "title"
-                + lang.fs_directory
-                + " "
-                + owner.name()
-                + " "
-                + (|| path.iter().map(|(_, name)| H + *name + "/"))
-                + ""]
+            + [H - "title" + lang.fs_directory + " " + owner.name() + " " + &path_str + ""]
             + ""]
         + [H - "body"
             + compo::goto_main(lang)
@@ -127,6 +109,7 @@ pub async fn fs_direct_index(_: &impl DB, r: OpRequest<EntityAndObjectNullDTO>) 
                 + ""]
             + ""]
         + [H - "script"
+            + LOGIN_JS_CONNECTED
             + js! {
                 const
                     owner = {extern owner.id()},
@@ -282,7 +265,7 @@ pub async fn fs_direct_index(_: &impl DB, r: OpRequest<EntityAndObjectNullDTO>) 
     Ok(page.render_page())
 }
 
-fn get_full_path(fs: &FSState, owner: u32, mut id: u32) -> Result<Vec<(u32, &str)>> {
+pub(super) fn get_full_path(fs: &FSState, owner: u32, mut id: u32) -> Result<Vec<(u32, &str)>> {
     let mut parent = {
         let entry = fs.entries.get(&id).ok_or(ErrorStep::NotFoundObject {
             owner,

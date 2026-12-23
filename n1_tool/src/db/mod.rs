@@ -7,7 +7,7 @@ mod page;
 use std::fmt::Debug;
 
 use bytes::Bytes;
-pub use chunks::{Chunk, Chunks, chuncks_len, read_to_chunks};
+pub use chunks::{Chunk, Chunks, chuncks_len, read_all_chunks, read_to_chunks};
 pub use db_directory::DBDirectory;
 pub use db_mem::DBMemory;
 pub use db_onefile::DBOneFile;

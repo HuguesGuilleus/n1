@@ -69,6 +69,7 @@ pub const LANG_EN: Lang = Lang {
     fs_move: DirectHTML("Move"),
     fs_new_directory: DirectHTML("Create a new directory"),
     fs_remove: DirectHTML("Remove"),
+    fs_size: DirectHTML("File size: "),
     fs_upload: DirectHTML("Upload"),
 
     home: DirectHTML("Home"),

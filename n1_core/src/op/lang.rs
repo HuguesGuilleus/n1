@@ -119,6 +119,8 @@ pub struct Lang {
     pub fs_new_directory: DirectHTML<'static>,
     /// Help text to remove an entry.
     pub fs_remove: DirectHTML<'static>,
+    /// Size of a regular file
+    pub fs_size: DirectHTML<'static>,
     /// Label text to upload a file.
     pub fs_upload: DirectHTML<'static>,
 
