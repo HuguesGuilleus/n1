@@ -23,11 +23,7 @@ async fn hurl_tests() {
     let db = DBMemory::new();
     let common = Arc::new(Common::new(&db).await.unwrap());
     init_dev(&db, common.clone()).await.unwrap();
-    let server = HTTPServerArc(Arc::new(HTTPServer {
-        db,
-        common,
-        token_key,
-    }));
+    let server = HTTPServerArc(Arc::new(HTTPServer { db, common, token_key }));
 
     let addr: SocketAddr = ([127, 0, 0, 1], 8000).into();
     let listener = TcpListener::bind(addr).await.unwrap();
@@ -51,10 +47,7 @@ async fn hurl_tests() {
                 .context_dir(&ContextDir::new(Path::new(""), Path::new("tests")))
                 .build(),
             &VariableSet::new(),
-            &LoggerOptionsBuilder::new()
-                .error_format(ErrorFormat::Long)
-                .color(true)
-                .build(),
+            &LoggerOptionsBuilder::new().error_format(ErrorFormat::Long).color(true).build(),
         )
         .unwrap();
         if !result.errors().is_empty() {

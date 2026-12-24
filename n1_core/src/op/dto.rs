@@ -39,8 +39,7 @@ impl DTO for u32 {
 }
 impl URLDTO for u32 {
     fn url_decode(url: &str) -> Result<Self> {
-        url.parse::<u32>()
-            .map_err(|err| ErrorStep::ParsingInteger { err }.into())
+        url.parse::<u32>().map_err(|err| ErrorStep::ParsingInteger { err }.into())
     }
 }
 
@@ -73,12 +72,8 @@ impl URLDTO for EntityAndObjectDTO {
     fn url_decode(url: &str) -> Result<Self> {
         let (a, b) = url.split_once(',').ok_or(ErrorStep::Parsing2Integer)?;
         Ok(Self {
-            owner: a
-                .parse::<u32>()
-                .map_err(|err| ErrorStep::ParsingInteger { err })?,
-            object: b
-                .parse::<u32>()
-                .map_err(|err| ErrorStep::ParsingInteger { err })?,
+            owner: a.parse::<u32>().map_err(|err| ErrorStep::ParsingInteger { err })?,
+            object: b.parse::<u32>().map_err(|err| ErrorStep::ParsingInteger { err })?,
         })
     }
 }
@@ -107,12 +102,8 @@ impl URLDTO for EntityAndObjectNullDTO {
     fn url_decode(url: &str) -> Result<Self> {
         let (a, b) = url.split_once(',').ok_or(ErrorStep::Parsing2Integer)?;
         Ok(Self {
-            owner: a
-                .parse::<u32>()
-                .map_err(|err| ErrorStep::ParsingInteger { err })?,
-            object: b
-                .parse::<u32>()
-                .map_err(|err| ErrorStep::ParsingInteger { err })?,
+            owner: a.parse::<u32>().map_err(|err| ErrorStep::ParsingInteger { err })?,
+            object: b.parse::<u32>().map_err(|err| ErrorStep::ParsingInteger { err })?,
         })
     }
 }

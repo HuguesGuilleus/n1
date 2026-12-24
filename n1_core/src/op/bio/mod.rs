@@ -48,10 +48,7 @@ pub async fn set(db: &impl DB, r: OpRequest<BioSetDTO>) -> Result<()> {
     let entity_name = r.common.get_entity_name(r.dto.owner).await?;
 
     // Save the bio state
-    let bio = BioState {
-        content: r.dto.content,
-        last_edit: db.now()?,
-    };
+    let bio = BioState { content: r.dto.content, last_edit: db.now()? };
     db.obj_set(r.dto.owner, AppID::Bio as u32, &bio).await?;
 
     // Generate the bio page
@@ -97,28 +94,24 @@ pub async fn generate_one_page(
             + [H - "main.w id=main"
                 + [H - "div.fh.mv.gap"
                     + [H + || {
-                        bio.content
-                            .split('\n')
-                            .map(|line| match line.split_once(' ') {
-                                Some((url, text)) if url.starts_with("me+https://") => {
-                                    Some([H - "a.bl reel=me href=" - Q(&url[3..]) + text])
-                                }
-                                _ => None,
-                            })
+                        bio.content.split('\n').map(|line| match line.split_once(' ') {
+                            Some((url, text)) if url.starts_with("me+https://") => {
+                                Some([H - "a.bl reel=me href=" - Q(&url[3..]) + text])
+                            }
+                            _ => None,
+                        })
                     }]]
                 + [H + || {
-                    bio.content
-                        .split('\n')
-                        .map(|line| match line.split_once(' ') {
-                            None if line.starts_with("https://") => {
-                                (Some([H - "a.bl.mv href=" - Q(line) + line]), None)
-                            }
-                            Some((url, _)) if url.starts_with("me+https://") => (None, None),
-                            Some((url, text)) if url.starts_with("https://") => {
-                                (Some([H - "a.bl.mv href=" - Q(url) + text]), None)
-                            }
-                            _ => (None, Some([H - "p" + line])),
-                        })
+                    bio.content.split('\n').map(|line| match line.split_once(' ') {
+                        None if line.starts_with("https://") => {
+                            (Some([H - "a.bl.mv href=" - Q(line) + line]), None)
+                        }
+                        Some((url, _)) if url.starts_with("me+https://") => (None, None),
+                        Some((url, text)) if url.starts_with("https://") => {
+                            (Some([H - "a.bl.mv href=" - Q(url) + text]), None)
+                        }
+                        _ => (None, Some([H - "p" + line])),
+                    })
                 }]
                 + ""]
             + [H - "footer"
@@ -154,9 +147,7 @@ pub async fn console(db: &impl DB, r: OpRequest<u32>) -> Result<String> {
                 + ""]
             + [H - "main.w id=main"
                 + [H + || {
-                    lang.bio_edit_format_info
-                        .iter()
-                        .map(|&line| [H - "p.nospace" + line])
+                    lang.bio_edit_format_info.iter().map(|&line| [H - "p.nospace" + line])
                 }]
                 + [H - "pre.bl.act id=content contenteditable" + bio.content]
                 + [H - "div.fh.mv.gap"

@@ -141,16 +141,12 @@ where
 
                 // Actions with request reader body or return body
                 ";fs.direct.set" => {
-                    with_reader(s, r, body, async |db, r, c| {
-                        op::fs::fs_direct_set(db, r, c).await
-                    })
-                    .await
+                    with_reader(s, r, body, async |db, r, c| op::fs::fs_direct_set(db, r, c).await)
+                        .await
                 }
                 ";fs.direct.get" => {
-                    with_reader(s, r, body, async |db, r, c| {
-                        op::fs::fs_direct_get(db, r, c).await
-                    })
-                    .await
+                    with_reader(s, r, body, async |db, r, c| op::fs::fs_direct_get(db, r, c).await)
+                        .await
                 }
 
                 _ => server_page(&s.db, r.path.as_str())
@@ -209,23 +205,11 @@ async fn with_url<C: DB, F: AsyncFn(&C, OpRequest<D>) -> Result<String>, D: URLD
 ) -> Result<Response<1>> {
     let token: Token = get_token(s, &r);
 
-    let dto: D = URLDTO::url_decode(
-        r.path[1..]
-            .split_once('/')
-            .map(|(_, data)| data)
-            .unwrap_or(""),
-    )?;
+    let dto: D =
+        URLDTO::url_decode(r.path[1..].split_once('/').map(|(_, data)| data).unwrap_or(""))?;
     dto.check()?;
 
-    let html = f(
-        &s.db,
-        OpRequest {
-            common: s.common.clone(),
-            token,
-            dto,
-        },
-    )
-    .await?;
+    let html = f(&s.db, OpRequest { common: s.common.clone(), token, dto }).await?;
 
     Ok(Response {
         status: StatusHTTP::OK,
@@ -250,9 +234,7 @@ async fn with_json<
     let token = get_token(s, &r);
 
     let mut buf = Vec::new();
-    body.read_to_end(&mut buf)
-        .await
-        .map_err(|err| ErrorStep::BodyRead(err))?;
+    body.read_to_end(&mut buf).await.map_err(|err| ErrorStep::BodyRead(err))?;
     let data: &[u8] = match &buf[..] {
         b"" => b"null",
         _ => &buf,
@@ -260,15 +242,7 @@ async fn with_json<
     let dto: D = serde_json::from_slice(data).map_err(|err| ErrorStep::BodyDecode(err))?;
     dto.check()?;
 
-    let out = f(
-        &s.db,
-        OpRequest {
-            common: s.common.clone(),
-            token,
-            dto,
-        },
-    )
-    .await?;
+    let out = f(&s.db, OpRequest { common: s.common.clone(), token, dto }).await?;
 
     Ok(Response {
         status: StatusHTTP::OK,
@@ -291,24 +265,12 @@ async fn with_reader<
 ) -> Result<Response<1>> {
     let token = get_token(s, &r);
 
-    let dto: D = URLDTO::url_decode(
-        r.path[1..]
-            .split_once('/')
-            .map(|(_, data)| data)
-            .unwrap_or(""),
-    )?;
+    let dto: D =
+        URLDTO::url_decode(r.path[1..].split_once('/').map(|(_, data)| data).unwrap_or(""))?;
     dto.check()?;
 
-    let (owner, chunks) = f(
-        &s.db,
-        OpRequest {
-            common: s.common.clone(),
-            token,
-            dto,
-        },
-        body,
-    )
-    .await?;
+    let (owner, chunks) =
+        f(&s.db, OpRequest { common: s.common.clone(), token, dto }, body).await?;
 
     Ok(Response {
         status: StatusHTTP::OK,
@@ -353,24 +315,15 @@ async fn make_token<
     f: F,
 ) -> Result<Response<1>> {
     let mut buf = Vec::new();
-    body.read_to_end(&mut buf)
-        .await
-        .map_err(|err| ErrorStep::BodyRead(err))?;
+    body.read_to_end(&mut buf).await.map_err(|err| ErrorStep::BodyRead(err))?;
     let data: &[u8] = match &buf[..] {
         b"" => b"null",
         _ => &buf,
     };
     let dto = serde_json::from_slice(data).map_err(|err| ErrorStep::ParsingBody { err })?;
 
-    let token: Token = f(
-        &s.db,
-        OpRequest {
-            common: s.common.clone(),
-            token: get_token(s, &r),
-            dto,
-        },
-    )
-    .await?;
+    let token: Token =
+        f(&s.db, OpRequest { common: s.common.clone(), token: get_token(s, &r), dto }).await?;
 
     let mut header_value = String::from("auth=");
     token_encode(&mut header_value, &token, &s.token_key, s.db.now()?);
@@ -408,17 +361,11 @@ fn accept_html(headers: &BTreeMap<String, String>) -> bool {
 #[test]
 fn test_accept_html() {
     let mut headers = BTreeMap::new();
-    headers.insert(
-        "Accept".to_string(),
-        "text/plain, text/html;q=0.9".to_string(),
-    );
+    headers.insert("Accept".to_string(), "text/plain, text/html;q=0.9".to_string());
     assert!(!accept_html(&headers));
 
     let mut headers = BTreeMap::new();
-    headers.insert(
-        "Accept".to_string(),
-        "text/css, text/html;q=0.9, text/plain;q=0.8".to_string(),
-    );
+    headers.insert("Accept".to_string(), "text/css, text/html;q=0.9, text/plain;q=0.8".to_string());
     assert!(accept_html(&headers));
 
     headers.insert("Accept".to_string(), "application/json".to_string());

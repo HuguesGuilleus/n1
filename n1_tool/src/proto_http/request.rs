@@ -69,11 +69,7 @@ pub async fn next_req<'a>(
 
 impl HTTPParser {
     pub fn new() -> Self {
-        Self {
-            buffer: [0u8; 8 * 1024],
-            cursor_begin: 0,
-            cursor_end: 0,
-        }
+        Self { buffer: [0u8; 8 * 1024], cursor_begin: 0, cursor_end: 0 }
     }
 
     pub fn reinit(&mut self) {
@@ -130,12 +126,7 @@ impl HTTPParser {
         self.cursor_begin = header_len + body_bytes_len;
 
         Ok((
-            HTTPRequest {
-                method,
-                path,
-                query,
-                headers,
-            },
+            HTTPRequest { method, path, query, headers },
             &self.buffer[header_len..][..body_bytes_len],
             body_reader_len as u64,
         ))

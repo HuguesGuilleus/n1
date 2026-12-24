@@ -21,11 +21,7 @@ async fn main() -> io::Result<()> {
         .await
         .map_err(|err| io::Error::new(io::ErrorKind::Other, format!("{:?}", err)))?;
 
-    let server = HTTPServerArc(Arc::new(HTTPServer {
-        db: db,
-        common,
-        token_key,
-    }));
+    let server = HTTPServerArc(Arc::new(HTTPServer { db: db, common, token_key }));
 
     let addr: SocketAddr = ([127, 0, 0, 1], 8000).into();
     let listener = TcpListener::bind(addr).await?;

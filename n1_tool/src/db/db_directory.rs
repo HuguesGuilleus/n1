@@ -34,10 +34,7 @@ impl DBDirectory {
     async fn random(&self) -> Result<u32, DBError> {
         let mut urandom = self.urandom.lock().await;
         let mut buff = [0u8; 4];
-        urandom
-            .read_exact(&mut buff)
-            .await
-            .map_err(|err| DBError::Io(err.kind()))?;
+        urandom.read_exact(&mut buff).await.map_err(|err| DBError::Io(err.kind()))?;
         Ok(u32::from_ne_bytes(buff))
     }
 }
@@ -152,10 +149,7 @@ impl DB for DBDirectory {
     fn random(&self, buf: &mut [u8]) -> impl Future<Output = Result<(), DBError>> + Send {
         async move {
             let mut urandom = self.urandom.lock().await;
-            urandom
-                .read_exact(buf)
-                .await
-                .map_err(|err| DBError::RandomIOFail(err.kind()))?;
+            urandom.read_exact(buf).await.map_err(|err| DBError::RandomIOFail(err.kind()))?;
             Ok(())
         }
     }

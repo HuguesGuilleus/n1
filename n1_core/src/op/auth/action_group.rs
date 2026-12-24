@@ -13,8 +13,7 @@ use crate::{DTO, ErrorStep, OpRequest, Result};
 /// Add new group for an organization.
 /// Token must have write access to the organization.
 pub async fn auth_group_new(db: &impl DB, r: OpRequest<NewEntityDTO>) -> Result<u32> {
-    r.token
-        .check_access_write(r.dto.organization, crate::op::AppID::Officer)?;
+    r.token.check_access_write(r.dto.organization, crate::op::AppID::Officer)?;
 
     let id = db.fs_new_owner().await?;
 
@@ -37,17 +36,14 @@ pub async fn auth_group_new(db: &impl DB, r: OpRequest<NewEntityDTO>) -> Result<
 }
 
 pub async fn auth_group_get(_: &impl DB, r: OpRequest<u32>) -> Result<Group> {
-    r.token
-        .check_access_read(r.token.organization.id, AppID::Officer)?;
+    r.token.check_access_read(r.token.organization.id, AppID::Officer)?;
 
     let entities = r.common.entities.read().await;
     let group = get_group(&entities, &r.token, r.dto)?;
     if group.organization != r.token.organization.id && !r.token.is_admin {
-        return Err(ErrorStep::AuthForbiddenRead {
-            owner: r.dto,
-            app: crate::op::AppID::Officer,
-        }
-        .into());
+        return Err(
+            ErrorStep::AuthForbiddenRead { owner: r.dto, app: crate::op::AppID::Officer }.into()
+        );
     }
     Ok(group)
 }
@@ -68,8 +64,7 @@ impl DTO for SetNameDTO {
     }
 }
 pub async fn auth_group_set_name(db: &impl DB, r: OpRequest<SetNameDTO>) -> Result<()> {
-    r.token
-        .check_access_write(r.token.organization.id, AppID::Officer)?;
+    r.token.check_access_write(r.token.organization.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
     check_entity_name_is_uniq(&entities, &r.dto.name)?;
@@ -98,35 +93,26 @@ impl DTO for MoveDTO {
         if self.id == 0 {
             return Err(ErrorStep::FieldZero { field: "id" }.into());
         } else if self.organization == 0 {
-            return Err(ErrorStep::FieldZero {
-                field: "organization",
-            }
-            .into());
+            return Err(ErrorStep::FieldZero { field: "organization" }.into());
         }
         Ok(())
     }
 }
 /// Transfert a group to another organization.
 pub async fn auth_group_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> {
-    r.token
-        .check_access_write(r.token.organization.id, AppID::Officer)?;
+    r.token.check_access_write(r.token.organization.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
     get_org(&entities, &Token::new_admin(), r.dto.organization)?;
 
     let group = get_mut_group(&mut entities, &r.token, r.dto.id)?;
     let origin_organization = group.organization;
-    r.token
-        .check_access_write(origin_organization, AppID::Officer)?;
+    r.token.check_access_write(origin_organization, AppID::Officer)?;
     group.organization = r.dto.organization;
 
-    get_mut_org(&mut entities, &r.token, origin_organization)?
-        .entities
-        .remove(&r.dto.id);
+    get_mut_org(&mut entities, &r.token, origin_organization)?.entities.remove(&r.dto.id);
 
-    get_mut_org(&mut entities, &Token::new_admin(), r.dto.organization)?
-        .entities
-        .insert(r.dto.id);
+    get_mut_org(&mut entities, &Token::new_admin(), r.dto.organization)?.entities.insert(r.dto.id);
 
     save_entities(db, &entities).await?;
 
@@ -134,15 +120,12 @@ pub async fn auth_group_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> 
 }
 
 pub async fn auth_group_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
-    r.token
-        .check_access_write(r.token.organization.id, AppID::Officer)?;
+    r.token.check_access_write(r.token.organization.id, AppID::Officer)?;
 
     let mut entities = r.common.entities.write().await;
     let group = get_group(&mut entities, &r.token, r.dto)?;
 
-    get_mut_org(&mut entities, &r.token, group.organization)?
-        .entities
-        .remove(&r.dto);
+    get_mut_org(&mut entities, &r.token, group.organization)?.entities.remove(&r.dto);
     entities.remove(&r.dto);
 
     for user in group.users {
@@ -161,9 +144,7 @@ pub async fn auth_group_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
 }
 
 pub fn get_group(entities: &BTreeMap<u32, Entity>, token: &Token, id: u32) -> Result<Group> {
-    let entity = entities
-        .get(&id)
-        .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
+    let entity = entities.get(&id).ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
 
     // Check that user have read access.
     // We change to NotFoundEntity to not reveal group existence info.
@@ -182,9 +163,7 @@ pub fn get_mut_group<'a>(
     token: &Token,
     id: u32,
 ) -> Result<&'a mut Group> {
-    let entity = entities
-        .get_mut(&id)
-        .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
+    let entity = entities.get_mut(&id).ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
 
     // Check that user have write access.
     // We change to NotFoundEntity to not reveal group existence info.

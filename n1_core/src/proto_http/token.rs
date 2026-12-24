@@ -83,10 +83,7 @@ pub fn token_decode(key: &[u8], now: u64, token: &str) -> Result<Token, TokenErr
     // Decode entity and access rights next
     let entity_id = vli_decode_u32(raw_data);
     let entity_access = vli_decode_u32(raw_data);
-    let organization = TokenItem {
-        id: vli_decode_u32(raw_data),
-        access: vli_decode_u32(raw_data),
-    };
+    let organization = TokenItem { id: vli_decode_u32(raw_data), access: vli_decode_u32(raw_data) };
     let mut access = [TokenItem { id: 0, access: 0 }; Token::EXTERNAL_LEN];
     for i in 0..Token::EXTERNAL_LEN {
         access[i].id = vli_decode_u32(raw_data);
@@ -95,10 +92,7 @@ pub fn token_decode(key: &[u8], now: u64, token: &str) -> Result<Token, TokenErr
 
     Ok(Token {
         is_admin,
-        itself: TokenItem {
-            id: entity_id,
-            access: entity_access,
-        },
+        itself: TokenItem { id: entity_id, access: entity_access },
         organization,
         groups: access,
     })

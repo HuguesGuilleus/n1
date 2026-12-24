@@ -39,10 +39,7 @@ impl Error {
     }
 
     pub fn category(&self) -> ErrorCategory {
-        self.0
-            .get(0)
-            .map(|step| step.category())
-            .unwrap_or(ErrorCategory::Internal)
+        self.0.get(0).map(|step| step.category()).unwrap_or(ErrorCategory::Internal)
     }
 }
 
@@ -65,90 +62,41 @@ impl Display for Error {
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum ErrorStep {
-    AlreadyExistName {
-        name: Name,
-    },
+    AlreadyExistName { name: Name },
     AlreadyConnected,
     AuthForbiddenAdmin,
-    AuthForbiddenRead {
-        owner: u32,
-        app: AppID,
-    },
-    AuthForbiddenWrite {
-        owner: u32,
-        app: AppID,
-    },
+    AuthForbiddenRead { owner: u32, app: AppID },
+    AuthForbiddenWrite { owner: u32, app: AppID },
     AuthNone,
     DB(DBError),
-    DBDataNotString {
-        owner: u32,
-        object: u32,
-        err: Utf8Error,
-    },
+    DBDataNotString { owner: u32, object: u32, err: Utf8Error },
     BodyRead(io::Error),
     BodyDecode(serde_json::Error),
-    ExpectRealEntity {
-        entity: u32,
-    },
-    ExpectGroupEntity {
-        entity: u32,
-    },
-    ExpectOrganizationEntity {
-        entity: u32,
-    },
-    ExpectUserEntity {
-        entity: u32,
-    },
-    FieldEmpty {
-        name: &'static str,
-    },
-    FieldParsing {
-        name: &'static str,
-    },
-    FieldZero {
-        field: &'static str,
-    },
-    IncoherentFS {
-        owner: u32,
-        id: u32,
-    },
+    ExpectRealEntity { entity: u32 },
+    ExpectGroupEntity { entity: u32 },
+    ExpectOrganizationEntity { entity: u32 },
+    ExpectUserEntity { entity: u32 },
+    FieldEmpty { name: &'static str },
+    FieldParsing { name: &'static str },
+    FieldZero { field: &'static str },
+    IncoherentFS { owner: u32, id: u32 },
     NameEmpty,
     NameInvalid,
-    NameTooLong {
-        len: usize,
-    },
+    NameTooLong { len: usize },
     NeedNoData,
     NoLeftSpaceForGroup,
-    NotFoundEntity {
-        entity: u32,
-    },
+    NotFoundEntity { entity: u32 },
     NotFoundHandler,
-    NotFoundObject {
-        owner: u32,
-        object: u32,
-        type_name: &'static str,
-    },
-    NotFoundApp {
-        app: u8,
-    },
-    ParsingBody {
-        err: serde_json::Error,
-    },
+    NotFoundObject { owner: u32, object: u32, type_name: &'static str },
+    NotFoundApp { app: u8 },
+    ParsingBody { err: serde_json::Error },
     Parsing2Integer,
-    ParsingInteger {
-        err: ParseIntError,
-    },
+    ParsingInteger { err: ParseIntError },
     PathPartEmpty,
     PathPartDots,
-    PathPartIsDirectory {
-        id: u32,
-    },
-    PathPartIsFile {
-        id: u32,
-    },
-    UnknownAccess {
-        access: u32,
-    },
+    PathPartIsDirectory { id: u32 },
+    PathPartIsFile { id: u32 },
+    UnknownAccess { access: u32 },
     WrongLogin,
 }
 

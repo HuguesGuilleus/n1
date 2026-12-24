@@ -25,13 +25,7 @@ pub struct Chunk {
 
 impl<'b, B: DB> Chunks<'b, B> {
     pub fn new(db: &'b B, owner: u32, chunks: &'b [Chunk]) -> Self {
-        Self {
-            db,
-            owner,
-            chunks,
-            position: 0,
-            end: chuncks_len(chunks),
-        }
+        Self { db, owner, chunks, position: 0, end: chuncks_len(chunks) }
     }
 
     /// Move internal cursor at position arg to skip the begin.
@@ -60,17 +54,13 @@ impl<'b, B: DB> Chunks<'b, B> {
             None => return Ok(None),
         };
 
-        let data = self
-            .db
-            .fs_get(self.owner, chunck.oid)
-            .await
-            .map_err(|err| match err {
-                DBError::NotFoundID { .. } | DBError::NotFoundPath { .. } => {
-                    io::Error::from(io::ErrorKind::NotFound)
-                }
-                DBError::Io(kind) => io::Error::from(kind),
-                _ => io::Error::from(io::ErrorKind::Other),
-            })?;
+        let data = self.db.fs_get(self.owner, chunck.oid).await.map_err(|err| match err {
+            DBError::NotFoundID { .. } | DBError::NotFoundPath { .. } => {
+                io::Error::from(io::ErrorKind::NotFound)
+            }
+            DBError::Io(kind) => io::Error::from(kind),
+            _ => io::Error::from(io::ErrorKind::Other),
+        })?;
 
         let mut data = data.slice(data.len() + self.position - cursor..);
 
@@ -120,15 +110,11 @@ pub async fn read_to_chunks<const L: usize>(
     let mut w = 0;
     let mut chunks = Vec::new();
     loop {
-        let n = reader
-            .read(&mut buff[w..])
-            .await
-            .map_err(|_| DBError::ClientConnexion)?;
+        let n = reader.read(&mut buff[w..]).await.map_err(|_| DBError::ClientConnexion)?;
         w += n;
         if w == L || (n == 0 && w != 0) {
             let oid = db.fs_new_object(owner).await?;
-            db.fs_set(owner, oid, Bytes::copy_from_slice(&buff[..w]))
-                .await?;
+            db.fs_set(owner, oid, Bytes::copy_from_slice(&buff[..w])).await?;
             chunks.push(Chunk { len: w, oid });
             w = 0;
         }
@@ -141,26 +127,14 @@ pub async fn read_to_chunks<const L: usize>(
 async fn test_read_to_chunks() {
     let db = super::DBMemory::new();
     assert_eq!(
-        vec![
-            Chunk { len: 3, oid: 1024 },
-            Chunk { len: 3, oid: 1025 },
-            Chunk { len: 2, oid: 1026 }
-        ],
-        read_to_chunks::<3>(&db, 36, &b"12345678"[..])
-            .await
-            .unwrap()
+        vec![Chunk { len: 3, oid: 1024 }, Chunk { len: 3, oid: 1025 }, Chunk { len: 2, oid: 1026 }],
+        read_to_chunks::<3>(&db, 36, &b"12345678"[..]).await.unwrap()
     );
 
     let db = super::DBMemory::new();
     assert_eq!(
-        vec![
-            Chunk { len: 3, oid: 1024 },
-            Chunk { len: 3, oid: 1025 },
-            Chunk { len: 3, oid: 1026 }
-        ],
-        read_to_chunks::<3>(&db, 36, &b"123456789"[..])
-            .await
-            .unwrap()
+        vec![Chunk { len: 3, oid: 1024 }, Chunk { len: 3, oid: 1025 }, Chunk { len: 3, oid: 1026 }],
+        read_to_chunks::<3>(&db, 36, &b"123456789"[..]).await.unwrap()
     );
 }
 

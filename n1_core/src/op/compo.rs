@@ -12,21 +12,17 @@ pub fn goto_main(lang: &Lang) -> impl Html {
 /// Anchors for the header menu (at right).
 /// Use with [`LOGIN_JS`] JS script.
 pub fn header_menu(lang: &Lang) -> impl Html {
-    [
-        H + [H - "a.bl.mlauto.needNoAuth href=/_auth_login" + lang.login_title]
-            + [H - "a.bl.mlauto.needAuth href=/_auth_logout" + lang.logout_title]
-            + [H - "a.bl.needAuth href=/_" + lang.common_menu],
-    ]
+    [H + [H - "a.bl.mlauto.needNoAuth href=/_auth_login" + lang.login_title]
+        + [H - "a.bl.mlauto.needAuth href=/_auth_logout" + lang.logout_title]
+        + [H - "a.bl.needAuth href=/_" + lang.common_menu]]
 }
 
 /// Anchors for the header menu (at right).
 /// Assume that user is logged.
 /// No need additional script.
 pub fn header_menu_logged(lang: &Lang) -> impl Html {
-    [
-        H + [H - "a.bl.mlauto href=/_auth_logout" + lang.logout_title]
-            + [H - "a.bl.needAuth href=/_" + lang.common_menu],
-    ]
+    [H + [H - "a.bl.mlauto href=/_auth_logout" + lang.logout_title]
+        + [H - "a.bl.needAuth href=/_" + lang.common_menu]]
 }
 
 /// Add link to home page for the public page footer.

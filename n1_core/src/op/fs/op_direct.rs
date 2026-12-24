@@ -92,10 +92,7 @@ async fn make(db: &impl DB, r: OpRequest<MakeDTO>, is_dir: bool) -> Result<u32> 
                 }
                 None => {
                     return Err(Error::new([
-                        ErrorStep::IncoherentFS {
-                            owner: r.dto.owner,
-                            id: child_id,
-                        },
+                        ErrorStep::IncoherentFS { owner: r.dto.owner, id: child_id },
                         ErrorStep::NotFoundObject {
                             owner: r.dto.owner,
                             object: child_id,
@@ -107,13 +104,7 @@ async fn make(db: &impl DB, r: OpRequest<MakeDTO>, is_dir: bool) -> Result<u32> 
             None => {
                 used_new_id = true;
                 children.insert(last.to_string(), new_id);
-                fs.entries.insert(
-                    new_id,
-                    Entry::File {
-                        parent: id,
-                        chunks: Vec::new(),
-                    },
-                );
+                fs.entries.insert(new_id, Entry::File { parent: id, chunks: Vec::new() });
                 id = new_id;
             }
         }
@@ -122,19 +113,14 @@ async fn make(db: &impl DB, r: OpRequest<MakeDTO>, is_dir: bool) -> Result<u32> 
         }
     }
 
-    db.obj_set(r.dto.owner, AppID::FileSytem as u32, fs.deref())
-        .await?;
+    db.obj_set(r.dto.owner, AppID::FileSytem as u32, fs.deref()).await?;
 
     Ok(id)
 }
 /// Get or create the directory path and return its ID.
 fn fs_direct_make(fs: &mut FSState, path: &str, owner: u32) -> Result<u32> {
     let mut id = 0;
-    for part in path
-        .split("/")
-        .map(str::trim)
-        .filter(|part| !part.is_empty())
-    {
+    for part in path.split("/").map(str::trim).filter(|part| !part.is_empty()) {
         while fs.inc == 0 || fs.entries.contains_key(&fs.inc) {
             fs.inc += 1;
         }
@@ -147,13 +133,7 @@ fn fs_direct_make(fs: &mut FSState, path: &str, owner: u32) -> Result<u32> {
         } else {
             used_new_id = true;
             children.insert(part.to_string(), new_id);
-            fs.entries.insert(
-                new_id,
-                Entry::Directory {
-                    parent: id,
-                    children: BTreeMap::new(),
-                },
-            );
+            fs.entries.insert(new_id, Entry::Directory { parent: id, children: BTreeMap::new() });
             id = new_id;
         }
         if used_new_id {
@@ -171,11 +151,7 @@ fn get_children(fs: &mut FSState, owner: u32, id: u32) -> Result<&mut BTreeMap<S
         None => {
             return Err(Error::new([
                 ErrorStep::IncoherentFS { owner, id },
-                ErrorStep::NotFoundObject {
-                    owner,
-                    object: id,
-                    type_name: "fs-item",
-                },
+                ErrorStep::NotFoundObject { owner, object: id, type_name: "fs-item" },
             ]));
         }
     };
@@ -194,14 +170,11 @@ pub async fn fs_direct_set(
     let fs_guard = r.common.fs.get(r.dto.owner).await?;
     let mut fs = fs_guard.write().await;
 
-    let entry = fs
-        .entries
-        .get_mut(&r.dto.object)
-        .ok_or_else(|| ErrorStep::NotFoundObject {
-            owner: r.dto.owner,
-            object: r.dto.object,
-            type_name: "fs-entry",
-        })?;
+    let entry = fs.entries.get_mut(&r.dto.object).ok_or_else(|| ErrorStep::NotFoundObject {
+        owner: r.dto.owner,
+        object: r.dto.object,
+        type_name: "fs-entry",
+    })?;
     match entry {
         Entry::File { chunks, .. } => {
             for chunk in chunks.iter() {
@@ -214,8 +187,7 @@ pub async fn fs_direct_set(
         }
     }
 
-    db.obj_set(r.dto.owner, AppID::FileSytem as u32, fs.deref())
-        .await?;
+    db.obj_set(r.dto.owner, AppID::FileSytem as u32, fs.deref()).await?;
 
     Ok((0, Vec::new()))
 }
@@ -230,14 +202,11 @@ pub async fn fs_direct_get(
     let fs_guard = r.common.fs.get(r.dto.owner).await?;
     let fs = fs_guard.read().await;
 
-    let entry = fs
-        .entries
-        .get(&r.dto.object)
-        .ok_or(ErrorStep::NotFoundObject {
-            owner: r.dto.owner,
-            object: r.dto.object,
-            type_name: "file",
-        })?;
+    let entry = fs.entries.get(&r.dto.object).ok_or(ErrorStep::NotFoundObject {
+        owner: r.dto.owner,
+        object: r.dto.object,
+        type_name: "file",
+    })?;
 
     match entry {
         Entry::File { chunks, .. } => {
@@ -274,14 +243,11 @@ pub async fn fs_direct_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> {
     let mut fs = fs_guard.write().await;
 
     // Get entry and its parent ID
-    let entry = fs
-        .entries
-        .get_mut(&r.dto.object)
-        .ok_or(ErrorStep::NotFoundObject {
-            owner,
-            object: r.dto.object,
-            type_name: "fs-entry",
-        })?;
+    let entry = fs.entries.get_mut(&r.dto.object).ok_or(ErrorStep::NotFoundObject {
+        owner,
+        object: r.dto.object,
+        type_name: "fs-entry",
+    })?;
     let old_parent_id = match entry {
         Entry::Directory { parent, .. } => *parent,
         Entry::File { parent, .. } => *parent,
@@ -289,26 +255,17 @@ pub async fn fs_direct_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> {
 
     // Remove item from the parent children
     match fs.entries.get_mut(&old_parent_id) {
-        Some(Entry::Directory {
-            parent: _,
-            children,
-        }) => {
+        Some(Entry::Directory { parent: _, children }) => {
             children.retain(|_, &mut id| id != r.dto.object);
         }
         Some(Entry::File { .. }) => {
             return Err(Error::new([
-                ErrorStep::IncoherentFS {
-                    owner,
-                    id: old_parent_id,
-                },
+                ErrorStep::IncoherentFS { owner, id: old_parent_id },
                 ErrorStep::PathPartIsFile { id: old_parent_id },
             ]));
         }
         None => {
-            return Err(Error::new([ErrorStep::IncoherentFS {
-                owner,
-                id: old_parent_id,
-            }]));
+            return Err(Error::new([ErrorStep::IncoherentFS { owner, id: old_parent_id }]));
         }
     }
 
@@ -318,21 +275,17 @@ pub async fn fs_direct_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> {
     let new_parent = fs_direct_make(&mut fs, path, owner)?;
     let new_children = get_children(&mut fs, owner, new_parent)?;
     new_children.insert(name.to_string(), r.dto.object);
-    let entry = fs
-        .entries
-        .get_mut(&r.dto.object)
-        .ok_or(ErrorStep::NotFoundObject {
-            owner,
-            object: r.dto.object,
-            type_name: "fs-entry",
-        })?;
+    let entry = fs.entries.get_mut(&r.dto.object).ok_or(ErrorStep::NotFoundObject {
+        owner,
+        object: r.dto.object,
+        type_name: "fs-entry",
+    })?;
     match entry {
         Entry::Directory { parent, .. } => *parent = new_parent,
         Entry::File { parent, .. } => *parent = new_parent,
     }
 
-    db.obj_set(owner, AppID::FileSytem as u32, fs.deref())
-        .await?;
+    db.obj_set(owner, AppID::FileSytem as u32, fs.deref()).await?;
 
     Ok(())
 }
@@ -363,18 +316,12 @@ pub async fn fs_direct_rm(db: &impl DB, r: OpRequest<EntityAndObjectDTO>) -> Res
 
     if let Some(parent) = root {
         match fs.entries.get_mut(&parent) {
-            Some(Entry::Directory {
-                parent: _,
-                children,
-            }) => {
+            Some(Entry::Directory { parent: _, children }) => {
                 children.retain(|_, &mut id| id != r.dto.object);
             }
             Some(Entry::File { .. }) => {
                 return Err(Error::new([
-                    ErrorStep::IncoherentFS {
-                        owner: r.dto.owner,
-                        id: parent,
-                    },
+                    ErrorStep::IncoherentFS { owner: r.dto.owner, id: parent },
                     ErrorStep::PathPartIsDirectory { id: parent },
                 ]));
             }
@@ -382,8 +329,7 @@ pub async fn fs_direct_rm(db: &impl DB, r: OpRequest<EntityAndObjectDTO>) -> Res
         }
     }
 
-    db.obj_set(r.dto.owner, AppID::FileSytem as u32, fs.deref())
-        .await?;
+    db.obj_set(r.dto.owner, AppID::FileSytem as u32, fs.deref()).await?;
 
     Ok(())
 }
@@ -396,11 +342,7 @@ pub async fn fs_direct_resolve(_: &impl DB, r: OpRequest<MakeDTO>) -> Result<u32
         let entry = fs.entries.get(&id).ok_or_else(|| {
             Error::new([
                 ErrorStep::IncoherentFS { owner, id },
-                ErrorStep::NotFoundObject {
-                    owner,
-                    object: id,
-                    type_name: "fs-entry",
-                },
+                ErrorStep::NotFoundObject { owner, object: id, type_name: "fs-entry" },
             ])
         })?;
         let children = match entry {
@@ -410,12 +352,7 @@ pub async fn fs_direct_resolve(_: &impl DB, r: OpRequest<MakeDTO>) -> Result<u32
             }
         };
         children.get(part).copied().ok_or_else(|| {
-            ErrorStep::NotFoundObject {
-                owner,
-                object: id,
-                type_name: "fs-entry",
-            }
-            .into()
+            ErrorStep::NotFoundObject { owner, object: id, type_name: "fs-entry" }.into()
         })
     }
 
@@ -446,11 +383,7 @@ pub async fn fs_direct_tree(_: &impl DB, r: OpRequest<u32>) -> Result<Branch> {
         let entry = fs.entries.get(&id).ok_or_else(|| {
             Error::new([
                 ErrorStep::IncoherentFS { owner, id },
-                ErrorStep::NotFoundObject {
-                    owner,
-                    object: id,
-                    type_name: "fs-entry",
-                },
+                ErrorStep::NotFoundObject { owner, object: id, type_name: "fs-entry" },
             ])
         })?;
         match entry {
@@ -459,19 +392,11 @@ pub async fn fs_direct_tree(_: &impl DB, r: OpRequest<u32>) -> Result<Branch> {
                 for (name, &child_id) in children {
                     branch_children.insert(name.clone(), new_branch(fs, owner, child_id)?);
                 }
-                Ok(Branch {
-                    id,
-                    is_dir: true,
-                    content: None,
-                    children: Some(branch_children),
-                })
+                Ok(Branch { id, is_dir: true, content: None, children: Some(branch_children) })
             }
-            Entry::File { chunks, .. } => Ok(Branch {
-                id,
-                is_dir: false,
-                content: Some(chuncks_len(chunks)),
-                children: None,
-            }),
+            Entry::File { chunks, .. } => {
+                Ok(Branch { id, is_dir: false, content: Some(chuncks_len(chunks)), children: None })
+            }
         }
     }
 
@@ -502,10 +427,7 @@ async fn test() {
         OpRequest {
             common: common.clone(),
             token: token.clone(),
-            dto: MakeDTO {
-                owner: 1,
-                path: "/dir/sub/file.txt".to_string(),
-            },
+            dto: MakeDTO { owner: 1, path: "/dir/sub/file.txt".to_string() },
         },
     )
     .await
@@ -538,13 +460,7 @@ async fn test() {
                             children: BTreeMap::from([("file.txt".to_string(), 3)]),
                         }
                     ),
-                    (
-                        3,
-                        Entry::File {
-                            parent: 2,
-                            chunks: Vec::new(),
-                        }
-                    )
+                    (3, Entry::File { parent: 2, chunks: Vec::new() })
                 ]),
                 inc: 4
             },
@@ -559,10 +475,7 @@ async fn test() {
             OpRequest {
                 common: common.clone(),
                 token: token.clone(),
-                dto: MakeDTO {
-                    owner: 1,
-                    path: "/dir/sub/".to_string(),
-                },
+                dto: MakeDTO { owner: 1, path: "/dir/sub/".to_string() },
             },
         )
         .await
@@ -575,10 +488,7 @@ async fn test() {
             OpRequest {
                 common: common.clone(),
                 token: token.clone(),
-                dto: MakeDTO {
-                    owner: 1,
-                    path: "/dir/sub/file.txt".to_string(),
-                },
+                dto: MakeDTO { owner: 1, path: "/dir/sub/file.txt".to_string() },
             },
         )
         .await
@@ -592,11 +502,7 @@ async fn test() {
         OpRequest {
             common: common.clone(),
             token: token.clone(),
-            dto: MoveDTO {
-                owner: 1,
-                object: 3,
-                path: "file.txt".to_string(),
-            },
+            dto: MoveDTO { owner: 1, object: 3, path: "file.txt".to_string() },
         },
     )
     .await
@@ -606,11 +512,7 @@ async fn test() {
         OpRequest {
             common: common.clone(),
             token: token.clone(),
-            dto: MoveDTO {
-                owner: 1,
-                object: 2,
-                path: "dir/sub/subsub".to_string(),
-            },
+            dto: MoveDTO { owner: 1, object: 2, path: "dir/sub/subsub".to_string() },
         },
     )
     .await
@@ -638,20 +540,8 @@ async fn test() {
                             children: BTreeMap::from([("sub".to_string(), 4)]),
                         }
                     ),
-                    (
-                        2,
-                        Entry::Directory {
-                            parent: 4,
-                            children: BTreeMap::from([]),
-                        }
-                    ),
-                    (
-                        3,
-                        Entry::File {
-                            parent: 0,
-                            chunks: Vec::new(),
-                        }
-                    ),
+                    (2, Entry::Directory { parent: 4, children: BTreeMap::from([]) }),
+                    (3, Entry::File { parent: 0, chunks: Vec::new() }),
                     (
                         4,
                         Entry::Directory {

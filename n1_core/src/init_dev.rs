@@ -74,46 +74,27 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
 
 async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
     let uid = 103;
-    let sarah_access = merge_rights([
-        (AppID::FileSytem, true),
-        (AppID::Bio, true),
-        (AppID::Wiki, true),
-    ]);
+    let sarah_access =
+        merge_rights([(AppID::FileSytem, true), (AppID::Bio, true), (AppID::Wiki, true)]);
     let groups = {
         let mut external = [TokenItem::default(); Token::EXTERNAL_LEN];
-        external[0] = TokenItem {
-            id: 201,
-            access: merge_rights([(AppID::FileSytem, false)]),
-        };
+        external[0] = TokenItem { id: 201, access: merge_rights([(AppID::FileSytem, false)]) };
         external
     };
     let mut sarah = User {
-        itself: TokenItem {
-            id: uid,
-            access: sarah_access,
-        },
+        itself: TokenItem { id: uid, access: sarah_access },
         name: Name::from_str("sarah").unwrap(),
         password_key: [0u8; 64],
         password_hash: [0u8; 32],
         is_admin: false,
-        organization: TokenItem {
-            id: 1,
-            access: merge_rights([(AppID::Officer, true)]),
-        },
+        organization: TokenItem { id: 1, access: merge_rights([(AppID::Officer, true)]) },
         groups,
     };
     sarah.set_password(db, "21").await.unwrap();
-    common
-        .entities
-        .write()
-        .await
-        .insert(uid, Entity::User(sarah));
+    common.entities.write().await.insert(uid, Entity::User(sarah));
 
     let token = Token {
-        itself: TokenItem {
-            id: uid,
-            access: sarah_access,
-        },
+        itself: TokenItem { id: uid, access: sarah_access },
         is_admin: false,
         organization: TokenItem { id: 1, access: 0 },
         groups,
@@ -147,10 +128,7 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
         OpRequest {
             common: common.clone(),
             token: token.clone(),
-            dto: MakeDTO {
-                owner: uid,
-                path: "dir/sub/".to_string(),
-            },
+            dto: MakeDTO { owner: uid, path: "dir/sub/".to_string() },
         },
     )
     .await
@@ -161,10 +139,7 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
         OpRequest {
             common: common.clone(),
             token: token.clone(),
-            dto: MakeDTO {
-                owner: uid,
-                path: "dir/sub/hello.txt".to_string(),
-            },
+            dto: MakeDTO { owner: uid, path: "dir/sub/hello.txt".to_string() },
         },
     )
     .await
@@ -175,12 +150,10 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
         OpRequest {
             common: common.clone(),
             token: token.clone(),
-            dto: EntityAndObjectDTO {
-                owner: uid,
-                object: hello_id,
-            },
+            dto: EntityAndObjectDTO { owner: uid, object: hello_id },
         },
-        &b"Hello World\r\n"[..],
+        &[0xFF, 0xA0][..],
+        // &b"\u{00FF}Hello World\r\n"[..],
     )
     .await
     .unwrap();

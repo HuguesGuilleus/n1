@@ -3,3 +3,5 @@ group_imports = "StdExternalCrate"
 
 format_macro_matchers = true
 format_macro_bodies = true
+
+use_small_heuristics = "Max"

@@ -14,13 +14,7 @@ pub async fn auth_org_index(_: &impl DB, r: OpRequest<()>) -> Result<Vec<u32>> {
 
     Ok(entities
         .iter()
-        .filter_map(|(_, e)| {
-            if let Entity::Organization(org) = e {
-                Some(org.id)
-            } else {
-                None
-            }
-        })
+        .filter_map(|(_, e)| if let Entity::Organization(org) = e { Some(org.id) } else { None })
         .collect())
 }
 
@@ -151,10 +145,7 @@ impl DTO for EditDefaultaccessDTO {
         }
         match self.access {
             0b00 | 0b10 | 0b11 => {}
-            _ => ErrorStep::UnknownAccess {
-                access: self.access,
-            }
-            .result()?,
+            _ => ErrorStep::UnknownAccess { access: self.access }.result()?,
         }
         Ok(())
     }
@@ -196,9 +187,7 @@ pub fn get_org<'a>(
     token: &Token,
     id: u32,
 ) -> Result<&'a Organization> {
-    let org = entities
-        .get(&id)
-        .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
+    let org = entities.get(&id).ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
 
     if token.check_access_read(org.id(), AppID::Officer).is_err() {
         return Err(ErrorStep::NotFoundEntity { entity: id }.into());
@@ -215,9 +204,7 @@ pub fn get_mut_org<'a>(
     token: &Token,
     id: u32,
 ) -> Result<&'a mut Organization> {
-    let org = entities
-        .get_mut(&id)
-        .ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
+    let org = entities.get_mut(&id).ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
 
     if token.check_access_read(org.id(), AppID::Officer).is_err() {
         return Err(ErrorStep::NotFoundEntity { entity: id }.into());

@@ -152,10 +152,7 @@ pub fn merge_rights<const N: usize>(apps: [(AppID, bool); N]) -> u32 {
 fn token_check_access_read() {
     assert_eq!(AppID::FileSytem as u32, 2);
     let mut token = Token {
-        itself: TokenItem {
-            id: 1,
-            access: 0b11_00_00_00,
-        },
+        itself: TokenItem { id: 1, access: 0b11_00_00_00 },
         is_admin: false,
         organization: TokenItem { id: 0, access: 0 },
         groups: [TokenItem { id: 0, access: 0 }; Token::EXTERNAL_LEN],

@@ -10,14 +10,11 @@ pub async fn fn_render(db: &impl DB, r: OpRequest<EntityAndObjectNullDTO>) -> Re
     let fs_guard = r.common.fs.get(r.dto.owner).await?;
     let fs = fs_guard.read().await;
 
-    match fs
-        .entries
-        .get(&r.dto.object)
-        .ok_or(ErrorStep::NotFoundObject {
-            owner: r.dto.owner,
-            object: r.dto.object,
-            type_name: "fs-entry",
-        })? {
+    match fs.entries.get(&r.dto.object).ok_or(ErrorStep::NotFoundObject {
+        owner: r.dto.owner,
+        object: r.dto.object,
+        type_name: "fs-entry",
+    })? {
         Entry::Directory { children, .. } => fs_render_index(r, &fs, children).await,
         Entry::File { parent, chunks } => {
             if MAX_APP <= chuncks_len(chunks) {

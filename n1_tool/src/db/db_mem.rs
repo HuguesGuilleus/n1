@@ -37,10 +37,7 @@ impl DB for DBMemory {
     ) -> impl Future<Output = Result<Bytes, DBError>> + Send {
         async move {
             let guard = self.fs.lock().await;
-            guard
-                .get(&(owner, object))
-                .cloned()
-                .ok_or(DBError::NotFoundID { owner, object })
+            guard.get(&(owner, object)).cloned().ok_or(DBError::NotFoundID { owner, object })
         }
     }
 

@@ -12,11 +12,7 @@ pub async fn auth_get_entity(_: &impl DB, r: OpRequest<u32>) -> Result<Entity> {
     let entities = r.common.entities.read().await;
     Ok(entities
         .get(&r.dto)
-        .ok_or_else(|| ErrorStep::NotFoundObject {
-            owner: 0,
-            object: r.dto,
-            type_name: "entity",
-        })?
+        .ok_or_else(|| ErrorStep::NotFoundObject { owner: 0, object: r.dto, type_name: "entity" })?
         .clone())
 }
 
@@ -47,10 +43,7 @@ pub struct NewEntityDTO {
 impl DTO for NewEntityDTO {
     fn check(&self) -> crate::Result<()> {
         if self.organization == 0 {
-            ErrorStep::FieldZero {
-                field: "organization",
-            }
-            .result()?;
+            ErrorStep::FieldZero { field: "organization" }.result()?;
         }
         Ok(())
     }

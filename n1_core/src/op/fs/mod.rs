@@ -35,30 +35,15 @@ pub struct FSState {
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Eq, Clone)]
 pub enum Entry {
-    Directory {
-        parent: u32,
-        children: BTreeMap<String, u32>,
-    },
-    File {
-        parent: u32,
-        chunks: Vec<Chunk>,
-    },
+    Directory { parent: u32, children: BTreeMap<String, u32> },
+    File { parent: u32, chunks: Vec<Chunk> },
 }
 
 impl Default for FSState {
     fn default() -> Self {
         let mut items = BTreeMap::new();
-        items.insert(
-            0,
-            Entry::Directory {
-                parent: 0,
-                children: BTreeMap::new(),
-            },
-        );
-        Self {
-            entries: items,
-            inc: 1,
-        }
+        items.insert(0, Entry::Directory { parent: 0, children: BTreeMap::new() });
+        Self { entries: items, inc: 1 }
     }
 }
 

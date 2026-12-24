@@ -37,11 +37,7 @@ pub async fn auth_admin_render(_: &impl DB, r: OpRequest<()>) -> Result<String> 
                                 + [H - "span"
                                     + lang.auth_admin_isadmin
                                     + " "
-                                    + if user.is_admin {
-                                        lang.common_yes
-                                    } else {
-                                        lang.common_no
-                                    }]
+                                    + if user.is_admin { lang.common_yes } else { lang.common_no }]
                                 + [H - "button.bg onclick=s("
                                     - user.itself.id
                                     - ","

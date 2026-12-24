@@ -76,11 +76,7 @@ where
                     range_end,
                     chuncks_len(chunks)
                 );
-                let _ = write!(
-                    buff,
-                    "Content-Length: {}\r\n\r\n",
-                    range_end + 1 - range_start,
-                );
+                let _ = write!(buff, "Content-Length: {}\r\n\r\n", range_end + 1 - range_start,);
                 w.write_all(buff.as_bytes()).await?;
                 let mut chunks = Chunks::new(db, *owner, &chunks);
                 chunks.set_range(range_start, range_end + 1);
@@ -142,17 +138,9 @@ fn get_range(headers: &BTreeMap<String, String>) -> Option<(usize, Option<usize>
 fn parse_range(range: &str) -> Option<(usize, Option<usize>)> {
     let (begin, end) = range.trim().strip_prefix("bytes=")?.split_once('-')?;
 
-    let begin = if !begin.is_empty() {
-        begin.parse::<usize>().ok()?
-    } else {
-        0
-    };
+    let begin = if !begin.is_empty() { begin.parse::<usize>().ok()? } else { 0 };
 
-    let end = if !end.is_empty() {
-        Some(end.parse::<usize>().ok()?)
-    } else {
-        None
-    };
+    let end = if !end.is_empty() { Some(end.parse::<usize>().ok()?) } else { None };
 
     Some((begin, end))
 }

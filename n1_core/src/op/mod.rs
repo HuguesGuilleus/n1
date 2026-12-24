@@ -91,17 +91,13 @@ impl Common {
 
     pub async fn get_entity(&self, id: u32) -> Result<Entity> {
         let entities = self.entities.read().await;
-        let entity = entities
-            .get(&id)
-            .ok_or(ErrorStep::NotFoundEntity { entity: id })?;
+        let entity = entities.get(&id).ok_or(ErrorStep::NotFoundEntity { entity: id })?;
         Ok(entity.clone())
     }
 
     pub async fn get_entity_name(&self, id: u32) -> Result<Name> {
         let entities = self.entities.read().await;
-        let entity = entities
-            .get(&id)
-            .ok_or(ErrorStep::NotFoundEntity { entity: id })?;
+        let entity = entities.get(&id).ok_or(ErrorStep::NotFoundEntity { entity: id })?;
         Ok(entity.name().clone())
     }
 }

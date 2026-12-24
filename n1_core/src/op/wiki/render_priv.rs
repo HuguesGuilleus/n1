@@ -27,10 +27,7 @@ pub async fn render_priv_index(_: &impl DB, r: OpRequest<u32>) -> Result<String>
                 + (|| {
                     wiki.articles.values().map(|article| {
                         H - "a.bl href=/_wiki_article/"
-                            - EntityAndObjectDTO {
-                                owner: owner.id(),
-                                object: article.id,
-                            }
+                            - EntityAndObjectDTO { owner: owner.id(), object: article.id }
                             + [H - "div" + [H - "b" + &article.title]]
                             + [H - "div" + ".../" + article.id + "-" + &article.slug]
                             + [H - "time" + article.last_edit]
@@ -51,14 +48,11 @@ pub async fn render_priv_page(db: &impl DB, r: OpRequest<EntityAndObjectDTO>) ->
     let owner = r.common.get_entity(r.dto.owner).await?;
     let guard = r.common.wiki.get(owner.id()).await?;
     let wiki = guard.read().await;
-    let article = wiki
-        .articles
-        .get(&r.dto.object)
-        .ok_or_else(|| ErrorStep::NotFoundObject {
-            owner: owner.id(),
-            object: r.dto.object,
-            type_name: "wiki-page",
-        })?;
+    let article = wiki.articles.get(&r.dto.object).ok_or_else(|| ErrorStep::NotFoundObject {
+        owner: owner.id(),
+        object: r.dto.object,
+        type_name: "wiki-page",
+    })?;
     let raw_content = db.fs_get(r.dto.owner, r.dto.object).await?;
     let content = String::from_utf8_lossy(&raw_content);
 

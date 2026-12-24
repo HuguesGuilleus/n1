@@ -40,10 +40,7 @@ impl DTO for HomeState {
 
 /// Initialise default data and generate home page.
 pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
-    let mut state = db
-        .obj_get(0, AppID::Bio as u32)
-        .await
-        .unwrap_or_else(|_| HomeState::default());
+    let mut state = db.obj_get(0, AppID::Bio as u32).await.unwrap_or_else(|_| HomeState::default());
 
     let mut edit = false;
     if state.title.is_empty() {
@@ -63,8 +60,7 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
         db.obj_set(0, AppID::Bio as u32, &state).await?;
     }
 
-    db.page_set("/", mime::HTML, render_pub(common.lang, &state))
-        .await?;
+    db.page_set("/", mime::HTML, render_pub(common.lang, &state)).await?;
 
     Ok(())
 }
@@ -79,8 +75,7 @@ pub async fn json_get(db: &impl DB, _: OpRequest<()>) -> Result<HomeState> {
 pub async fn json_set(db: &impl DB, r: OpRequest<HomeState>) -> Result<()> {
     r.token.check_isadmin()?;
     db.obj_set(0, AppID::Bio as u32, &r.dto).await?;
-    db.page_set("/", mime::HTML, render_pub(r.common.lang, &r.dto))
-        .await?;
+    db.page_set("/", mime::HTML, render_pub(r.common.lang, &r.dto)).await?;
     Ok(())
 }
 

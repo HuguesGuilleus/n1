@@ -19,10 +19,7 @@ pub struct Name {
 impl Name {
     pub const MAX_SIZE: usize = 64;
 
-    pub const DEFAULT: Self = Self {
-        len: 1,
-        data: [b'-'; Self::MAX_SIZE],
-    };
+    pub const DEFAULT: Self = Self { len: 1, data: [b'-'; Self::MAX_SIZE] };
 
     pub fn as_str(&self) -> &str {
         unsafe { str::from_utf8_unchecked(&self.data[..self.len]) }

@@ -39,14 +39,11 @@ pub struct ArticleOutDTO {
 pub async fn article_get(db: &impl DB, r: OpRequest<ArticleIdsDTO>) -> Result<ArticleOutDTO> {
     let mutex = r.common.wiki.get(r.dto.owner).await?;
     let wiki = mutex.read().await;
-    let article = wiki
-        .articles
-        .get(&r.dto.article)
-        .ok_or(ErrorStep::NotFoundObject {
-            owner: r.dto.owner,
-            object: r.dto.article,
-            type_name: "article",
-        })?;
+    let article = wiki.articles.get(&r.dto.article).ok_or(ErrorStep::NotFoundObject {
+        owner: r.dto.owner,
+        object: r.dto.article,
+        type_name: "article",
+    })?;
 
     let content =
         String::from_utf8_lossy(&db.fs_get(r.dto.owner, r.dto.article).await?).to_string();
@@ -90,20 +87,15 @@ pub async fn article_new(db: &impl DB, r: OpRequest<NewArticleDTO>) -> Result<u3
     let article_id = db.fs_new_object(r.dto.owner).await?;
     let mutex = r.common.wiki.get(r.dto.owner).await?;
     let mut wiki = mutex.write().await;
-    let article = WikiArticle {
-        id: article_id,
-        slug: r.dto.slug,
-        title: r.dto.title,
-        last_edit: db.now()?,
-    };
+    let article =
+        WikiArticle { id: article_id, slug: r.dto.slug, title: r.dto.title, last_edit: db.now()? };
 
     render_pub_article(db, r.common.lang, &owner, &article, &r.dto.content).await?;
     wiki.articles.insert(article_id, article);
     render_pub_index(db, &r.common, &owner, &wiki).await?;
 
     db.obj_set(r.dto.owner, AppID::Wiki as u32, &*wiki).await?;
-    db.fs_set(r.dto.owner, article_id, Bytes::from(r.dto.content))
-        .await?;
+    db.fs_set(r.dto.owner, article_id, Bytes::from(r.dto.content)).await?;
 
     Ok(article_id)
 }
@@ -133,14 +125,11 @@ pub async fn article_set_title(db: &impl DB, r: OpRequest<ArticleSetTitleDTO>) -
     let owner = r.common.get_entity(r.dto.owner).await?;
     let mutex = r.common.wiki.get(r.dto.owner).await?;
     let mut wiki = mutex.write().await;
-    let article = wiki
-        .articles
-        .get_mut(&r.dto.article)
-        .ok_or(ErrorStep::NotFoundObject {
-            owner: r.dto.owner,
-            object: r.dto.article,
-            type_name: "article",
-        })?;
+    let article = wiki.articles.get_mut(&r.dto.article).ok_or(ErrorStep::NotFoundObject {
+        owner: r.dto.owner,
+        object: r.dto.article,
+        type_name: "article",
+    })?;
     article.title = r.dto.title;
     article.last_edit = db.now()?;
 
@@ -178,26 +167,17 @@ pub async fn article_set_slug(db: &impl DB, r: OpRequest<ArticleSetSlugDTO>) -> 
     let owner = r.common.get_entity(r.dto.owner).await?;
     let mutex = r.common.wiki.get(r.dto.owner).await?;
     let mut wiki = mutex.write().await;
-    let article = wiki
-        .articles
-        .get_mut(&r.dto.article)
-        .ok_or(ErrorStep::NotFoundObject {
-            owner: r.dto.owner,
-            object: r.dto.article,
-            type_name: "article",
-        })?;
+    let article = wiki.articles.get_mut(&r.dto.article).ok_or(ErrorStep::NotFoundObject {
+        owner: r.dto.owner,
+        object: r.dto.article,
+        type_name: "article",
+    })?;
     article.slug = r.dto.slug;
     article.last_edit = db.now()?;
 
     let content =
         String::from_utf8_lossy(&db.fs_get(r.dto.owner, r.dto.article).await?).to_string();
-    db.page_rm(&format!(
-        "/@{}/w/{}-{}",
-        owner.name(),
-        r.dto.article,
-        article.slug
-    ))
-    .await?;
+    db.page_rm(&format!("/@{}/w/{}-{}", owner.name(), r.dto.article, article.slug)).await?;
     render_pub_article(db, r.common.lang, &owner, &article, &content).await?;
     render_pub_index(db, &r.common, &owner, &wiki).await?;
 
@@ -231,22 +211,18 @@ pub async fn article_set_content(db: &impl DB, r: OpRequest<ArticleSetContentDTO
     let owner = r.common.get_entity(r.dto.owner).await?;
     let mutex = r.common.wiki.get(r.dto.owner).await?;
     let mut wiki = mutex.write().await;
-    let article = wiki
-        .articles
-        .get_mut(&r.dto.article)
-        .ok_or(ErrorStep::NotFoundObject {
-            owner: r.dto.owner,
-            object: r.dto.article,
-            type_name: "article",
-        })?;
+    let article = wiki.articles.get_mut(&r.dto.article).ok_or(ErrorStep::NotFoundObject {
+        owner: r.dto.owner,
+        object: r.dto.article,
+        type_name: "article",
+    })?;
     article.last_edit = db.now()?;
 
     render_pub_article(db, r.common.lang, &owner, &article, &r.dto.content).await?;
     render_pub_index(db, &r.common, &owner, &wiki).await?;
 
     db.obj_set(r.dto.owner, AppID::Wiki as u32, &*wiki).await?;
-    db.fs_set(r.dto.owner, r.dto.article, Bytes::from_owner(r.dto.content))
-        .await?;
+    db.fs_set(r.dto.owner, r.dto.article, Bytes::from_owner(r.dto.content)).await?;
 
     Ok(())
 }
@@ -270,13 +246,7 @@ pub async fn article_rm(db: &impl DB, r: OpRequest<ArticleIdsDTO>) -> Result<()>
         }
     };
 
-    db.page_rm(&format!(
-        "/@{}/w/{}-{}",
-        owner.name(),
-        r.dto.article,
-        article.slug
-    ))
-    .await?;
+    db.page_rm(&format!("/@{}/w/{}-{}", owner.name(), r.dto.article, article.slug)).await?;
     render_pub_index(db, &r.common, &owner, &wiki).await?;
 
     db.obj_set(r.dto.owner, AppID::Wiki as u32, &*wiki).await?;

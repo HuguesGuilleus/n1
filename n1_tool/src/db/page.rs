@@ -16,9 +16,7 @@ impl Page {
 
     pub async fn page_get(&self, path: &str) -> Result<(&'static str, Bytes), DBError> {
         let map = self.0.lock().await;
-        map.get(path).cloned().ok_or(DBError::NotFoundPath {
-            path: path.to_string(),
-        })
+        map.get(path).cloned().ok_or(DBError::NotFoundPath { path: path.to_string() })
     }
 
     pub async fn page_set(

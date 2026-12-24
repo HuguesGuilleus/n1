@@ -47,16 +47,8 @@ impl DBOneFile {
             .await
             .map_err(|err| DBError::Io(err.kind()))?;
 
-        if write
-            .stream_position()
-            .await
-            .map_err(|err| DBError::Io(err.kind()))?
-            == 0
-        {
-            write
-                .write_all(&MAGIC)
-                .await
-                .map_err(|err| DBError::Io(err.kind()))?;
+        if write.stream_position().await.map_err(|err| DBError::Io(err.kind()))? == 0 {
+            write.write_all(&MAGIC).await.map_err(|err| DBError::Io(err.kind()))?;
         }
 
         // Open read file
@@ -66,14 +58,9 @@ impl DBOneFile {
             .await
             .map_err(|err| DBError::Io(err.kind()))?;
         let mut magic = [0u8; 8];
-        read.read_exact(&mut magic)
-            .await
-            .map_err(|err| DBError::Io(err.kind()))?;
+        read.read_exact(&mut magic).await.map_err(|err| DBError::Io(err.kind()))?;
         if magic != MAGIC {
-            return Err(DBError::MagicNumber {
-                got: magic,
-                expected: MAGIC,
-            });
+            return Err(DBError::MagicNumber { got: magic, expected: MAGIC });
         }
 
         // Index all file
@@ -93,13 +80,7 @@ impl DBOneFile {
             let eid = (meta >> 32) as u32;
             let oid = meta as u32;
             if size > 0 {
-                entries.insert(
-                    (eid, oid),
-                    DBOneFileEntry {
-                        offset: 16 + offset,
-                        size,
-                    },
-                );
+                entries.insert((eid, oid), DBOneFileEntry { offset: 16 + offset, size });
             } else {
                 entries.remove(&(eid, oid));
             }
@@ -110,13 +91,7 @@ impl DBOneFile {
         }
 
         Ok(DBOneFile {
-            file: Mutex::new(DBFile {
-                write,
-                read,
-                offset,
-                entries,
-                inc: DB_RESERVED,
-            }),
+            file: Mutex::new(DBFile { write, read, offset, entries, inc: DB_RESERVED }),
             page: Page::new(),
         })
     }
@@ -137,11 +112,7 @@ impl DB for DBOneFile {
                     .seek(SeekFrom::Start(entry.offset))
                     .await
                     .map_err(|_| DBError::DBInternal)?;
-                guard
-                    .read
-                    .read_exact(&mut buff)
-                    .await
-                    .map_err(|_| DBError::DBInternal)?;
+                guard.read.read_exact(&mut buff).await.map_err(|_| DBError::DBInternal)?;
                 Ok(Bytes::from_owner(buff))
             } else {
                 Err(DBError::NotFoundID { owner, object })
@@ -161,15 +132,8 @@ impl DB for DBOneFile {
             let meta = (data.len() as u128) << 64 | (eid as u128) << 32 | oid as u128;
             chunck[..16].copy_from_slice(&meta.to_be_bytes());
             chunck[16..].copy_from_slice(&data);
-            guard
-                .write
-                .write_all(&chunck)
-                .await
-                .map_err(|err| DBError::Io(err.kind()))?;
-            let entry = DBOneFileEntry {
-                offset: guard.offset + 16,
-                size: data.len() as u64,
-            };
+            guard.write.write_all(&chunck).await.map_err(|err| DBError::Io(err.kind()))?;
+            let entry = DBOneFileEntry { offset: guard.offset + 16, size: data.len() as u64 };
             guard.entries.insert((eid, oid), entry);
             guard.offset += 16 + data.len() as u64;
             Ok(())
@@ -181,11 +145,7 @@ impl DB for DBOneFile {
             let mut guard = self.file.lock().await;
             guard.entries.remove(&(eid, oid));
             let meta = (eid as u128) << 32 | oid as u128;
-            guard
-                .write
-                .write_all(&meta.to_be_bytes())
-                .await
-                .map_err(|err| DBError::Io(err.kind()))
+            guard.write.write_all(&meta.to_be_bytes()).await.map_err(|err| DBError::Io(err.kind()))
         }
     }
     fn fs_rm_owner(&self, eid: u32) -> impl Future<Output = Result<(), DBError>> + Send {
@@ -197,17 +157,11 @@ impl DB for DBOneFile {
                 .copied()
                 .filter(|(local_eid, _)| *local_eid == eid)
                 .flat_map(|(oid, eid)| {
-                    (((eid as u128) << 32) | (oid as u128))
-                        .to_be_bytes()
-                        .into_iter()
+                    (((eid as u128) << 32) | (oid as u128)).to_be_bytes().into_iter()
                 })
                 .collect();
 
-            guard
-                .write
-                .write_all(&removed_entries)
-                .await
-                .map_err(|err| DBError::Io(err.kind()))?;
+            guard.write.write_all(&removed_entries).await.map_err(|err| DBError::Io(err.kind()))?;
 
             guard.entries.retain(|&(local_eid, _), _| local_eid != eid);
             Ok(())
@@ -217,11 +171,7 @@ impl DB for DBOneFile {
     fn fs_new_owner(&self) -> impl Future<Output = Result<u32, DBError>> + Send {
         async move {
             let mut guard = self.file.lock().await;
-            while guard
-                .entries
-                .keys()
-                .any(|(local_eid, _)| *local_eid == guard.inc)
-            {
+            while guard.entries.keys().any(|(local_eid, _)| *local_eid == guard.inc) {
                 guard.inc += 1;
             }
             Ok(guard.inc)
@@ -269,10 +219,7 @@ impl DB for DBOneFile {
             let mut urandom = File::open("/dev/urandom")
                 .await
                 .map_err(|err| DBError::RandomIOFail(err.kind()))?;
-            urandom
-                .read_exact(buf)
-                .await
-                .map_err(|err| DBError::RandomIOFail(err.kind()))?;
+            urandom.read_exact(buf).await.map_err(|err| DBError::RandomIOFail(err.kind()))?;
             Ok(())
         }
     }

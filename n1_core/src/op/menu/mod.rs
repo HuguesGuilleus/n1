@@ -19,11 +19,7 @@ pub async fn menu_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
         let entities = r.common.entities.read().await;
         names.push((
             r.token.itself.id,
-            entities
-                .get(&r.token.itself.id)
-                .map(Entity::name)
-                .unwrap_or(&Name::DEFAULT)
-                .clone(),
+            entities.get(&r.token.itself.id).map(Entity::name).unwrap_or(&Name::DEFAULT).clone(),
         ));
         names.push((
             r.token.organization.id,
@@ -37,20 +33,12 @@ pub async fn menu_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
         if let Some(Entity::Organization(org)) = entities.get(&r.token.organization.id) {
             notice = org.notice.clone();
         } else {
-            return Err(ErrorStep::ExpectOrganizationEntity {
-                entity: r.token.organization.id,
-            }
-            .into());
+            return Err(
+                ErrorStep::ExpectOrganizationEntity { entity: r.token.organization.id }.into()
+            );
         };
         for id in ids {
-            names.push((
-                id,
-                entities
-                    .get(&id)
-                    .map(Entity::name)
-                    .unwrap_or(&Name::DEFAULT)
-                    .clone(),
-            ));
+            names.push((id, entities.get(&id).map(Entity::name).unwrap_or(&Name::DEFAULT).clone()));
         }
         names[1..].sort_by(|(_, name1), (_, name2)| name1.cmp(name2));
         (notice, names)
@@ -65,13 +53,9 @@ pub async fn menu_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                     .check_access_read(owner, AppID::Bio)
                     .is_ok()
                     .then(|| H - "a.bl href=/_bio/" - owner + lang.bio)
-                + token
-                    .check_access_read(owner, AppID::FileSytem)
-                    .is_ok()
-                    .then(|| {
-                        H - "a.bl href=/_fs/" - EntityAndObjectNullDTO { owner, object: 0 }
-                            + lang.fs
-                    })
+                + token.check_access_read(owner, AppID::FileSytem).is_ok().then(|| {
+                    H - "a.bl href=/_fs/" - EntityAndObjectNullDTO { owner, object: 0 } + lang.fs
+                })
                 + token
                     .check_access_read(owner, AppID::Wiki)
                     .is_ok()
@@ -90,11 +74,7 @@ pub async fn menu_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 + compo::header_menu_logged(lang)]
             + [H - "main.w"
                 + [H - "pre.bb" + &notice]
-                + [H + || {
-                    names
-                        .iter()
-                        .map(|(id, name)| rights(lang, &r.token, *id, name))
-                }]
+                + [H + || names.iter().map(|(id, name)| rights(lang, &r.token, *id, name))]
                 + r.token.is_admin.then(|| {
                     [H + [H - "h2" + lang.common_administor]
                         + [H - "div.fh.gap"

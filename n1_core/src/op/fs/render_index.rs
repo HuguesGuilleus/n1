@@ -30,10 +30,7 @@ pub async fn fs_render_index(
             Ok((
                 name.as_str(),
                 *id,
-                fs.entries.get(id).ok_or(ErrorStep::IncoherentFS {
-                    owner: owner.id(),
-                    id: *id,
-                })?,
+                fs.entries.get(id).ok_or(ErrorStep::IncoherentFS { owner: owner.id(), id: *id })?,
             ))
         })
         .collect::<Result<Vec<(&str, u32, &Entry)>>>()?;
@@ -53,10 +50,7 @@ pub async fn fs_render_index(
                     + || {
                         path.iter().map(|(id, name)| {
                             [H - "a.bl href="
-                                - EntityAndObjectNullDTO {
-                                    owner: r.dto.owner,
-                                    object: *id,
-                                }
+                                - EntityAndObjectNullDTO { owner: r.dto.owner, object: *id }
                                 + *name
                                 + "/"]
                         })
@@ -78,10 +72,7 @@ pub async fn fs_render_index(
                     children.iter().map(|&(name, id, entry)| {
                         [H - "li.fh.gap.mv data-id=" - id - " data-name=" - Q(name)
                             + [H - "a.bg href="
-                                - EntityAndObjectNullDTO {
-                                    owner: owner.id(),
-                                    object: id,
-                                }
+                                - EntityAndObjectNullDTO { owner: owner.id(), object: id }
                                 + name]
                             + match entry {
                                 Entry::Directory { children, .. } => {
@@ -93,10 +84,7 @@ pub async fn fs_render_index(
                             }
                             + entry.is_file().then(|| {
                                 [H - "a.bg href=/;fs.direct.get/"
-                                    - EntityAndObjectDTO {
-                                        owner: owner.id(),
-                                        object: id,
-                                    }
+                                    - EntityAndObjectDTO { owner: owner.id(), object: id }
                                     - " download="
                                     - Q(name)
                                     + lang.common_download]
@@ -280,16 +268,11 @@ pub(super) fn get_full_path(fs: &FSState, owner: u32, mut id: u32) -> Result<Vec
 
     let mut ancestors: Vec<(u32, &str)> = Vec::new();
     while id != 0 {
-        let (grand_parent, children) = match fs
-            .entries
-            .get(&parent)
-            .ok_or(ErrorStep::IncoherentFS { owner, id })?
-        {
-            Entry::Directory {
-                parent, children, ..
-            } => (parent, children),
-            Entry::File { .. } => return Err(ErrorStep::IncoherentFS { owner, id }.into()),
-        };
+        let (grand_parent, children) =
+            match fs.entries.get(&parent).ok_or(ErrorStep::IncoherentFS { owner, id })? {
+                Entry::Directory { parent, children, .. } => (parent, children),
+                Entry::File { .. } => return Err(ErrorStep::IncoherentFS { owner, id }.into()),
+            };
 
         let (name, _) = children
             .iter()

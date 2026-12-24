@@ -115,10 +115,7 @@ pub async fn render_pub_article(
                         + [H - "a.bl href=./ " + lang.wiki]
                         + [H - "div.bl" + article.id + "-" + &article.slug + ""]
                         + [H - "a.bl.needAuth id=edit href=/_wiki_article/"
-                            - EntityAndObjectDTO {
-                                owner: owner.id(),
-                                object: article.id,
-                            }
+                            - EntityAndObjectDTO { owner: owner.id(), object: article.id }
                             + lang.common_edit
                             + ""]
                         + compo::header_menu(lang)

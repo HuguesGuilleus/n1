@@ -151,10 +151,7 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
             match entity {
                 Entity::Organization(Organization { id, .. }) => id,
                 Entity::Group(Group { id: gid, .. }) => gid,
-                Entity::User(User {
-                    itself: TokenItem { id, .. },
-                    ..
-                }) => id,
+                Entity::User(User { itself: TokenItem { id, .. }, .. }) => id,
             },
             entity,
         );
@@ -165,9 +162,7 @@ pub async fn init(db: &impl DB, common: &Common) -> Result<()> {
 
 pub async fn save_entities(db: &impl DB, entities: &BTreeMap<u32, Entity>) -> Result<()> {
     let v: Vec<&Entity> = entities.values().collect();
-    db.obj_set(0, AppID::Officer as u32, v)
-        .await
-        .map_err(Error::from)
+    db.obj_set(0, AppID::Officer as u32, v).await.map_err(Error::from)
 }
 
 fn edit_access(access: &mut u32, app: AppID, val: u32) {

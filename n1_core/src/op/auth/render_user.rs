@@ -8,8 +8,7 @@ use crate::op::{
 use crate::{OpRequest, Result, front};
 
 pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
-    r.token
-        .check_access_write(r.token.organization.access, AppID::Officer)?;
+    r.token.check_access_write(r.token.organization.access, AppID::Officer)?;
 
     let entities = r.common.entities.read().await;
 
@@ -21,13 +20,7 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 let mut groups: Vec<(TokenItem, &Name)> = user
                     .groups()
                     .map(|item| {
-                        (
-                            item,
-                            entities
-                                .get(&item.id)
-                                .map(|e| e.name())
-                                .unwrap_or(&Name::DEFAULT),
-                        )
+                        (item, entities.get(&item.id).map(|e| e.name()).unwrap_or(&Name::DEFAULT))
                     })
                     .collect();
                 groups.sort_by_key(|(_, name)| *name);
@@ -41,13 +34,7 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
     let mut groups: Vec<&Group> = entities
         .values()
         .filter(|entity| r.token.is_admin || entity.organization_id() == r.token.organization.id)
-        .filter_map(|entity| {
-            if let Entity::Group(group) = entity {
-                Some(group)
-            } else {
-                None
-            }
-        })
+        .filter_map(|entity| if let Entity::Group(group) = entity { Some(group) } else { None })
         .collect();
     groups.sort_by_key(|group| &group.name);
 
@@ -295,18 +282,11 @@ fn render_admin_user_for_user(
             + lang.common_remove]
         + [H - "div.bbb.blank style=grid-column:5/7" + "\u{00A0}"]
         + rights(lang, user, user.itself.id, false, user.itself.access);
-    let organization_line =
-        H + [H - "div.bbb" + "@" + organization_name + " [" + user.organization.id + "]"]
-            + [H - "button.bl.bbb.fut onclick="
-                - Call2("popMove", user.itself.id, user.name.as_str())
-                + lang.auth_action_move]
-            + rights(
-                lang,
-                user,
-                user.organization.id,
-                true,
-                user.organization.access,
-            );
+    let organization_line = H
+        + [H - "div.bbb" + "@" + organization_name + " [" + user.organization.id + "]"]
+        + [H - "button.bl.bbb.fut onclick=" - Call2("popMove", user.itself.id, user.name.as_str())
+            + lang.auth_action_move]
+        + rights(lang, user, user.organization.id, true, user.organization.access);
     fn print_group(lang: &Lang, user: &User, group: TokenItem, group_name: &Name) -> impl Html {
         H + [H - "div.bbb" + "@" + group_name + " [" + group.id + "]"]
             + [H - "button.bbb.bl.fut onclick="
@@ -328,11 +308,7 @@ fn render_admin_user_for_user(
     H + [H - "div.gsub.bbb.p0.mt"
         + user_line
         + organization_line
-        + (move || {
-            groups
-                .iter()
-                .map(|(g, name)| print_group(lang, user, *g, name))
-        })
+        + (move || groups.iter().map(|(g, name)| print_group(lang, user, *g, name)))
         + attach
         + ""]
 }
