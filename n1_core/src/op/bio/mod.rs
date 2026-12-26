@@ -3,7 +3,7 @@
 //! HURL test file: <https://github.com/HuguesGuilleus/n1/blob/main/n1_core/tests/bio.hurl>
 
 use bytes::Bytes;
-use n1_html::{H, Html, Q, js};
+use n1_html::{H, H2, Html, Q, js};
 use n1_tool::{DB, mime};
 use serde::{Deserialize, Serialize};
 
@@ -104,13 +104,13 @@ pub async fn generate_one_page(
                 + [H + || {
                     bio.content.split('\n').map(|line| match line.split_once(' ') {
                         None if line.starts_with("https://") => {
-                            (Some([H - "a.bl.mv href=" - Q(line) + line]), None)
+                            H2::new(Some([H - "a.bl.mv href=" - Q(line) + line]), None)
                         }
-                        Some((url, _)) if url.starts_with("me+https://") => (None, None),
+                        Some((url, _)) if url.starts_with("me+https://") => H2::new(None, None),
                         Some((url, text)) if url.starts_with("https://") => {
-                            (Some([H - "a.bl.mv href=" - Q(url) + text]), None)
+                            H2::new(Some([H - "a.bl.mv href=" - Q(url) + text]), None)
                         }
-                        _ => (None, Some([H - "p" + line])),
+                        _ => H2::new(None, Some([H - "p" + line])),
                     })
                 }]
                 + ""]

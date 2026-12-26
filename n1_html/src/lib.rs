@@ -1,12 +1,19 @@
 mod call;
 mod js;
 mod js_const;
+mod legacy;
+mod tuple;
 
 pub use call::*;
+pub use legacy::*;
+pub use tuple::*;
 
+/// Render the element into safe HTML.
 pub trait Html {
+    /// Append self in HTML format to the `buf`.
     fn render(&self, buf: &mut String);
 
+    /// Render element after `<!DOCTYPE html>`.
     fn render_page(&self) -> String {
         const DOCTYPE: &str = "<!DOCTYPE html>";
         let mut buf = String::with_capacity(DOCTYPE.len() + self.size());
@@ -124,41 +131,6 @@ impl<T: Html> Html for Option<T> {
     }
 }
 
-impl<T: Html> Html for &[T] {
-    fn render(&self, buf: &mut String) {
-        for item in *self {
-            item.render(buf);
-        }
-    }
-    fn size(&self) -> usize {
-        self.iter().map(|item| item.size()).sum()
-    }
-}
-impl<T: Html> Html for [T; 1] {
-    fn render(&self, buf: &mut String) {
-        self[0].render(buf);
-    }
-    fn size(&self) -> usize {
-        self[0].size()
-    }
-}
-
-impl Html for () {
-    fn render(&self, _: &mut String) {}
-    fn size(&self) -> usize {
-        0
-    }
-}
-impl<T0: Html, T1: Html> Html for (T0, T1) {
-    fn render(&self, buf: &mut String) {
-        self.0.render(buf);
-        self.1.render(buf);
-    }
-    fn size(&self) -> usize {
-        self.0.size() + self.1.size()
-    }
-}
-
 macro_rules! impl_nb {
     ($t:ty) => {
         impl Html for $t {
@@ -191,6 +163,7 @@ impl<F: Fn() -> I, I: Iterator<Item = U>, U: Html> Html for F {
     }
 }
 
+/// Custom implemementation closure.
 pub struct HtmlFn<F: Fn(&mut String)> {
     pub render_fn: F,
     pub len: usize,
@@ -205,156 +178,10 @@ impl<F: Fn(&mut String)> Html for HtmlFn<F> {
     }
 }
 
-/* HTML Node */
-
-#[derive(Debug)]
-pub struct HtmlZero {}
-
-pub const H: HtmlZero = HtmlZero {};
-
-impl Html for HtmlZero {
-    fn render(&self, _: &mut String) {}
-    fn size(&self) -> usize {
-        0
-    }
-}
-
-impl std::ops::Sub<&'static str> for HtmlZero {
-    type Output = HtmlNode<(), ()>;
-
-    fn sub(self, tag: &'static str) -> Self::Output {
-        Self::Output {
-            tag,
-            attr: (),
-            child: (),
-        }
-    }
-}
-
-impl<T: Html> std::ops::Add<T> for HtmlZero {
-    type Output = HtmlNode<(), T>;
-
-    fn add(self, rhs: T) -> Self::Output {
-        Self::Output {
-            tag: "",
-            attr: (),
-            child: rhs,
-        }
-    }
-}
-
-pub struct HtmlNode<A: Html, T: Html> {
-    tag: &'static str,
-    attr: A,
-    child: T,
-}
-
-impl<A: Html, T: Html, U: Html> std::ops::Sub<U> for HtmlNode<A, T> {
-    type Output = HtmlNode<(A, U), T>;
-
-    fn sub(self, rhs: U) -> Self::Output {
-        Self::Output {
-            tag: self.tag,
-            attr: (self.attr, rhs),
-            child: self.child,
-        }
-    }
-}
-
-impl<A: Html, T: Html, U: Html> std::ops::Add<U> for HtmlNode<A, T> {
-    type Output = HtmlNode<A, (T, U)>;
-
-    fn add(self, rhs: U) -> Self::Output {
-        Self::Output {
-            tag: self.tag,
-            attr: self.attr,
-            child: (self.child, rhs),
-        }
-    }
-}
-
-impl<A: Html, T: Html> Html for HtmlNode<A, T> {
-    fn render(&self, buf: &mut String) {
-        if self.tag == "" {
-            return self.child.render(buf);
-        }
-
-        let (tags, attr) = self
-            .tag
-            .split_at(self.tag.find(" ").unwrap_or(self.tag.len()));
-        let mut tags_iter = tags.split('.').peekable();
-        let tag = tags_iter.next().unwrap();
-
-        buf.push('<');
-        buf.push_str(tag);
-        if let Some(first_class) = tags_iter.next() {
-            if tags_iter.peek().is_some() {
-                buf.push_str(" class=\"");
-                buf.push_str(first_class);
-                for class in tags_iter {
-                    buf.push(' ');
-                    buf.push_str(class);
-                }
-                buf.push('"');
-            } else {
-                buf.push_str(" class=");
-                buf.push_str(first_class);
-            }
-        }
-        buf.push_str(attr);
-        if self.attr.size() > 0 {
-            self.attr.render(buf);
-        }
-        buf.push('>');
-
-        self.child.render(buf);
-
-        match tag {
-            // Source: https://html.spec.whatwg.org/multipage/syntax.html#elements-2
-            "area" | "base" | "br" | "col" | "embed" | "hr" | "img" | "input" | "link" | "meta"
-            | "source" | "track" | "wbr" => {}
-            "html" | "body" => {} // we chose to not close these tag
-            _ => {
-                buf.push_str("</");
-                buf.push_str(tag);
-                buf.push('>');
-            }
-        }
-    }
-    fn size(&self) -> usize {
-        self.tag.len() + "< class=\"\"></>".len() + self.attr.size() + self.child.size()
-    }
-}
-
-pub struct FnIterator<F, I, T>
-where
-    F: Fn() -> I,
-    I: Iterator<Item = T>,
-    T: Html,
-{
-    pub f: F,
-}
-impl<F, I, T> Html for FnIterator<F, I, T>
-where
-    F: Fn() -> I,
-    I: Iterator<Item = T>,
-    T: Html,
-{
-    fn render(&self, buf: &mut String) {
-        for v in (self.f)() {
-            v.render(buf);
-        }
-    }
-    fn size(&self) -> usize {
-        (self.f)().map(|v| v.size()).sum()
-    }
-}
-
 #[test]
 fn html_test() {
     assert_eq!(
-        [H - "html" + [H - "title.c" + r#""Fran & Freddie's Diner" <tasty@example.com>"#]]
-            .render_page(),
+        ("html", ("title.c", r#""Fran & Freddie's Diner" <tasty@example.com>"#)).render_page(),
         "<!DOCTYPE html><html><title class=c>&#34;Fran &amp; Freddie&#39;s Diner&#34; &lt;tasty@example.com&gt;</title>"
     )
 }
@@ -438,6 +265,7 @@ impl Html for J<DirectHTML<'static>> {
 macro_rules! impl_j_nb {
     ($t:ty) => {
         impl Html for J<$t> {
+            /// Render in decimal.
             fn render(&self, buf: &mut String) {
                 use std::fmt::Write;
                 write!(buf, "{}", self.0).unwrap();

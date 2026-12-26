@@ -1,6 +1,6 @@
 //! Common components for the web interface.
 
-use n1_html::{DirectHTML, H, Html, js, js_const};
+use n1_html::{js, js_const, DirectHTML, Html, H};
 
 use super::Lang;
 
@@ -54,7 +54,7 @@ pub const LOGIN_JS_CONNECTED: DirectHTML = js_const! {
 };
 
 /// Define `F` a JS function to handle request promise.
-/// Define it within a constant declaration.
+/// Define it within a constant declaration block.
 pub fn fetcher_js(lang: &'static Lang) -> impl Html {
     js! {
         F = (p, o, B) => (

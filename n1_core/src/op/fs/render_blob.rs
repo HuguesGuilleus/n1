@@ -1,4 +1,4 @@
-use n1_html::{H, Html, Q, js};
+use n1_html::{Html, Q, js};
 use n1_tool::{Chunk, chuncks_len};
 
 use crate::op::compo::LOGIN_JS_CONNECTED;
@@ -25,48 +25,58 @@ pub async fn fs_render_blob(
     let name = path.last().map(|(_, name)| *name).unwrap_or_default();
 
     let lang = r.common.lang;
-    let page = [H - "html lang=" - lang.code
-        + [H - "head" + front::HEAD + [H - "title" + &path_str]]
-        + [H - "body"
-            + compo::goto_main(lang)
-            + [H - "header.fh.gap"
-                + [H - "h1.fh.gap" + [H - "div.bl" + "@" + owner.name()]]
-                + (|| {
+
+    let page = (
+        ("html lang=", lang.code),
+        ("head", front::HEAD, ("title", &path_str)),
+        (
+            "body",
+            compo::goto_main(lang),
+            (
+                "header.fh.gap",
+                ("h1.fh.gap", ("div.bl", "@", owner.name())),
+                || {
                     path.iter().map(|(id, name)| {
-                        [H - "a.bl href="
-                            - EntityAndObjectNullDTO {
-                                owner: r.dto.owner,
-                                object: *id,
-                            }
-                            + *name
-                            + (r.dto.object != *id).then(|| "/")]
+                        (
+                            (
+                                "a.bl href=",
+                                EntityAndObjectNullDTO { owner: r.dto.owner, object: *id },
+                            ),
+                            *name,
+                            (r.dto.object != *id).then(|| "/"),
+                        )
                     })
-                })
-                + compo::header_menu_logged(lang)
-                + ""]
-            + ""]
-        + [H - "main id=main"
-            + [H - "div id=out"]
-            + [H - "div.fh.gap.mv"
-                + [H - "button.bl onclick=rm()" + lang.common_remove]
-                + [H - "label.act.bl for=filesInput" + lang.fs_upload]
-                + [
-                    H - "input type=file id=filesInput hidden oninput=upload(filesInput.files[0])",
-                ]
-                + [H - "a.bl href=/;fs.direct.get/"
-                    - EntityAndObjectDTO {
-                        owner: r.dto.owner,
-                        object: r.dto.object,
-                    }
-                    - " download="
-                    - Q(name)
-                    + lang.common_download]
-                + ""]
-            + [H - "div" + lang.fs_size + chuncks_len(chunks) + "B"]
-            + ""]
-        + [H - "script"
-            + LOGIN_JS_CONNECTED
-            + js! {
+                },
+                compo::header_menu_logged(lang),
+            ),
+            (
+                "main id=main",
+                ("div id=out", ""),
+                (
+                    "div.fh.gap.mv",
+                    ("button.bl onclick=rm()", lang.common_remove),
+                    ("label.act.bl for=filesInput", lang.fs_upload),
+                    (
+                        "input type=file id=filesInput hidden oninput=upload(filesInput.files[0])",
+                        "",
+                    ),
+                    (
+                        (
+                            "a.bl href=",
+                            EntityAndObjectDTO { owner: r.dto.owner, object: r.dto.object },
+                            " download=",
+                            Q(name),
+                        ),
+                        lang.common_download,
+                    ),
+                ),
+                ("div", lang.fs_size, chuncks_len(chunks), "B"),
+            ),
+        ),
+        (
+            "script",
+            LOGIN_JS_CONNECTED,
+            js! {
                 const
                 {html compo::fetcher_js(lang)},
                 rm = _ => F(fetch("/:fs.direct.rm", {
@@ -82,9 +92,10 @@ pub async fn fs_render_blob(
                         body: file,
                     }), out, 1)
                 };
-            }]
-        + ""]
-    .render_page();
+            },
+        ),
+    )
+        .render_page();
 
     Ok(page)
 }
