@@ -49,6 +49,18 @@ pub async fn init_dev(db: &impl DB, common: Arc<Common>) -> Result<()> {
         eve.set_password(db, "56").await.unwrap();
         entities_map.insert(101, Entity::User(eve));
 
+        let mut eva = User {
+            itself: TokenItem { id: 102, access: 0 },
+            name: Name::from_str("eva").unwrap(),
+            password_key: [0u8; 64],
+            password_hash: [0u8; 32],
+            is_admin: false,
+            organization: TokenItem { id: 1, access: 0 },
+            groups: [TokenItem::default(); Token::EXTERNAL_LEN],
+        };
+        eva.set_password(db, "89").await.unwrap();
+        entities_map.insert(102, Entity::User(eva));
+
         entities_map.insert(
             201,
             Entity::Group(Group {

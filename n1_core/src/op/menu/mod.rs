@@ -99,6 +99,7 @@ pub async fn menu_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                             "div.fh.gap",
                             ("a.bl href=_home", lang.common_home),
                             ("a.bl href=_auth_admin", lang.auth_admin_administrators),
+                            ("a.bl href=_auth_group", lang.auth_admin_groups),
                             ("a.bl href=_auth_user", lang.auth_admin_users),
                             ("a.bl href=_auth_organization", lang.auth_admin_organization),
                         ),

@@ -144,9 +144,8 @@ pub async fn auth_user_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
                 })
                 + ""]
             + [H - "div.fh.mt"
-                + [
-                    H - "button.bl type=submit id=formGroupAddSubmit" + lang.auth_action_add_group
-                ]]
+                + [H - "button.bl type=submit id=formGroupAddSubmit"
+                    + lang.auth_action_add_to_group]]
             + ""]
         + [H - "div.act.bb popover id=formGroupRm"
             + [H - "div" + "@" + [H - "span id=formGroupRmName"]]
@@ -303,7 +302,7 @@ fn render_admin_user_for_user(
     let attach = H
         + [H - "button.bbb.bl.fut style='grid-column:5/7' onclick="
             - Call2("popGroupAdd", user.itself.id, user.name.as_str())
-            + lang.auth_action_add_group]
+            + lang.auth_action_add_to_group]
         + [H - "div.bbb.blank style='grid-column:7/-1'" + "\u{00A0}"];
     H + [H - "div.gsub.bbb.p0.mt"
         + user_line

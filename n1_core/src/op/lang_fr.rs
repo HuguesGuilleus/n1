@@ -29,7 +29,7 @@ pub const LANG_FR: Lang = Lang {
     auth_action_add_user_label: DirectHTML(
         "Nom du nouvel utilisateur (minuscules, tirets et chiffres)",
     ),
-    auth_action_add_group: DirectHTML("Ajouter à un groupe"),
+    auth_action_add_to_group: DirectHTML("Ajouter à un groupe"),
     auth_action_user_group_rm: DirectHTML("Quitter"),
     auth_action_user_group_rm_label: DirectHTML("Quitter le groupe\u{00A0}:"),
     auth_action_move: DirectHTML("Transférer"),
@@ -52,6 +52,7 @@ pub const LANG_FR: Lang = Lang {
     auth_admin_organization: DirectHTML("Gérer les organisations"),
     auth_admin_toogle: DirectHTML("Changer"),
     auth_admin_users: DirectHTML("Gérer les utilisateurs"),
+    auth_group_new: DirectHTML("Créer un nouveau groupe"),
     auth_linked_entity: DirectHTML("Entité liée"),
     auth_org_new: DirectHTML("Nouvelle organisation"),
     auth_org_notice: DirectHTML("Modifier la notice"),

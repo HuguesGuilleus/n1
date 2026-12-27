@@ -49,7 +49,7 @@ pub struct Lang {
     /// Add the user to a group, and indicate naming rules.
     pub auth_action_add_user_label: DirectHTML<'static>,
     /// Add the user to a group.
-    pub auth_action_add_group: DirectHTML<'static>,
+    pub auth_action_add_to_group: DirectHTML<'static>,
     /// Exit to a group button text.
     pub auth_action_user_group_rm: DirectHTML<'static>,
     /// Exit user to a group label text.
@@ -82,6 +82,8 @@ pub struct Lang {
     pub auth_admin_organization: DirectHTML<'static>,
     /// Title to manage users.
     pub auth_admin_users: DirectHTML<'static>,
+    /// Create a new group.
+    pub auth_group_new: DirectHTML<'static>,
     /// Linked entity (group or organization) label.
     pub auth_linked_entity: DirectHTML<'static>,
     /// Create a new organization.

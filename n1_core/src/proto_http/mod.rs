@@ -53,6 +53,7 @@ where
                 // Render HTML
                 "_" => with_url(s, r, op::menu::menu_render).await,
                 "_auth_admin" => with_url(s, r, op::auth_admin_render).await,
+                "_auth_group" => with_url(s, r, op::auth_group_render).await,
                 "_auth_organization" => with_url(s, r, op::auth_organization_render).await,
                 "_auth_user" => with_url(s, r, op::auth::auth_user_render).await,
                 "_auth_login" => with_url(s, r, op::auth::login::login_console).await,
