@@ -16,14 +16,14 @@ pub async fn fn_render(db: &impl DB, r: OpRequest<EntityAndObjectNullDTO>) -> Re
         type_name: "fs-entry",
     })? {
         Entry::Directory { children, .. } => fs_render_index(r, &fs, children).await,
-        Entry::File { parent, chunks } => {
+        Entry::File { chunks, .. } => {
             if MAX_APP <= chuncks_len(chunks) {
                 return fs_render_blob(r, &fs, &chunks[..]).await;
             }
 
             let data = read_all_chunks(db, r.dto.owner, chunks).await?;
             if let Ok(text) = String::from_utf8(data) {
-                fs_render_text(r, &fs, *parent, text).await
+                fs_render_text(r, &fs, text).await
             } else {
                 fs_render_blob(r, &fs, &chunks[..]).await
             }

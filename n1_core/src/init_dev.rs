@@ -144,7 +144,6 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
     )
     .await
     .unwrap();
-
     fs_direct_set(
         db,
         OpRequest {
@@ -152,8 +151,29 @@ async fn init_sarah_data(db: &impl DB, common: Arc<Common>) {
             token: token.clone(),
             dto: EntityAndObjectDTO { owner: uid, object: hello_id },
         },
+        &b"Hello\nWorld\n!\n"[..],
+    )
+    .await
+    .unwrap();
+
+    let blob_id = fs_direct_mkfile(
+        db,
+        OpRequest {
+            common: common.clone(),
+            token: token.clone(),
+            dto: MakeDTO { owner: uid, path: "dir/sub/blob.bin".to_string() },
+        },
+    )
+    .await
+    .unwrap();
+    fs_direct_set(
+        db,
+        OpRequest {
+            common: common.clone(),
+            token: token.clone(),
+            dto: EntityAndObjectDTO { owner: uid, object: blob_id },
+        },
         &[0xFF, 0xA0][..],
-        // &b"\u{00FF}Hello World\r\n"[..],
     )
     .await
     .unwrap();

@@ -34,8 +34,7 @@ pub async fn fs_render_blob(
                 compo::goto_main(lang),
                 (
                     "header.fh.gap",
-                    ("h1.fh.gap", ("div.bl", "@", owner.name())),
-                    || {
+                    ("h1.fh.gap", ("div.bl", "@", owner.name()), || {
                         path.iter().map(|(id, name)| {
                             (
                                 (
@@ -46,19 +45,19 @@ pub async fn fs_render_blob(
                                 (r.dto.object != *id).then(|| "/"),
                             )
                         })
-                    },
+                    }),
                     compo::header_menu_logged(lang),
                 ),
                 (
                     "main id=main",
-                    ("div id=out", ""),
+                    ("div id=out", ()),
                     (
                         "div.fh.gap.mv",
                         ("button.bl onclick=rm()", lang.common_remove),
-                        ("label.act.bl for=filesInput", lang.fs_upload),
+                        ("label.act.bl for=fileInput", lang.fs_upload),
                         (
-                            "input type=file id=filesInput hidden oninput=upload(filesInput.files[0])",
-                            "",
+                            "input type=file id=fileInput hidden oninput=upload(fileInput.files[0])",
+                            (),
                         ),
                         (
                             (

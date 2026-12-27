@@ -60,6 +60,8 @@ pub const LOGIN_JS_CONNECTED: DirectHTML = js_const! {
 
 /// Define `F` a JS function to handle request promise.
 /// Define it within a constant declaration block.
+///
+/// Can use [`REFRESH_JS`].
 pub fn fetcher_js(lang: &'static Lang) -> impl Html {
     js! {
         F = (p, o, B) => (
