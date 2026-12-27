@@ -100,6 +100,13 @@ pub const LANG_FR: Lang = Lang {
     logout_title: DirectHTML("Déconnexion"),
     logout_info: DirectHTML("Vous avez été déconnecté."),
 
+    menu_legend_anchor: DirectHTML("Lien"),
+    menu_legend_action: DirectHTML("Action"),
+    menu_legend_pop: DirectHTML("Popup"),
+    menu_legend_pop_desc: DirectHTML(
+        "Formulaire popup. Cliquez n'importe où à l'extérieur pour le fermer.",
+    ),
+
     wiki: DirectHTML("Wiki"),
     wiki_edit_article: DirectHTML("Modification d'un article"),
     wiki_new_article_button: DirectHTML("Ajouter un nouvel article"),

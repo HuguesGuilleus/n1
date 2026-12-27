@@ -90,6 +90,11 @@ pub const LANG_EN: Lang = Lang {
     logout_title: DirectHTML("Logout"),
     logout_info: DirectHTML("You have been logged out."),
 
+    menu_legend_anchor: DirectHTML("Link"),
+    menu_legend_action: DirectHTML("Action"),
+    menu_legend_pop: DirectHTML("Popup"),
+    menu_legend_pop_desc: DirectHTML("Popup form. Click anywhere outside to close it."),
+
     wiki: DirectHTML("Wiki"),
     wiki_new_article: DirectHTML("New article"),
     wiki_edit_article: DirectHTML("Edit article"),

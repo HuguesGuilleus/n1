@@ -156,6 +156,15 @@ pub struct Lang {
     /// Tell the user they have been logged out.
     pub logout_info: DirectHTML<'static>,
 
+    /// Label text for the menu legend.
+    pub menu_legend_anchor: DirectHTML<'static>,
+    /// Label text for the menu settings link.
+    pub menu_legend_action: DirectHTML<'static>,
+    /// Label text for the menu pop-up.
+    pub menu_legend_pop: DirectHTML<'static>,
+    /// Description text for the menu pop-up.
+    pub menu_legend_pop_desc: DirectHTML<'static>,
+
     /// Title for wiki.
     pub wiki: DirectHTML<'static>,
     /// Add a new page title text.
