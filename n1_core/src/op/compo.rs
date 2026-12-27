@@ -1,6 +1,6 @@
 //! Common components for the web interface.
 
-use n1_html::{js, js_const, DirectHTML, Html, H};
+use n1_html::{DirectHTML, H, Html, js, js_const};
 
 use super::Lang;
 
@@ -23,6 +23,11 @@ pub fn header_menu(lang: &Lang) -> impl Html {
 pub fn header_menu_logged(lang: &Lang) -> impl Html {
     [H + [H - "a.bl.mlauto href=/_auth_logout" + lang.logout_title]
         + [H - "a.bl.needAuth href=/_" + lang.common_menu]]
+}
+
+/// Create the refresh anchor.
+pub fn refresh(lang: &Lang) -> impl Html {
+    ("a id=refresh href=''", lang.common_refresh)
 }
 
 /// Add link to home page for the public page footer.
@@ -58,6 +63,8 @@ pub const LOGIN_JS_CONNECTED: DirectHTML = js_const! {
 pub fn fetcher_js(lang: &'static Lang) -> impl Html {
     js! {
         F = (p, o, B) => (
+            typeof refreshSet === "undefined" ? (refreshSet = _ => {}) : 0,
+            refreshSet(1),
             o.innerText = {extern lang.js_waiting},
             p.then(async r => {
                 if (r.ok) return o.innerText = {extern lang.js_ok}, B ? r.blob() : r.json();
@@ -65,7 +72,7 @@ pub fn fetcher_js(lang: &'static Lang) -> impl Html {
             }).catch(e => {
                 o.innerText = {extern lang.js_error} + e;
                 throw e;
-            })
+            }).finally(_ => refreshSet(-1))
         )
     }
 }

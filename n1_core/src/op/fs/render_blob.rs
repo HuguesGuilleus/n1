@@ -62,13 +62,14 @@ pub async fn fs_render_blob(
                         ),
                         (
                             (
-                                "a.bl href=",
+                                "a.bl href=/;fs.direct.get/",
                                 EntityAndObjectDTO { owner: r.dto.owner, object: r.dto.object },
                                 " download=",
                                 Q(name),
                             ),
                             lang.common_download,
                         ),
+                        compo::refresh(lang),
                     ),
                     ("div", lang.fs_size, chuncks_len(chunks), "B"),
                 ),
@@ -79,6 +80,7 @@ pub async fn fs_render_blob(
                 js! {
                     const
                     {html compo::fetcher_js(lang)},
+                    {html compo::REFRESH_JS},
                     rm = _ => F(fetch("/:fs.direct.rm", {
                         method: "PUT",
                         body: JSON.stringify({
