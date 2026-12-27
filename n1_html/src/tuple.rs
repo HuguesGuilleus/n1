@@ -45,7 +45,9 @@ pub trait Markup {
 impl Markup for &'static str {
     fn open(&self, buf: &mut String) -> &'static str {
         let tag = tag_open(self, buf);
-        buf.push('>');
+        if tag != "" {
+            buf.push('>');
+        }
         tag
     }
     fn markup_size(&self) -> usize {
@@ -54,20 +56,22 @@ impl Markup for &'static str {
 }
 
 macro_rules! markup_tuple {
-	[  ( $($n:tt)* ) $($t:ident)* ] => {
-		/// Same format [`&static str`] but write atribute 1... in the markup.
-		impl<$($t:$crate::Html),*> Markup for (&'static str $(, $t)*) {
-			fn open(&self, buf: &mut String) -> &'static str {
-				let tag = tag_open(self.0, buf);
-				$( self.$n.render(buf); )*
-				buf.push('>');
-				tag
-			}
-			fn markup_size(&self) -> usize {
-				self.0.len() * 2 + " class=\"\" ".len()
-				$(+ self.$n.size( ) )*
-			}
-		}
+    [  ( $($n:tt)* ) $($t:ident)* ] => {
+        /// Same format [`&static str`] but write atribute 1... in the markup.
+        impl<$($t:$crate::Html),*> Markup for (&'static str $(, $t)*) {
+            fn open(&self, buf: &mut String) -> &'static str {
+                let tag = tag_open(self.0, buf);
+                $( self.$n.render(buf); )*
+                if tag != "" {
+                    buf.push('>');
+                }
+                tag
+            }
+            fn markup_size(&self) -> usize {
+                self.0.len() * 2 + "< class=\"\">".len()
+                $(+ self.$n.size() )*
+            }
+        }
 	};
 }
 markup_tuple!((1) T1);
@@ -119,6 +123,7 @@ pub fn tag_open(tag: &'static str, buf: &mut String) -> &'static str {
 
 pub fn tag_close(tag: &'static str, buf: &mut String) {
     match tag {
+        "" => {}
         // Source: https://html.spec.whatwg.org/multipage/syntax.html#elements-2
         "area" | "base" | "br" | "col" | "embed" | "hr" | "img" | "input" | "link" | "meta"
         | "source" | "track" | "wbr" => {}
