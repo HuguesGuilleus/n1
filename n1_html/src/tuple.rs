@@ -88,6 +88,10 @@ markup_tuple!((1 2 3 4 5 6 7 8 9 10 11 12 13 14 15) T1 T2 T3 T4 T5 T6 T7 T8 T9 T
 markup_tuple!((1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16) T1 T2 T3 T4 T5 T6 T7 T8 T9 T10 T11 T12 T13 T14 T15 T16);
 
 pub fn tag_open(tag: &'static str, buf: &mut String) -> &'static str {
+    if tag == "" {
+        return "";
+    }
+
     let (tags, attr) = tag.split_at(tag.find(" ").unwrap_or(tag.len()));
     let mut tags_iter = tags.split('.').peekable();
     let tag = tags_iter.next().unwrap();

@@ -62,9 +62,11 @@ macro_rules! js {
     [$($v:tt)*] => {
         $crate::HtmlFn {
             render_fn: |buf: &mut String| {
+                use $crate::Html;
                 $( $crate::js_render!(buf $v) ; )*
             },
             len: {
+                use $crate::Html;
                 0 $(+ $crate::js_size!($v) )*
             },
         }

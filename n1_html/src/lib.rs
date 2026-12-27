@@ -299,3 +299,23 @@ impl<T: Html> Html for AssertHtml<T> {
         self.0.size()
     }
 }
+
+// A type fot the [`HTML`] constants.
+pub struct HTMLType();
+
+/// A const with usage:
+/// ```
+/// let page = HTML << ("html lang=en", ("title", "an example ", 42))
+/// ```
+pub const HTML: HTMLType = HTMLType();
+
+impl<T: Html> std::ops::Shl<T> for HTMLType {
+    type Output = String;
+    /// Render the HTML with doctype.
+    fn shl(self, rhs: T) -> String {
+        let mut buf = String::with_capacity(rhs.size());
+        buf.push_str("<!DOCTYPE html>");
+        rhs.render(&mut buf);
+        buf
+    }
+}
