@@ -165,6 +165,8 @@ pub async fn auth_org_edit_defaultaccess(
 }
 
 pub async fn auth_org_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
+    r.token.check_isadmin()?;
+
     let mut entities = r.common.entities.write().await;
 
     for entity in get_org(&entities, &r.token, r.dto)?.entities.clone() {

@@ -180,10 +180,11 @@ impl<F: Fn(&mut String)> Html for HtmlFn<F> {
 
 #[test]
 fn html_test() {
+    let page = HTML << ("html", ("title.c", r#""Fran & Freddie's Diner" <tasty@example.com>"#));
     assert_eq!(
-        ("html", ("title.c", r#""Fran & Freddie's Diner" <tasty@example.com>"#)).render_page(),
+        page,
         "<!DOCTYPE html><html><title class=c>&#34;Fran &amp; Freddie&#39;s Diner&#34; &lt;tasty@example.com&gt;</title>"
-    )
+    );
 }
 
 /// Add quote and escape content.
@@ -305,7 +306,8 @@ pub struct HTMLType();
 
 /// A const with usage:
 /// ```
-/// let page = HTML << ("html lang=en", ("title", "an example ", 42))
+/// use n1_html::HTML;
+/// let page = HTML << ("html lang=en", ("title", "an example ", 42));
 /// ```
 pub const HTML: HTMLType = HTMLType();
 
