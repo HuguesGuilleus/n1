@@ -3,7 +3,7 @@ use n1_html::DirectHTML;
 use super::Lang;
 
 pub const LANG_FR: Lang = Lang {
-    code: "fr",
+    code: DirectHTML("fr"),
 
     common_administor: DirectHTML("Administrateur"),
     common_cancel: DirectHTML("Annuler"),
@@ -65,13 +65,9 @@ pub const LANG_FR: Lang = Lang {
 
     bio: DirectHTML("Bio"),
     bio_edit_page: DirectHTML("Modifier la page de bio de @"),
-    bio_edit_format_info: &[
-        DirectHTML("Chaque ligne est analysée séparément\u{202F}:"),
-        DirectHTML("- comme un lien (commençant par l'URL)\u{00A0};"),
-        DirectHTML("- comme un lien de réseau social commençant par 'me+https://'\u{00A0};"),
-        DirectHTML("- comme un simple paragraphe\u{00A0};"),
-        DirectHTML("Si le contenu de la bio est vide, aucune page n'est générée."),
-    ],
+    bio_edit_format_info: DirectHTML(
+        "Chaque ligne est analysée séparément\u{202F}: - comme un lien (commençant par l'URL)\u{00A0}; - comme un lien de réseau social commençant par 'me+https://'\u{00A0}; - comme un simple paragraphe\u{00A0}; Si le contenu de la bio est vide, aucune page n'est générée.",
+    ),
 
     fs: DirectHTML("Fichiers"),
     fs_directory: DirectHTML("Répertoire"),
@@ -96,7 +92,7 @@ pub const LANG_FR: Lang = Lang {
     login_title: DirectHTML("Connexion"),
     login_username: DirectHTML("Compte ou pseudo"),
     login_password: DirectHTML("Mot de passe"),
-    login_send: "Se connecter",
+    login_send: DirectHTML("Se connecter"),
 
     logout_title: DirectHTML("Déconnexion"),
     logout_info: DirectHTML("Vous avez été déconnecté."),

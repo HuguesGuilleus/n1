@@ -1,190 +1,121 @@
 use n1_html::DirectHTML;
 
-/// All language translations.
-pub struct Lang {
-    /// The language code, used in HTML root lang attribute.
-    pub code: &'static str,
+macro_rules! lang_item {
+    ($( $name:ident = $english:literal / $help:literal , )*) => {
+        /// All language translation
+        pub struct Lang {
+            $(
+                #[doc = concat!($help, " // In english: `", $english,"`")]
+                pub $name: DirectHTML<'static>,
+            )*
+        }
 
-    /// Slug of administrator.
-    pub common_administor: DirectHTML<'static>,
-    /// Cancel an operation
-    pub common_cancel: DirectHTML<'static>,
-    /// Help text of download button.
-    pub common_download: DirectHTML<'static>,
-    /// Edit the page button text.
-    pub common_edit: DirectHTML<'static>,
-    /// Anchor to the main block.
-    pub common_gotomain: DirectHTML<'static>,
-    /// Home anchor text.
-    pub common_home: DirectHTML<'static>,
-    /// Last edit label text.
-    pub common_lastedit: DirectHTML<'static>,
-    /// Save anchor text.
-    pub common_menu: DirectHTML<'static>,
-    /// Create a new item button text.
-    pub common_new: DirectHTML<'static>,
-    /// Boolean false label.
-    pub common_no: DirectHTML<'static>,
-    /// None permission label.
-    pub common_none: DirectHTML<'static>,
-    /// Read permission label.
-    pub common_read: DirectHTML<'static>,
-    /// Refresh anchor text.
-    pub common_refresh: DirectHTML<'static>,
-    /// renam a item button text.
-    pub common_rename: DirectHTML<'static>,
-    /// Remove button text.
-    pub common_remove: DirectHTML<'static>,
-    /// Confirmation message before removing an item.
-    pub common_remove_confirm: DirectHTML<'static>,
-    /// Save button text.
-    pub common_save: DirectHTML<'static>,
-    /// Write permission label.
-    pub common_write: DirectHTML<'static>,
-    /// Boolean true label.
-    pub common_yes: DirectHTML<'static>,
+        pub const LANG_EN: Lang = Lang {
+            $(
+                $name: DirectHTML($english),
+            )*
+        };
+    };
+}
 
-    /// Add the user to a group.
-    pub auth_action_add_user: DirectHTML<'static>,
-    /// Add the user to a group, and indicate naming rules.
-    pub auth_action_add_user_label: DirectHTML<'static>,
-    /// Add the user to a group.
-    pub auth_action_add_to_group: DirectHTML<'static>,
-    /// Exit to a group button text.
-    pub auth_action_user_group_rm: DirectHTML<'static>,
-    /// Exit user to a group label text.
-    pub auth_action_user_group_rm_label: DirectHTML<'static>,
-    /// Move to another organization button text.
-    pub auth_action_move: DirectHTML<'static>,
-    /// Move to another organization label text.
-    pub auth_action_move_label: DirectHTML<'static>,
-    /// Reinit password button text.
-    pub auth_action_password_button: DirectHTML<'static>,
-    /// Description of the reinit password action.
-    pub auth_action_password_desc: DirectHTML<'static>,
-    /// Reinit password long long text (display in title attribute).
-    pub auth_action_password_long: DirectHTML<'static>,
-    /// Reinit password button short text.
-    pub auth_action_password_short: DirectHTML<'static>,
-    /// Rename button text.
-    pub auth_action_set_name: DirectHTML<'static>,
-    /// Text to describe name rules.
-    pub auth_action_set_name_label: DirectHTML<'static>,
-    /// Title to manage administrators.
-    pub auth_admin_administrators: DirectHTML<'static>,
-    /// Indicate if the user is an administrator.
-    pub auth_admin_isadmin: DirectHTML<'static>,
-    /// Toggle administrator status button.
-    pub auth_admin_toogle: DirectHTML<'static>,
-    /// Title to manage groups.
-    pub auth_admin_groups: DirectHTML<'static>,
-    /// Title to manage organizations.
-    pub auth_admin_organization: DirectHTML<'static>,
-    /// Title to manage users.
-    pub auth_admin_users: DirectHTML<'static>,
-    /// Create a new group.
-    pub auth_group_new: DirectHTML<'static>,
-    /// Linked entity (group or organization) label.
-    pub auth_linked_entity: DirectHTML<'static>,
-    /// Create a new organization.
-    pub auth_org_new: DirectHTML<'static>,
-    /// Edit the notice button message.
-    pub auth_org_notice: DirectHTML<'static>,
-    /// Can access to bio.
-    pub auth_rights_bio: DirectHTML<'static>,
-    /// Can access to file system.
-    pub auth_rights_fs: DirectHTML<'static>,
-    /// The user is an administrator of one organization.
-    pub auth_rights_orgadmin: DirectHTML<'static>,
-    /// Can access to wiki.
-    pub auth_rights_wiki: DirectHTML<'static>,
+lang_item! {
+    code = "en" / "The language code, used in HTML root lang attribute",
 
-    /// Is global administrator label.
-    pub auth_user_isadmin: DirectHTML<'static>,
-    /// Name of the users.
-    pub auth_user_name: DirectHTML<'static>,
+    common_administor = "Administrator" / "Slug of administrator",
+    common_cancel = "Cancel" / "Cancel an operation",
+    common_download = "Download" / "Help text of download button.",
+    common_edit = "Edit" / "Edit the page button text.",
+    common_gotomain = "Go to main" / "Anchor to the main block.",
+    common_home = "Home" / "Home anchor text.",
+    common_lastedit = "Last edit" / "Last edit label text.",
+    common_menu = "Menu" / "Save anchor text.",
+    common_new = "New" / "Create a new item button text.",
+    common_no = "No" / "Boolean false label.",
+    common_none = "None" / "None permission label.",
+    common_read = "Read" / "Read permission label.",
+    common_refresh = "Refresh" / "Refresh anchor text.",
+    common_rename = "Rename" / "renam a item button text.",
+    common_remove = "Remove" / "Remove button text.",
+    common_remove_confirm = "Are you sure you want to remove this item?" / "Confirmation message before removing an item.",
+    common_save = "Save" / "Save button text.",
+    common_write = "Write" / "Write permission label.",
+    common_yes = "Yes" / "Boolean true label.",
 
-    /// Bio console name.
-    pub bio: DirectHTML<'static>,
-    /// Edit bio page title text.
-    pub bio_edit_page: DirectHTML<'static>,
-    /// Instruction of the bio text format.
-    pub bio_edit_format_info: &'static [DirectHTML<'static>],
+    auth_action_add_user = "Add user" / "Add the user to a group.",
+    auth_action_add_user_label = "Add user" / "Add the user to a group, and indicate naming rules.",
+    auth_action_add_to_group = "Add to group" / "Add the user to a group.",
+    auth_action_user_group_rm = "Remove from group" / "Exit to a group button text.",
+    auth_action_user_group_rm_label = "Remove user from group" / "Exit user to a group label text.",
+    auth_action_move = "Move" / "Move to another organization button text.",
+    auth_action_move_label = "Move to organization" / "Move to another organization label text.",
+    auth_action_password_button = "Reset password" / "Reinit password button text.",
+    auth_action_password_desc = "Reset the user's password." / "Description of the reinit password action.",
+    auth_action_password_long = "Reset user password" / "Reinit password long long text (display in title attribute).",
+    auth_action_password_short = "Reset password" / "Reinit password button short text.",
+    auth_action_set_name = "Rename" / "Rename button text.",
+    auth_action_set_name_label = "New name" / "Text to describe name rules.",
+    auth_admin_administrators = "Administrators" / "Title to manage administrators.",
+    auth_admin_isadmin = "Is administrator" / "Indicate if the user is an administrator.",
+    auth_admin_toogle = "Toggle administrator" / "Toggle administrator status button.",
+    auth_admin_groups = "Groups" / "Title to manage groups.",
+    auth_admin_organization = "Organizations" / "Title to manage organizations.",
+    auth_admin_users = "Users" / "Title to manage users.",
+    auth_group_new = "New group" / "Create a new group.",
+    auth_linked_entity = "Linked entity" / "Linked entity (group or organization) label.",
+    auth_org_new = "New organization" / "Create a new organization.",
+    auth_org_notice = "Edit notice" / "Edit the notice button message.",
+    auth_rights_bio = "Bio" / "Can access to bio.",
+    auth_rights_fs = "File system" / "Can access to file system.",
+    auth_rights_orgadmin = "Organization administrator" / "The user is an administrator of one organization.",
+    auth_rights_wiki = "Wiki" / "Can access to wiki.",
 
-    /// File system name.
-    pub fs: DirectHTML<'static>,
-    /// Title for directory.
-    pub fs_directory: DirectHTML<'static>,
-    /// Help text to move an entry.
-    pub fs_move: DirectHTML<'static>,
-    /// Create a new directory.
-    pub fs_new_directory: DirectHTML<'static>,
-    /// Help text to remove an entry.
-    pub fs_remove: DirectHTML<'static>,
-    /// Size of a regular file
-    pub fs_size: DirectHTML<'static>,
-    /// Label text to upload a file.
-    pub fs_upload: DirectHTML<'static>,
+    auth_user_isadmin = "Global administrator" / "Is global administrator label.",
+    auth_user_name = "Username" / "Name of the users.",
 
-    /// Home anchor.
-    pub home: DirectHTML<'static>,
-    /// Home console title.
-    pub home_title: DirectHTML<'static>,
-    /// Label edit the home title.
-    pub home_edit_title: DirectHTML<'static>,
-    /// Label edit the home dscription.
-    pub home_edit_description: DirectHTML<'static>,
-    /// Label edit the page content.
-    pub home_page_content: DirectHTML<'static>,
+    bio = "Bio" / "Bio console name.",
+    bio_edit_page = "Edit bio" / "Edit bio page title text.",
+    bio_edit_format_info = "Each line is analyzed separately: - as a link (starting with the URL); - as a social network link starting with 'me+https://'; - as a simple paragraph; If the bio content is empty, no page are generated." / "Instruction of the bio text format.",
 
-    /// Message to display when response successful.
-    pub js_ok: DirectHTML<'static>,
-    /// Message to display when an error occurs.
-    pub js_error: DirectHTML<'static>,
-    /// Message to display while waiting for a response.
-    pub js_waiting: DirectHTML<'static>,
+    fs = "File system" / "File system name.",
+    fs_directory = "Directory" / "Title for directory.",
+    fs_move = "Move" / "Help text to move an entry.",
+    fs_new_directory = "New directory" / "Create a new directory.",
+    fs_remove = "Remove" / "Help text to remove an entry.",
+    fs_size = "Size" / "Size of a regular file",
+    fs_upload = "Upload" / "Label text to upload a file.",
 
-    /// Title for login page.
-    pub login_title: DirectHTML<'static>,
-    /// Account name label text.
-    pub login_username: DirectHTML<'static>,
-    /// Account password label text.
-    pub login_password: DirectHTML<'static>,
-    /// Login send button text.
-    pub login_send: &'static str,
+    home = "Home" / "Home anchor.",
+    home_title = "Home" / "Home console title.",
+    home_edit_title = "Title" / "Label edit the home title.",
+    home_edit_description = "Description" / "Label edit the home dscription.",
+    home_page_content = "Content" / "Label edit the page content.",
 
-    /// Title for logout page.
-    pub logout_title: DirectHTML<'static>,
-    /// Tell the user they have been logged out.
-    pub logout_info: DirectHTML<'static>,
+    js_ok = "OK" / "Message to display when response successful.",
+    js_error = "Error" / "Message to display when an error occurs.",
+    js_waiting = "Waiting..." / "Message to display while waiting for a response.",
 
-    /// Label text for the menu legend.
-    pub menu_legend_anchor: DirectHTML<'static>,
-    /// Label text for the menu settings link.
-    pub menu_legend_action: DirectHTML<'static>,
-    /// Label text for the menu pop-up.
-    pub menu_legend_pop: DirectHTML<'static>,
-    /// Description text for the menu pop-up.
-    pub menu_legend_pop_desc: DirectHTML<'static>,
+    login_title = "Login" / "Title for login page.",
+    login_username = "Username" / "Account name label text.",
+    login_password = "Password" / "Account password label text.",
+    login_send = "Login" / "Login send button text.",
 
-    /// Title for wiki.
-    pub wiki: DirectHTML<'static>,
-    /// Add a new page title text.
-    pub wiki_new_article: DirectHTML<'static>,
-    /// Edit the page title text.
-    pub wiki_edit_article: DirectHTML<'static>,
-    /// Add a new page button text.
-    pub wiki_new_article_button: DirectHTML<'static>,
-    /// Title for the new article page input field.
-    pub wiki_edit_article_title: DirectHTML<'static>,
-    /// Slug for the new article page input field.
-    pub wiki_edit_article_slug: DirectHTML<'static>,
-    /// Content for the new article page input field.
-    pub wiki_edit_article_content: DirectHTML<'static>,
-    /// Public anchor to the published article.
-    pub wiki_public_anchor: DirectHTML<'static>,
-    /// Public zone wiki label text.
-    pub wiki_public_zone: DirectHTML<'static>,
+    logout_title = "Logout" / "Title for logout page.",
+    logout_info = "You have been logged out." / "Tell the user they have been logged out.",
+
+    menu_legend_anchor = "Anchor" / "Label text for the menu legend.",
+    menu_legend_action = "Settings" / "Label text for the menu settings link.",
+    menu_legend_pop = "Menu" / "Label text for the menu pop-up.",
+    menu_legend_pop_desc = "Open menu" / "Description text for the menu pop-up.",
+
+    wiki = "Wiki" / "Title for wiki.",
+    wiki_new_article = "New article" / "Add a new page title text.",
+    wiki_edit_article = "Edit article" / "Edit the page title text.",
+    wiki_new_article_button = "New article" / "Add a new page button text.",
+    wiki_edit_article_title = "Title" / "Title for the new article page input field.",
+    wiki_edit_article_slug = "Slug" / "Slug for the new article page input field.",
+    wiki_edit_article_content = "Content" / "Content for the new article page input field.",
+    wiki_public_anchor = "Public link" / "Public anchor to the published article.",
+    wiki_public_zone = "Public zone" / "Public zone wiki label text.",
 }
 
 impl Lang {

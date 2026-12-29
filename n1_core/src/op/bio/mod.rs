@@ -146,9 +146,7 @@ pub async fn console(db: &impl DB, r: OpRequest<u32>) -> Result<String> {
                 + compo::header_menu_logged(lang)
                 + ""]
             + [H - "main.w id=main"
-                + [H + || {
-                    lang.bio_edit_format_info.iter().map(|&line| [H - "p.nospace" + line])
-                }]
+                + [H - "p.nospace" + lang.bio_edit_format_info]
                 + [H - "pre.bl.act id=content contenteditable" + bio.content]
                 + [H - "div.fh.mv.gap"
                     + [H - "button.bl.act onclick=send()"
