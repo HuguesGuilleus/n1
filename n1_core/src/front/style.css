@@ -295,6 +295,11 @@ a,
 	width: auto;
 }
 
+.wfit {
+	width: fit-content;
+	max-width: 100%;
+}
+
 /* flex vertical and horizontal */
 .fv,
 .fh {
