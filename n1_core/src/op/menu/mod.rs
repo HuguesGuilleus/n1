@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use n1_html::{HTML, Html, js};
+use n1_html::{Html, js};
 use n1_tool::DB;
 
 use crate::op::{AppID, Entity, EntityAndObjectNullDTO, Lang, Name, Token, compo};
@@ -117,5 +117,5 @@ pub async fn menu_render(_: &impl DB, r: OpRequest<()>) -> Result<String> {
         ),
     );
 
-    Ok(HTML << page)
+    Ok(page.render_page())
 }

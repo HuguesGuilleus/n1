@@ -180,7 +180,8 @@ impl<F: Fn(&mut String)> Html for HtmlFn<F> {
 
 #[test]
 fn html_test() {
-    let page = HTML << ("html", ("title.c", r#""Fran & Freddie's Diner" <tasty@example.com>"#));
+    let page =
+        ("html", ("title.c", r#""Fran & Freddie's Diner" <tasty@example.com>"#)).render_page();
     assert_eq!(
         page,
         "<!DOCTYPE html><html><title class=c>&#34;Fran &amp; Freddie&#39;s Diner&#34; &lt;tasty@example.com&gt;</title>"
@@ -298,26 +299,5 @@ impl<T: Html> Html for AssertHtml<T> {
     }
     fn size(&self) -> usize {
         self.0.size()
-    }
-}
-
-// A type fot the [`HTML`] constants.
-pub struct HTMLType();
-
-/// A const with usage:
-/// ```
-/// use n1_html::HTML;
-/// let page = HTML << ("html lang=en", ("title", "an example ", 42));
-/// ```
-pub const HTML: HTMLType = HTMLType();
-
-impl<T: Html> std::ops::Shl<T> for HTMLType {
-    type Output = String;
-    /// Render the HTML with doctype.
-    fn shl(self, rhs: T) -> String {
-        let mut buf = String::with_capacity(rhs.size());
-        buf.push_str("<!DOCTYPE html>");
-        rhs.render(&mut buf);
-        buf
     }
 }

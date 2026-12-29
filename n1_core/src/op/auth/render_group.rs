@@ -1,4 +1,4 @@
-use n1_html::{Call2, HTML, js};
+use n1_html::{Call2, Html, js};
 use n1_tool::DB;
 
 use crate::op::{AppID, Entity, Group, compo};
@@ -106,5 +106,5 @@ pub async fn auth_group_render(_: &impl DB, r: OpRequest<()>) -> Result<String> 
         ),
     );
 
-    Ok(HTML << page)
+    Ok(page.render_page())
 }
