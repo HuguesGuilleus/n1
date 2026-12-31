@@ -1,3 +1,5 @@
+//! All types and operations (action and render)
+
 pub mod auth;
 pub mod bio;
 mod compo;
@@ -26,8 +28,10 @@ use tokio::sync::{Mutex, RwLock};
 
 use crate::{ErrorStep, Result};
 
+/// The application identifier.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize_repr, Deserialize_repr, Default)]
 #[repr(u8)]
+#[non_exhaustive]
 pub enum AppID {
     #[default]
     None = 0,
@@ -51,6 +55,7 @@ impl TryFrom<u8> for AppID {
     }
 }
 
+/// Requst information. Used with a [`DB`] to call each action or render.
 pub struct OpRequest<D: DTO> {
     pub common: Arc<Common>,
     pub token: Token,
@@ -100,10 +105,11 @@ impl Common {
     }
 }
 
+/// A async Map indexed by entity id.
 pub struct LockMap<T>(Mutex<BTreeMap<u32, Arc<RwLock<T>>>>);
 
 impl<T: Default> LockMap<T> {
-    /// Get data of a specific user
+    /// Get data of a specific user. If not exist, the data is created and saved.
     pub async fn get(&self, owner: u32) -> Result<Arc<RwLock<T>>> {
         let mut guard = self.0.lock().await;
         let arc = match guard.get(&owner) {
@@ -118,13 +124,10 @@ impl<T: Default> LockMap<T> {
     }
 }
 
+/// Call all function that generate cached pages for a specific entity.
 pub async fn render_page_entity(db: &impl DB, common: &Common, id: u32) -> Result<()> {
     let entities = common.entities.read().await;
-    let entity = entities.get(&id).ok_or_else(|| ErrorStep::NotFoundObject {
-        owner: 0,
-        object: id,
-        type_name: "entity",
-    })?;
+    let entity = entities.get(&id).ok_or_else(|| ErrorStep::NotFoundEntity { entity: id })?;
 
     let b = db.obj_get(id, AppID::Bio as u32).await?;
     bio::generate_one_page(db, common, entity.name(), &b).await?;

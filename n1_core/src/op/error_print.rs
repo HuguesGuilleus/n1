@@ -1,23 +1,29 @@
-use n1_html::{H, Html};
+use n1_html::Html;
 use n1_tool::proto_http::StatusHTTP;
 
 use crate::{Error, front};
 
+/// Print the error in in HTML.
 pub fn print_error_html(err: Error, status: StatusHTTP) -> String {
-    [H - "html lang=en"
-        + [H - "head" + front::HEAD]
-        + [H - "body.msg"
-            + [H - "main.w.fv.gap"
-                + [H - "h1.bl" + status.as_str()]
-                + [|| err.0.iter().map(|s| [H - "div" + format!("--- {s:?}")])]
-                + [H - "div.fh.gap"
-                    + [H - "a.bl href=/_ " + "Menu"]
-                    + [H - "a.bl href=/_auth_login" + "Login"]
-                    + [H - "a.bl href=/_auth_logout" + "Logout"]
-                    + ""]
-                + ""]
-            + [H - "div" + "\u{00A0}"]
-            + ""]
-        + ""]
-    .render_page()
+    let page = (
+        "html lang=en",
+        ("head", front::HEAD),
+        (
+            "body.msg",
+            (
+                "main.w.fv.gap",
+                ("h1.bl", status.as_str()),
+                || err.0.iter().map(|s| ("div", format!("--- {s:?}"))),
+                (
+                    "div.fh.gap",
+                    ("a.bl href=/_ ", "Menu"),
+                    ("a.bl href=/_auth_login", "Login"),
+                    ("a.bl href=/_auth_logout", "Logout"),
+                ),
+            ),
+            ("div", "\u{00A0}"),
+        ),
+    );
+
+    page.render_page()
 }

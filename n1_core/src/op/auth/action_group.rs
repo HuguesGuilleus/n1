@@ -10,7 +10,7 @@ use crate::op::{
 };
 use crate::{DTO, ErrorStep, OpRequest, Result};
 
-/// Add new group for an organization.
+/// Action to add new group for an organization.
 /// Token must have write access to the organization.
 pub async fn auth_group_new(db: &impl DB, r: OpRequest<NewEntityDTO>) -> Result<u32> {
     r.token.check_access_write(r.dto.organization, crate::op::AppID::Officer)?;
@@ -35,17 +35,12 @@ pub async fn auth_group_new(db: &impl DB, r: OpRequest<NewEntityDTO>) -> Result<
     Ok(id)
 }
 
+/// Action to get the group informations.
 pub async fn auth_group_get(_: &impl DB, r: OpRequest<u32>) -> Result<Group> {
     r.token.check_access_read(r.token.organization.id, AppID::Officer)?;
 
     let entities = r.common.entities.read().await;
-    let group = get_group(&entities, &r.token, r.dto)?;
-    if group.organization != r.token.organization.id && !r.token.is_admin {
-        return Err(
-            ErrorStep::AuthForbiddenRead { owner: r.dto, app: crate::op::AppID::Officer }.into()
-        );
-    }
-    Ok(group)
+    get_group(&entities, &r.token, r.dto)
 }
 
 #[derive(Debug, Clone, Deserialize, PartialEq)]
@@ -63,6 +58,7 @@ impl DTO for SetNameDTO {
         Ok(())
     }
 }
+/// Action to change the name of the group
 pub async fn auth_group_set_name(db: &impl DB, r: OpRequest<SetNameDTO>) -> Result<()> {
     r.token.check_access_write(r.token.organization.id, AppID::Officer)?;
 
@@ -98,7 +94,7 @@ impl DTO for MoveDTO {
         Ok(())
     }
 }
-/// Transfert a group to another organization.
+/// Action to transfert a group to another organization.
 pub async fn auth_group_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> {
     r.token.check_access_write(r.token.organization.id, AppID::Officer)?;
 
@@ -119,6 +115,7 @@ pub async fn auth_group_move(db: &impl DB, r: OpRequest<MoveDTO>) -> Result<()> 
     Ok(())
 }
 
+/// Action to remove the group.
 pub async fn auth_group_rm(db: &impl DB, r: OpRequest<u32>) -> Result<()> {
     r.token.check_access_write(r.token.organization.id, AppID::Officer)?;
 

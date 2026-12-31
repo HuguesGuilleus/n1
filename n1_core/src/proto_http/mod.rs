@@ -12,7 +12,6 @@ use serde::Serialize;
 use token::{token_decode, token_encode};
 use tokio::io::{AsyncRead, AsyncReadExt};
 
-use crate::op::login::logout_console;
 use crate::op::{self, Common, DTO, Token, URLDTO, print_error_html};
 use crate::{Error, ErrorCategory, ErrorStep, OpRequest, Result, front};
 
@@ -56,7 +55,7 @@ where
                 "_auth_group" => with_url(s, r, op::auth_group_render).await,
                 "_auth_organization" => with_url(s, r, op::auth_organization_render).await,
                 "_auth_user" => with_url(s, r, op::auth::auth_user_render).await,
-                "_auth_login" => with_url(s, r, op::auth::login::login_console).await,
+                "_auth_login" => with_url(s, r, op::auth::login_console).await,
                 "_bio" => with_url(s, r, op::bio::console).await,
                 "_fs" => with_url(s, r, op::fs::fn_render).await,
                 "_home" => with_url(s, r, op::home::home_console).await,
@@ -69,11 +68,11 @@ where
                     status: StatusHTTP::OK,
                     mime: mime::HTML,
                     header: [Some(("Set-Cookie", "auth=; Max-Age=0; Path=/".to_string()))],
-                    body: ResponseBody::Bytes(Bytes::from_owner(logout_console(
+                    body: ResponseBody::Bytes(Bytes::from_owner(op::logout_console(
                         self.0.common.lang,
                     ))),
                 }),
-                ":auth.login" => make_token(s, r, body, op::auth::login::login_action).await,
+                ":auth.login" => make_token(s, r, body, op::auth::login_action).await,
 
                 // JSON actions API
                 ":auth.check.auth" => with_json(s, r, body, op::auth_check_auth).await,

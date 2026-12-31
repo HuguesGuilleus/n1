@@ -3,6 +3,8 @@ use serde::{Deserialize, Serialize};
 use crate::op::AppID;
 use crate::{ErrorStep, Result};
 
+/// Information about who mak a requst.
+/// If not conncted user, it is set to zero.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Token {
     /// Own entity's rights.
@@ -17,7 +19,7 @@ pub struct Token {
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TokenItem {
-    /// The entities identifier
+    /// The entity identifier
     pub id: u32,
     /// Contain
     /// even bit set read=0 por write=1

@@ -1,9 +1,11 @@
+//! Authntification module: types, login, logout, and administration of Entity.
+
 mod action;
 mod action_group;
 mod action_org;
 mod action_user;
 mod auth_check;
-pub mod login;
+mod login;
 mod render_admin;
 mod render_group;
 mod render_org;
@@ -20,6 +22,7 @@ pub use auth_check::*;
 use crypto::hmac::Hmac;
 use crypto::mac::{Mac, MacResult};
 use crypto::sha2::Sha256;
+pub use login::*;
 use n1_tool::DB;
 pub use render_admin::*;
 pub use render_group::*;
