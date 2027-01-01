@@ -1,5 +1,5 @@
+use n1_db::DB;
 use n1_html::{Call2, H, Html, Q, js};
-use n1_tool::DB;
 
 use crate::op::compo::{self, LOGIN_JS_CONNECTED, NEW_ELEMENT_JS, REFRESH_JS, fetcher_json};
 use crate::op::{Entity, Organization};

@@ -1,4 +1,4 @@
-use n1_tool::DB;
+use n1_db::DB;
 use serde::Deserialize;
 
 use crate::op::AppID;

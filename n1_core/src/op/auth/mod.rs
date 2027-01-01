@@ -23,7 +23,7 @@ use crypto::hmac::Hmac;
 use crypto::mac::{Mac, MacResult};
 use crypto::sha2::Sha256;
 pub use login::*;
-use n1_tool::DB;
+use n1_db::DB;
 pub use render_admin::*;
 pub use render_group::*;
 pub use render_org::*;

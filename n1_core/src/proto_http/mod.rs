@@ -4,10 +4,8 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bytes::Bytes;
-use n1_tool::proto_http::{
-    HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP, server_page,
-};
-use n1_tool::{Chunk, DB, mime};
+use n1_db::{Chunk, DB, mime};
+use n1_http::{HTTPRequest, HttpHandler, Response, ResponseBody, StatusHTTP, server_page};
 use serde::Serialize;
 use token::{token_decode, token_encode};
 use tokio::io::{AsyncRead, AsyncReadExt};

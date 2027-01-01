@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use n1_tool::DB;
+use n1_db::DB;
 use serde::Deserialize;
 
 use crate::op::{Entity, Name};

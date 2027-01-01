@@ -6,9 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use bytes::Bytes;
 use tokio::sync::Mutex;
 
-use super::DB;
-use crate::Page;
-use crate::db::DBError;
+use crate::{DB, DBError, Page};
 
 #[derive(Debug)]
 pub struct DBMemory {

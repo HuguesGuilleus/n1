@@ -1,5 +1,5 @@
+use n1_db::DB;
 use n1_html::{H, Html, js};
-use n1_tool::DB;
 use serde::Deserialize;
 
 use super::super::compo;

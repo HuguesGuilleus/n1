@@ -1,4 +1,4 @@
-use n1_tool::{DB, chuncks_len, read_all_chunks};
+use n1_db::{DB, chuncks_len, read_all_chunks};
 
 use crate::op::fs::{Entry, MAX_APP, fs_render_blob, fs_render_index, fs_render_text};
 use crate::op::{AppID, EntityAndObjectNullDTO, Result};

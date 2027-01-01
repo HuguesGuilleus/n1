@@ -1,0 +1,12 @@
+[package]
+name = "n1_db"
+authors.workspace = true
+version.workspace = true
+edition = "2024"
+description = "Storage as key/value (raw or as MessagePack) and extern communication."
+
+[dependencies]
+bytes = { workspace = true }
+tokio = { workspace = true }
+rmp-serde = { workspace = true }
+serde = { workspace = true }

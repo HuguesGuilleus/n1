@@ -9,9 +9,7 @@ use tokio::fs::{File, OpenOptions};
 use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 use tokio::sync::Mutex;
 
-use super::{DB, DB_RESERVED};
-use crate::Page;
-use crate::db::DBError;
+use crate::{DB, DB_RESERVED, DBError, Page};
 
 const MAGIC: [u8; 8] = *b"Kventry_";
 

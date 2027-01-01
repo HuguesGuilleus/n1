@@ -3,7 +3,7 @@ use std::io;
 use std::num::ParseIntError;
 use std::str::Utf8Error;
 
-use n1_tool::DBError;
+use n1_db::DBError;
 
 use crate::op::{AppID, Name};
 

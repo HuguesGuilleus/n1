@@ -3,8 +3,8 @@
 //! HURL test file: <https://github.com/HuguesGuilleus/n1/blob/main/n1_core/tests/bio.hurl>
 
 use bytes::Bytes;
+use n1_db::{DB, mime};
 use n1_html::{H, H2, Html, Q, js};
-use n1_tool::{DB, mime};
 use serde::{Deserialize, Serialize};
 
 use crate::op::compo::{self, LOGIN_JS_CONNECTED, TIME_JS, fetcher_js};

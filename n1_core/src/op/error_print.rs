@@ -1,5 +1,5 @@
 use n1_html::Html;
-use n1_tool::proto_http::StatusHTTP;
+use n1_http::StatusHTTP;
 
 use crate::{Error, front};
 

@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use bytes::Bytes;
 use tokio::sync::Mutex;
 
-use crate::db::DBError;
+use crate::DBError;
 use crate::mime::REDIRECT;
 
 #[derive(Debug)]

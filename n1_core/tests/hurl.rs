@@ -9,7 +9,7 @@ use hurl::util::path::ContextDir;
 use hurl_core::input::Input;
 use n1_core::proto_http::{HTTPServer, HTTPServerArc};
 use n1_core::{Common, init_dev};
-use n1_tool::DBMemory;
+use n1_db::DBMemory;
 use tokio::net::TcpListener;
 use tokio::spawn;
 
@@ -27,7 +27,7 @@ async fn hurl_tests() {
 
     let addr: SocketAddr = ([127, 0, 0, 1], 8000).into();
     let listener = TcpListener::bind(addr).await.unwrap();
-    spawn(n1_tool::proto_http::run(listener, server));
+    spawn(n1_http::run(listener, server));
 
     // Index hurl files
     let mut paths: Vec<_> = std::fs::read_dir("tests")

@@ -2,6 +2,7 @@ mod chunks;
 mod db_directory;
 mod db_mem;
 mod db_onefile;
+pub mod mime;
 mod page;
 
 use std::fmt::Debug;
@@ -19,6 +20,7 @@ use serde::de::DeserializeOwned;
 /// All objet smaller identifier are reserved for standard app.
 const DB_RESERVED: u32 = 1024;
 
+/// Storage as key/value (raw or as MessagePack) and extern communication.
 pub trait DB: Debug + Send + Sync {
     // FS operations
     fn fs_get(

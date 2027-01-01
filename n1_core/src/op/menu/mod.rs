@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
+use n1_db::DB;
 use n1_html::{Html, js};
-use n1_tool::DB;
 
 use crate::op::{AppID, Entity, EntityAndObjectNullDTO, Lang, Name, Token, compo};
 use crate::{ErrorStep, OpRequest, Result, front};

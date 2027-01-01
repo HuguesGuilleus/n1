@@ -21,7 +21,7 @@ pub use dto::*;
 pub use error_print::*;
 pub use lang::*;
 pub use lang_fr::LANG_FR;
-use n1_tool::DB;
+use n1_db::DB;
 pub use name::Name;
 use serde_repr::{Deserialize_repr, Serialize_repr};
 use tokio::sync::{Mutex, RwLock};

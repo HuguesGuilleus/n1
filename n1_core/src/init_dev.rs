@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::str::FromStr;
 use std::sync::Arc;
 
-use n1_tool::DB;
+use n1_db::DB;
 
 use crate::op::fs::{MakeDTO, fs_direct_mkdir, fs_direct_mkfile, fs_direct_set};
 use crate::op::{

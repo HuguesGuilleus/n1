@@ -1,6 +1,6 @@
 use bytes::Bytes;
+use n1_db::{DB, mime};
 use n1_html::{H, Html};
-use n1_tool::{DB, mime};
 
 use crate::op::wiki::{WikiArticle, WikiState};
 use crate::op::{Entity, EntityAndObjectDTO, Lang, compo};

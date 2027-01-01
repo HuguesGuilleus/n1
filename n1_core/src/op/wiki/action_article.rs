@@ -1,5 +1,5 @@
 use bytes::Bytes;
-use n1_tool::DB;
+use n1_db::DB;
 use serde::{Deserialize, Serialize};
 
 use crate::op::wiki::WikiArticle;

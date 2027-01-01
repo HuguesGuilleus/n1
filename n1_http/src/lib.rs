@@ -4,15 +4,13 @@ mod status;
 
 use std::io;
 
+use n1_db::{DB, DBError, mime};
 pub use request::{HTTPParser, HTTPRequest, Method, next_req};
 pub use response::*;
 pub use status::*;
 use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::spawn;
-
-use crate::mime::REDIRECT;
-use crate::{DB, DBError, mime};
 
 pub trait HttpHandler<const N: usize, B: DB>: Clone + Send + Sync + 'static {
     type Error;
@@ -55,7 +53,7 @@ pub async fn run<const N: usize, B: DB, H: HttpHandler<N, B>>(
 
 pub async fn server_page(db: &impl DB, path: &str) -> Result<Response<1>, DBError> {
     let (m, bytes) = db.page_get(path).await?;
-    if m == REDIRECT {
+    if m == mime::REDIRECT {
         let location = String::from_utf8(bytes.to_vec()).map_err(|_| DBError::DBInternal)?;
         return Ok(Response {
             status: StatusHTTP::Found,

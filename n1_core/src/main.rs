@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use n1_core::proto_http::{HTTPServer, HTTPServerArc};
 use n1_core::{Common, init_dev};
-use n1_tool::DBMemory;
+use n1_db::DBMemory;
 use tokio::net::TcpListener;
 
 #[tokio::main]
@@ -26,5 +26,5 @@ async fn main() -> io::Result<()> {
     let addr: SocketAddr = ([127, 0, 0, 1], 8000).into();
     let listener = TcpListener::bind(addr).await?;
 
-    n1_tool::proto_http::run(listener, server).await
+    n1_http::run(listener, server).await
 }

@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::ops::Deref;
 
-use n1_tool::{Chunk, DB, chuncks_len, read_to_chunks};
+use n1_db::{Chunk, DB, chuncks_len, read_to_chunks};
 use serde::{Deserialize, Serialize};
 use tokio::io::AsyncRead;
 
@@ -410,7 +410,7 @@ pub async fn fs_direct_tree(_: &impl DB, r: OpRequest<u32>) -> Result<Branch> {
 async fn test() {
     use std::sync::Arc;
 
-    use n1_tool::DBMemory;
+    use n1_db::DBMemory;
 
     use crate::op::{Common, Token, TokenItem};
 

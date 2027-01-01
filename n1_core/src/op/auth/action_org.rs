@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use n1_tool::DB;
+use n1_db::DB;
 use serde::Deserialize;
 
 use crate::op::auth::{edit_access, save_entities};

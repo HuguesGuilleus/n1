@@ -1,5 +1,5 @@
+use n1_db::DB;
 use n1_html::{Call2, Html, js};
-use n1_tool::DB;
 
 use crate::op::Entity;
 use crate::op::compo::{self, LOGIN_JS_CONNECTED};

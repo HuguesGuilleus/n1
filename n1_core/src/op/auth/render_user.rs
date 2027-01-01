@@ -1,5 +1,5 @@
+use n1_db::DB;
 use n1_html::{Call1, Call2, Call4, Call5, DirectHTML, H, Html, Q, js};
-use n1_tool::DB;
 
 use crate::op::compo::{REFRESH_JS, fetcher_json};
 use crate::op::{

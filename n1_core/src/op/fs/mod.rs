@@ -6,7 +6,7 @@ mod render_text;
 
 use std::collections::BTreeMap;
 
-use n1_tool::{Chunk, DB};
+use n1_db::{Chunk, DB};
 pub use op_direct::*;
 pub use render::*;
 pub use render_blob::*;

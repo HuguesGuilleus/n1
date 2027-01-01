@@ -1207,8 +1207,9 @@ dependencies = [
  "bytes",
  "hurl",
  "hurl_core",
+ "n1_db",
  "n1_html",
- "n1_tool",
+ "n1_http",
  "rust-crypto",
  "serde",
  "serde_arrays",
@@ -1218,8 +1219,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "n1_db"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "rmp-serde",
+ "serde",
+ "tokio",
+]
+
+[[package]]
 name = "n1_html"
 version = "0.1.0"
+
+[[package]]
+name = "n1_http"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "n1_db",
+ "rmp-serde",
+ "serde",
+ "tokio",
+ "urlencoding",
+]
 
 [[package]]
 name = "n1_pop"
@@ -1228,17 +1251,6 @@ dependencies = [
  "async-pop",
  "tokio",
  "tokio-util",
-]
-
-[[package]]
-name = "n1_tool"
-version = "0.1.0"
-dependencies = [
- "bytes",
- "rmp-serde",
- "serde",
- "tokio",
- "urlencoding",
 ]
 
 [[package]]
