@@ -5,7 +5,7 @@ use std::str::Utf8Error;
 
 use n1_db::DBError;
 
-use crate::op::{AppID, Name};
+use crate::{AppID, Name};
 
 pub type Result<T> = std::result::Result<T, Error>;
 

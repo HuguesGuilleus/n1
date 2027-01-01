@@ -6,7 +6,6 @@ edition = "2024"
 description = "The operations of this cloud."
 
 [dependencies]
-base64 = { workspace = true }
 bytes = { workspace = true }
 n1_html = { path = "../n1_html" }
 n1_db = { path = "../n1_db" }
@@ -17,7 +16,3 @@ serde_arrays = { workspace = true }
 serde_json = { workspace = true }
 serde_repr = { workspace = true }
 tokio = { workspace = true }
-
-[dev-dependencies]
-hurl = { workspace = true }
-hurl_core = { workspace = true }

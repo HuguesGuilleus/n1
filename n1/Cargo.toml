@@ -1,0 +1,23 @@
+[package]
+name = "n1"
+edition = "2024"
+version.workspace = true
+authors.workspace = true
+
+[dependencies]
+base64 = { workspace = true }
+bytes = { workspace = true }
+n1_core = { path = "../n1_core" }
+n1_db = { path = "../n1_db" }
+n1_html = { path = "../n1_html" }
+n1_http = { path = "../n1_http" }
+rust-crypto = { workspace = true }
+serde = { workspace = true }
+serde_arrays = { workspace = true }
+serde_json = { workspace = true }
+serde_repr = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+hurl = { workspace = true }
+hurl_core = { workspace = true }
