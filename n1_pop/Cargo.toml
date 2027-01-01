@@ -1,0 +1,12 @@
+[package]
+name = "n1_pop"
+edition = "2024"
+version.workspace = true
+authors.workspace = true
+
+[dependencies]
+tokio = { workspace = true }
+
+[dev-dependencies]
+async-pop = { workspace = true }
+tokio-util = { workspace = true }
